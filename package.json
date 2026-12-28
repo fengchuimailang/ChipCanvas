@@ -8,7 +8,7 @@
     "build": "pnpm -r build",
     "dev": "pnpm --filter @chipcanvas/playground dev --host 0.0.0.0",
     "dev:docs": "pnpm --filter @chipcanvas/docs dev --host 0.0.0.0",
-    "test": "pnpm --filter @chipcanvas/core test",
+    "test": "pnpm -r test",
     "test:pack": "node tests/package-smoke.mjs",
     "test:e2e": "playwright test",
     "typecheck": "pnpm build && pnpm -r typecheck && tsc -p tests/tsconfig.json"

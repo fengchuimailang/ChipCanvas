@@ -5,7 +5,7 @@
     "./*.ts",
     "../playwright.config.ts",
     "../vite.workspace.ts",
-    "../packages/core/src/**/*.test.ts",
+    "../packages/*/src/**/*.test.ts",
     "../examples/playground/tests/**/*.tsx"
   ]
 }

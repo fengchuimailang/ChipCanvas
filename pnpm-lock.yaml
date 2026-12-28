@@ -85,6 +85,15 @@ importers:
 
   packages/core: {}
 
+  packages/importers:
+    dependencies:
+      '@chipcanvas/core':
+        specifier: workspace:*
+        version: link:../core
+      csv-parse:
+        specifier: ^6.2.1
+        version: 6.2.1
+
   packages/react:
     dependencies:
       '@chipcanvas/core':
@@ -605,6 +614,9 @@ packages:
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
+
+  csv-parse@6.2.1:
+    resolution: {integrity: sha512-LRLMV+UCyfMokp8Wb411duBf1gaBKJfOfBWU9eHMJ+b+cJYZsNu3AFmjJf3+yPGd59Exz1TsMjaSFyxnYB9+IQ==}
 
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
@@ -1288,6 +1300,8 @@ snapshots:
   convert-source-map@2.0.0: {}
 
   csstype@3.2.4: {}
+
+  csv-parse@6.2.1: {}
 
   debug@4.4.3:
     dependencies:
