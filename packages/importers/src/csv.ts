@@ -41,7 +41,10 @@ export function importPinCsv(text: string, title = "Package"): ImportResult {
     const labels = [...new Set(balls.map((b) => b.row))];
     if (labels.length * columns.length > 100000)
       throw new Error("BGA 行列过多，请检查 CSV 格式");
-    const pitch = Math.max(44, ...balls.map((b) => (b.label?.length ?? 0) * 6 + 8));
+    const pitch = balls.reduce(
+      (max, b) => Math.max(max, (b.label?.length ?? 0) * 6 + 8),
+      44,
+    );
     const map = {
       id: "bga",
       position: { x: 40, y: 60 },
@@ -72,7 +75,10 @@ export function importPinCsv(text: string, title = "Package"): ImportResult {
     p.side ||= i < Math.ceil(pins.length / 2) ? "left" : "right";
     edges[p.side]++;
   });
-  const margin = Math.max(150, ...pins.map((p) => p.label.length * 9 + 30));
+  const margin = pins.reduce(
+    (max, p) => Math.max(max, p.label.length * 9 + 30),
+    150,
+  );
   const width = Math.max(200, (Math.max(edges.top, edges.bottom) + 1) * 60);
   const height = Math.max(140, (Math.max(edges.left, edges.right) + 1) * 40);
   const cursor = { left: 0, right: 0, top: 0, bottom: 0 };
