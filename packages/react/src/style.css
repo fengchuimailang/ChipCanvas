@@ -251,3 +251,11 @@
   stroke-width: 3;
   stroke-dasharray: 6 3;
 }
+
+.chipcanvas__component[data-locked] {
+  cursor: pointer;
+}
+.chipcanvas__svg:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}

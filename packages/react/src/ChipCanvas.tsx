@@ -1,0 +1,273 @@
+import { useMemo, useId, type KeyboardEvent } from "react";
+import {
+  layoutDiagram,
+  netGeometries,
+  placementsFromPositions,
+  viewComponents,
+  type ChipDiagram,
+  type ChipComponent,
+  type ChipView,
+  type LayoutOptions,
+  type Point,
+} from "@chipcanvas/core";
+import { useLayoutHistory } from "./hooks/useLayoutHistory.js";
+import { useCanvasPointer } from "./hooks/useCanvasPointer.js";
+import { useSelection } from "./hooks/useSelection.js";
+import { exportSvgFile, exportPngFile } from "./export.js";
+import { Background } from "./renderers/Background.js";
+import { SymbolView } from "./renderers/SymbolView.js";
+import { PortView } from "./renderers/PortView.js";
+import { NetView, NetLabel } from "./renderers/NetView.js";
+import { ComponentView } from "./renderers/ComponentView.js";
+
+export type ChipCanvasProps = {
+  diagram: ChipDiagram;
+  layoutOptions?: LayoutOptions;
+  view?: ChipView;
+  className?: string;
+  onComponentClick?: (component: ChipComponent) => void;
+  onPositionsChange?: (positions: Record<string, Point>) => void;
+  onViewChange?: (view: ChipView) => void;
+};
+
+const defaultView: ChipView = {
+  id: "default",
+  kind: "architecture",
+  placements: {},
+};
+
+export function ChipCanvas(props: ChipCanvasProps) {
+  const { diagram, view } = props;
+  return (
+    <Canvas
+      key={JSON.stringify([diagram.title, view?.kind, view?.id])}
+      {...props}
+    />
+  );
+}
+
+/** 提供可缩放、平移、选择、对齐和撤销重做的芯片架构画布。 */
+function Canvas({
+  diagram,
+  layoutOptions,
+  view,
+  className,
+  onComponentClick,
+  onPositionsChange,
+  onViewChange,
+}: ChipCanvasProps) {
+  const initialLayout = useMemo(
+    () => layoutDiagram(diagram, layoutOptions, view),
+    [diagram, layoutOptions, view],
+  );
+
+  const arrowId = "chipcanvas-arrow-" + useId().replace(/:/g, "");
+  const layout = useLayoutHistory(initialLayout.positions, (next) => {
+    onPositionsChange?.(next);
+    onViewChange?.(placementsFromPositions(next, view ?? defaultView));
+  });
+  const selection = useSelection(view);
+  const pointer = useCanvasPointer(layout, () => selection.selectNet());
+  const { svgRef, pan, zoom, beginPan, movePointer, endPointer } = pointer;
+  const { positions, undo, redo, canUndo, canRedo } = layout;
+  const components = useMemo(
+    () => viewComponents(diagram, view),
+    [diagram, view],
+  );
+  const geometries = useMemo(
+    () => netGeometries(diagram, positions, view),
+    [diagram, positions, view],
+  );
+  const activeNet =
+    selection.netId === undefined
+      ? undefined
+      : geometries.find(({ net }) => net.id === selection.netId)?.net;
+
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (
+      event.defaultPrevented ||
+      pointer.isDragging() ||
+      !(event.ctrlKey || event.metaKey) ||
+      event.altKey
+    )
+      return;
+    if (
+      event.target instanceof Element &&
+      event.target.closest("input, textarea, select, [contenteditable]")
+    )
+      return;
+    const key = event.key.toLowerCase();
+    if (key !== "z" && key !== "y") return;
+    const forward = key === "y" || event.shiftKey;
+    if (forward ? !canRedo : !canUndo) return;
+    event.preventDefault();
+    if (forward) redo();
+    else undo();
+  }
+
+  function alignSelected(mode: "left" | "top" | "distribute") {
+    layout.commit(positions, selection.align(mode, positions));
+  }
+
+  function restoreLayout() {
+    layout.reset();
+    pointer.resetViewport();
+    selection.selectNet();
+  }
+
+  const viewWidth = Math.max(
+    view?.viewport?.width ?? 0,
+    initialLayout.width + 96,
+    900,
+  );
+  const viewHeight = Math.max(
+    view?.viewport?.height ?? 0,
+    initialLayout.height + 96,
+    480,
+  );
+  const viewBox = diagram.groups?.length
+    ? `-140 0 ${viewWidth + 140} ${viewHeight}`
+    : `0 0 ${viewWidth} ${viewHeight}`;
+
+  return (
+    <section
+      className={`chipcanvas ${className ?? ""}`}
+      onKeyDown={handleKeyDown}
+      aria-label="ChipCanvas 芯片架构画布"
+    >
+      <div className="chipcanvas__toolbar">
+        <span className="chipcanvas__title">{diagram.title}</span>
+        <span className="chipcanvas__hint">
+          拖动组件调整位置，Shift 多选，空白处平移，滚轮缩放
+        </span>
+        <div className="chipcanvas__actions">
+          <button
+            type="button"
+            disabled={selection.movableCount < 2}
+            onClick={() => alignSelected("left")}
+          >
+            左对齐
+          </button>
+          <button
+            type="button"
+            disabled={selection.movableCount < 2}
+            onClick={() => alignSelected("top")}
+          >
+            顶端对齐
+          </button>
+          <button
+            type="button"
+            disabled={selection.movableCount < 3}
+            onClick={() => alignSelected("distribute")}
+          >
+            水平分布
+          </button>
+          <button type="button" disabled={!canUndo} onClick={undo}>
+            撤销
+          </button>
+          <button type="button" disabled={!canRedo} onClick={redo}>
+            重做
+          </button>
+          <button type="button" onClick={restoreLayout}>
+            恢复初始布局
+          </button>
+          <button
+            type="button"
+            onClick={() => exportSvgFile(svgRef.current, diagram.title)}
+          >
+            导出 SVG
+          </button>
+          <button
+            type="button"
+            onClick={() => exportPngFile(svgRef.current, diagram.title)}
+          >
+            导出 PNG
+          </button>
+        </div>
+      </div>
+      <svg
+        ref={svgRef}
+        className="chipcanvas__svg"
+        viewBox={viewBox}
+        tabIndex={0}
+        role="group"
+        aria-label={`${diagram.title}结构图`}
+        onPointerDown={beginPan}
+        onPointerMove={movePointer}
+        onPointerUp={endPointer}
+        onPointerCancel={endPointer}
+        onLostPointerCapture={endPointer}
+      >
+        <defs>
+          <marker
+            id={arrowId}
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#364152" />
+          </marker>
+        </defs>
+        <rect width={viewWidth} height={viewHeight} fill="#f8fafc" />
+        <g transform={`translate(${pan.x} ${pan.y}) scale(${zoom})`}>
+          <Background diagram={diagram} />
+          {geometries.map((geometry) => {
+            const { net } = geometry;
+            const active =
+              net.id === selection.netId ||
+              (net.source.componentId !== undefined &&
+                selection.ids.has(net.source.componentId)) ||
+              (net.target.componentId !== undefined &&
+                selection.ids.has(net.target.componentId));
+            return (
+              <NetView
+                key={net.id}
+                geometry={geometry}
+                active={active}
+                arrowId={arrowId}
+                arrows={view?.kind !== "application"}
+                onSelect={selection.selectNet}
+              />
+            );
+          })}
+          {(diagram.symbols ?? []).map((symbol) => (
+            <SymbolView key={symbol.id} symbol={symbol} />
+          ))}
+
+          {components.map((component) => (
+            <ComponentView
+              key={component.id}
+              component={component}
+              position={
+                positions[component.id] ?? initialLayout.positions[component.id]
+              }
+              selected={selection.ids.has(component.id)}
+              locked={!!view?.placements[component.id]?.locked}
+              onDrag={pointer.beginComponentDrag}
+              onSelect={(item, additive) => {
+                selection.select(item, additive);
+                onComponentClick?.(item);
+              }}
+            />
+          ))}
+          {geometries.map((geometry) => (
+            <NetLabel key={geometry.net.id} geometry={geometry} />
+          ))}
+          {diagram.ports?.map((port) => (
+            <PortView
+              key={port.id}
+              port={port}
+              active={
+                activeNet?.source.portId === port.id ||
+                activeNet?.target.portId === port.id
+              }
+            />
+          ))}
+        </g>
+      </svg>
+    </section>
+  );
+}
