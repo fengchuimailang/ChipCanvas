@@ -1,0 +1,66 @@
+// Consume the actual tarballs outside the workspace, without a registry publish.
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createRequire } from "node:module";
+
+const tmp = mkdtempSync(join(tmpdir(), "chipcanvas-consumer-"));
+const host = createRequire(
+  new URL("../examples/playground/package.json", import.meta.url),
+);
+const pnpm = (cwd, ...args) =>
+  execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
+    cwd,
+    stdio: "inherit",
+  });
+try {
+  for (const name of ["core", "react"]) {
+    pnpm("packages/" + name, "pack", "--pack-destination", tmp);
+  }
+  const [core, react] = readdirSync(tmp)
+    .filter((file) => file.endsWith(".tgz"))
+    .sort();
+  writeFileSync(
+    join(tmp, "package.json"),
+    JSON.stringify({
+      private: true,
+      dependencies: {
+        "@chipcanvas/core": "file:./" + core,
+        "@chipcanvas/react": "file:./" + react,
+        react: host("react/package.json").version,
+        "react-dom": host("react-dom/package.json").version,
+      },
+      pnpm: { overrides: { "@chipcanvas/core": "file:./" + core } },
+    }),
+  );
+  pnpm(
+    tmp,
+    "install",
+    "--prefer-offline",
+    "--ignore-scripts",
+    "--no-frozen-lockfile",
+  );
+  execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `
+    import assert from "node:assert/strict";
+    import {readFileSync} from "node:fs";
+    import {createElement} from "react";
+    import {renderToStaticMarkup} from "react-dom/server";
+    import {ChipCanvas} from "@chipcanvas/react";
+    import {layoutDiagram} from "@chipcanvas/core";
+    const diagram={title:"Smoke",components:[{id:"cpu",label:"CPU",layer:0}],connections:[]};
+    assert.ok(layoutDiagram(diagram).positions.cpu);
+    assert.match(readFileSync(new URL(import.meta.resolve("@chipcanvas/react/style.css")),"utf8"),/chipcanvas__svg/);
+    assert.match(renderToStaticMarkup(createElement(ChipCanvas,{diagram})),/CPU/);
+  `,
+    ],
+    { cwd: tmp, stdio: "inherit" },
+  );
+} finally {
+  rmSync(tmp, { recursive: true, force: true });
+}

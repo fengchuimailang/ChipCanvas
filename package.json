@@ -9,6 +9,7 @@
     "dev": "pnpm --filter @chipcanvas/playground dev --host 0.0.0.0",
     "dev:docs": "pnpm --filter @chipcanvas/docs dev --host 0.0.0.0",
     "test": "pnpm --filter @chipcanvas/core test",
+    "test:pack": "node tests/package-smoke.mjs",
     "typecheck": "pnpm build && pnpm -r typecheck"
   },
   "devDependencies": {
