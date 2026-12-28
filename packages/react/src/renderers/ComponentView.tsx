@@ -7,7 +7,11 @@ type Props = {
   selected: boolean;
   locked: boolean;
   onDrag: (event: PointerEvent<SVGGElement>, id: string) => void;
-  onSelect: (component: ChipComponent, additive: boolean) => void;
+  onSelect: (
+    component: ChipComponent,
+    additive: boolean,
+    keyboard?: boolean,
+  ) => void;
 };
 
 export function ComponentView({
@@ -42,7 +46,7 @@ export function ComponentView({
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          onSelect(component, event.shiftKey);
+          onSelect(component, event.shiftKey, true);
         }
       }}
       tabIndex={0}

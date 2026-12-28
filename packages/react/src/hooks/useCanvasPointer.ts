@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, type PointerEvent } from "react";
-import type { Point } from "@chipcanvas/core";
+import type { useSelection } from "./useSelection.js";
+import type { ChipComponent, Point } from "@chipcanvas/core";
 import type { useLayoutHistory } from "./useLayoutHistory.js";
 
 type Drag = {
@@ -8,7 +9,8 @@ type Drag = {
   origin: Point;
 } & (
   | { kind: "pan" }
-  | { kind: "component"; id: string; before: Record<string, Point> }
+  | { kind: "box" }
+  | { kind: "component"; ids: string[]; before: Record<string, Point> }
 );
 
 const initialViewport = { pan: { x: 0, y: 0 }, zoom: 1 };
@@ -26,8 +28,17 @@ function svgPoint(
 
 export function useCanvasPointer(
   layout: ReturnType<typeof useLayoutHistory>,
-  clearSelection: () => void,
+  selection: ReturnType<typeof useSelection>,
+  components: ChipComponent[],
 ) {
+  const [box, setBox] = useState<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }>();
+  const [snap, setSnap] = useState(false);
+  const moved = useRef(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
   const [{ zoom, pan }, setViewport] = useState(initialViewport);
@@ -64,13 +75,14 @@ export function useCanvasPointer(
   }, []);
 
   function beginComponentDrag(event: PointerEvent<SVGGElement>, id: string) {
+    moved.current = false;
     event.stopPropagation();
     if (event.button !== 0 || drag.current || !svgRef.current) return;
     event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = {
       kind: "component",
-      id,
+      ids: selection.ids.has(id) ? selection.movable : [id],
       pointerId: event.pointerId,
       start: svgPoint(svgRef.current, event),
       origin: layout.positions[id],
@@ -89,7 +101,7 @@ export function useCanvasPointer(
     event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = {
-      kind: "pan",
+      kind: event.shiftKey ? "box" : "pan",
       pointerId: event.pointerId,
       start: svgPoint(event.currentTarget, event),
       origin: pan,
@@ -102,19 +114,31 @@ export function useCanvasPointer(
     const point = svgPoint(event.currentTarget, event);
     const dx = point.x - active.start.x;
     const dy = point.y - active.start.y;
-    if (active.kind === "pan") {
+    if (active.kind === "box") {
+      setBox({
+        x: Math.min(active.start.x, point.x),
+        y: Math.min(active.start.y, point.y),
+        width: Math.abs(dx),
+        height: Math.abs(dy),
+      });
+    } else if (active.kind === "pan") {
       setViewport({
         zoom,
         pan: { x: active.origin.x + dx, y: active.origin.y + dy },
       });
     } else {
-      layout.preview({
-        ...active.before,
-        [active.id]: {
-          x: active.origin.x + dx / zoom,
-          y: active.origin.y + dy / zoom,
-        },
-      });
+      if (!moved.current && Math.hypot(dx, dy) < 1) return;
+      moved.current = true;
+      const grid = (n: number) =>
+        snap && !event.altKey ? Math.round(n / 10) * 10 : n;
+      const x = grid(active.origin.x + dx / zoom) - active.origin.x;
+      const y = grid(active.origin.y + dy / zoom) - active.origin.y;
+      const next = { ...active.before };
+      for (const id of active.ids) {
+        const p = active.before[id];
+        if (p) next[id] = { x: p.x + x, y: p.y + y };
+      }
+      layout.preview(next);
     }
   }
 
@@ -122,16 +146,42 @@ export function useCanvasPointer(
     const active = drag.current;
     if (!active || active.pointerId !== event.pointerId) return;
     drag.current = null;
-    if (active.kind === "component") {
+    if (active.kind === "box") {
+      setBox(undefined);
+      if (event.type !== "pointerup") return;
+      const end = svgPoint(event.currentTarget, event);
+      const left = (Math.min(active.start.x, end.x) - pan.x) / zoom;
+      const top = (Math.min(active.start.y, end.y) - pan.y) / zoom;
+      const right = (Math.max(active.start.x, end.x) - pan.x) / zoom;
+      const bottom = (Math.max(active.start.y, end.y) - pan.y) / zoom;
+      selection.selectBox(
+        components
+          .filter((c) => {
+            const p = layout.positions[c.id];
+            return (
+              p &&
+              p.x <= right &&
+              p.y <= bottom &&
+              p.x + (c.width ?? 190) >= left &&
+              p.y + (c.height ?? 92) >= top
+            );
+          })
+          .map((c) => c.id),
+      );
+    } else if (active.kind === "component") {
       if (event.type === "pointercancel") layout.preview(active.before);
-      else layout.commit(active.before);
+      else {
+        layout.commit(active.before);
+        if (moved.current && !selection.ids.has(active.ids[0]))
+          selection.selectBox(active.ids);
+      }
     } else if (event.type === "pointercancel") {
       setViewport({ pan: active.origin, zoom });
     } else if (
       event.type === "pointerup" &&
       Math.hypot(pan.x - active.origin.x, pan.y - active.origin.y) < 2
     ) {
-      clearSelection();
+      selection.selectNet();
     }
   }
 
@@ -163,6 +213,10 @@ export function useCanvasPointer(
   }
 
   return {
+    box,
+    snap,
+    setSnap,
+    didDrag: () => moved.current,
     center,
     fit,
     svgRef,

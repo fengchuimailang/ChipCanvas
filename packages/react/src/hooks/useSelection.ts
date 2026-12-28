@@ -53,6 +53,11 @@ export function useSelection(view?: ChipView) {
     netId,
     select,
     selectNet,
+    movable,
+    selectBox: (next: string[]) => {
+      setNetId(undefined);
+      setIds(next);
+    },
     movableCount: movable.length,
     align,
   };

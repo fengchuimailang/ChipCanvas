@@ -71,13 +71,13 @@ function Canvas({
     onViewChange?.(placementsFromPositions(next, view ?? defaultView));
   });
   const selection = useSelection(view);
-  const pointer = useCanvasPointer(layout, () => selection.selectNet());
-  const { svgRef, pan, zoom, beginPan, movePointer, endPointer } = pointer;
-  const { positions, undo, redo, canUndo, canRedo } = layout;
   const components = useMemo(
     () => viewComponents(diagram, view),
     [diagram, view],
   );
+  const pointer = useCanvasPointer(layout, selection, components);
+  const { svgRef, pan, zoom, beginPan, movePointer, endPointer } = pointer;
+  const { positions, undo, redo, canUndo, canRedo } = layout;
   const geometries = useMemo(
     () => netGeometries(diagram, positions, view),
     [diagram, positions, view],
@@ -142,9 +142,19 @@ function Canvas({
       <div className="chipcanvas__toolbar">
         <span className="chipcanvas__title">{diagram.title}</span>
         <span className="chipcanvas__hint">
-          拖动组件调整位置，Shift 多选，空白处平移，滚轮缩放
+          Shift 点击多选或拖动框选，空白处平移，滚轮缩放
         </span>
         <div className="chipcanvas__actions">
+          {components.length > 0 && (
+            <button
+              type="button"
+              aria-pressed={pointer.snap}
+              title="拖动时对齐 10 单位网格，按 Alt 暂停"
+              onClick={() => pointer.setSnap(!pointer.snap)}
+            >
+              网格吸附
+            </button>
+          )}
           {components.length > 1 && (
             <button
               type="button"
@@ -277,7 +287,13 @@ function Canvas({
                 selected={selection.ids.has(component.id)}
                 locked={!!view?.placements[component.id]?.locked}
                 onDrag={pointer.beginComponentDrag}
-                onSelect={(item, additive) => {
+                onSelect={(item, additive, keyboard) => {
+                  if (
+                    !keyboard &&
+                    pointer.didDrag() &&
+                    !view?.placements[item.id]?.locked
+                  )
+                    return;
                   selection.select(item, additive);
                   onComponentClick?.(item);
                 }}
@@ -298,6 +314,15 @@ function Canvas({
             ))}
           </g>
         </g>
+        {pointer.box && (
+          <rect
+            {...pointer.box}
+            fill="#2563eb20"
+            stroke="#2563eb"
+            vectorEffect="non-scaling-stroke"
+            pointerEvents="none"
+          />
+        )}
       </svg>
       {showMap && svgRef.current && (
         <MiniMap

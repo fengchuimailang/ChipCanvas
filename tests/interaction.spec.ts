@@ -175,3 +175,45 @@ test("standalone exports preserve pin geometry and PNG dimensions", async ({
     }
   }
 });
+
+test("Shift marquee selects a set and grid-snapped group movement undoes together", async ({
+  page,
+}) => {
+  await page.goto(playground + "/tests/");
+  const canvas = page.locator(".chipcanvas").first();
+  await canvas.getByText("网格吸附").click();
+  const svg = canvas.locator(".chipcanvas__svg");
+  const world = async (x: number, y: number) =>
+    svg.evaluate(
+      (s, [a, b]) => {
+        const p = new DOMPoint(a, b).matrixTransform(
+          (s as SVGSVGElement).getScreenCTM()!,
+        );
+        return [p.x, p.y] as const;
+      },
+      [x, y],
+    );
+  await page.keyboard.down("Shift");
+  await page.mouse.move(...(await world(15, 15)));
+  await page.mouse.down();
+  await page.mouse.move(...(await world(360, 235)));
+  await page.mouse.up();
+  await page.keyboard.up("Shift");
+  await expect(
+    canvas.locator("[aria-pressed=true][data-component-id]"),
+  ).toHaveCount(2);
+  const a = canvas.locator("[data-component-id=a]"),
+    b = canvas.locator("[data-component-id=b]");
+  await page.mouse.move(...(await world(90, 70)));
+  await page.mouse.down();
+  await page.mouse.move(...(await world(133, 98)));
+  await page.mouse.up();
+  await expect(a).toHaveAttribute("transform", "translate(80 70)");
+  await expect(b).toHaveAttribute("transform", "translate(280 190)");
+  await expect(
+    canvas.locator("[aria-pressed=true][data-component-id]"),
+  ).toHaveCount(2);
+  await canvas.getByText("撤销").click();
+  await expect(a).toHaveAttribute("transform", "translate(40 40)");
+  await expect(b).toHaveAttribute("transform", "translate(240 160)");
+});
