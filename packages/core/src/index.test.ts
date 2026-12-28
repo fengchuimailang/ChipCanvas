@@ -7,6 +7,7 @@ import {
   placementsFromPositions,
   polylinePath,
   registerSize,
+  routePoints,
   stackSize,
   timingSize,
   type ChipDiagram,
@@ -128,6 +129,44 @@ describe("extended diagram elements", () => {
     expect(stackSize(diagram.stacks![0])).toEqual({ width: 294, height: 88 });
     expect(result.width).toBe(400 + 294 + 48);
     expect(result.height).toBe(300 + 40 + 48);
+  });
+});
+
+describe("routePoints", () => {
+  it("keeps every waypoint including single-point routes", () => {
+    expect(
+      routePoints({ x: 0, y: 0 }, [{ x: 40, y: 20 }], { x: 80, y: 20 }),
+    ).toEqual([
+      { x: 0, y: 0 },
+      { x: 40, y: 0 },
+      { x: 40, y: 20 },
+      { x: 80, y: 20 },
+    ]);
+  });
+
+  it("falls back to a midpoint elbow without a route", () => {
+    expect(routePoints({ x: 0, y: 0 }, undefined, { x: 80, y: 40 })).toEqual([
+      { x: 0, y: 0 },
+      { x: 40, y: 0 },
+      { x: 40, y: 40 },
+      { x: 80, y: 40 },
+    ]);
+  });
+
+  it("does not duplicate aligned or repeated points", () => {
+    expect(
+      routePoints(
+        { x: 0, y: 0 },
+        [
+          { x: 40, y: 0 },
+          { x: 40, y: 0 },
+        ],
+        { x: 40, y: 0 },
+      ),
+    ).toEqual([
+      { x: 0, y: 0 },
+      { x: 40, y: 0 },
+    ]);
   });
 });
 

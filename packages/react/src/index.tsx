@@ -8,6 +8,7 @@ import {
   placementsFromPositions,
   polylinePath,
   registerSize,
+  routePoints,
   type ChipBallKind,
   type ChipBallMap,
   type ChipComponent,
@@ -326,6 +327,68 @@ export function ChipCanvas({
     setZoom(1);
   }
 
+  function exportMarkup(): { markup: string; width: number; height: number } | undefined {
+    const svg = svgRef.current;
+    if (!svg) return undefined;
+    const parts = (svg.getAttribute("viewBox") ?? "0 0 900 480")
+      .split(/\s+/)
+      .map(Number);
+    const width = parts[2] || 900;
+    const height = parts[3] || 480;
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    inlineExportStyles(svg, clone);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("width", String(width));
+    clone.setAttribute("height", String(height));
+    clone.removeAttribute("class");
+    const background = clone.querySelector("rect");
+    if (background) {
+      background.setAttribute("x", String(parts[0] || 0));
+      background.setAttribute("y", String(parts[1] || 0));
+      background.setAttribute("width", String(width));
+      background.setAttribute("height", String(height));
+    }
+    return {
+      markup: new XMLSerializer().serializeToString(clone),
+      width,
+      height,
+    };
+  }
+
+  function exportSvgFile() {
+    const exported = exportMarkup();
+    if (!exported) return;
+    downloadBlob(
+      new Blob([exported.markup], { type: "image/svg+xml" }),
+      `${diagram.title.replace(/\s+/g, "-")}.svg`,
+    );
+  }
+
+  function exportPngFile() {
+    const exported = exportMarkup();
+    if (!exported) return;
+    const url = URL.createObjectURL(
+      new Blob([exported.markup], { type: "image/svg+xml" }),
+    );
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = exported.width * 2;
+      canvas.height = exported.height * 2;
+      const context = canvas.getContext("2d");
+      if (context) {
+        context.fillStyle = "#f8fafc";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+          if (blob) downloadBlob(blob, `${diagram.title.replace(/\s+/g, "-")}.png`);
+        });
+      }
+      URL.revokeObjectURL(url);
+    };
+    image.src = url;
+  }
+
   function resolveEndpoint(
     endpoint: ChipNetEndpoint,
   ): ResolvedEndpoint | undefined {
@@ -373,39 +436,12 @@ export function ChipCanvas({
     };
   }
 
-  function automaticNetPoints(net: ChipNet): Point[] {
-    const source = resolveEndpoint(net.source);
-    const target = resolveEndpoint(net.target);
-    if (!source || !target) return [];
-    const targetPoint = targetConnectionPoint(target);
-    const middleX = (source.point.x + targetPoint.x) / 2;
-    return [
-      source.point,
-      { x: middleX, y: source.point.y },
-      { x: middleX, y: targetPoint.y },
-      targetPoint,
-    ];
-  }
-
   function netPoints(net: ChipNet): Point[] {
     const source = resolveEndpoint(net.source);
     const target = resolveEndpoint(net.target);
     if (!source || !target) return [];
     const route = currentView.routes?.[net.id] ?? net.route;
-    if (!route || route.length < 2) return automaticNetPoints(net);
-    const points = [source.point];
-    appendOrthogonal(points, route[0]);
-    points.push(...route.slice(1, -1));
-    appendOrthogonal(points, targetConnectionPoint(target));
-    return points;
-  }
-
-  function appendOrthogonal(points: Point[], target: Point) {
-    const current = points.at(-1)!;
-    if (current.x !== target.x && current.y !== target.y) {
-      points.push({ x: target.x, y: current.y });
-    }
-    if (current.x !== target.x || current.y !== target.y) points.push(target);
+    return routePoints(source.point, route, targetConnectionPoint(target));
   }
 
   function componentBoundaryPoint(
@@ -577,6 +613,12 @@ export function ChipCanvas({
           </button>
           <button type="button" onClick={restoreLayout}>
             恢复初始布局
+          </button>
+          <button type="button" onClick={exportSvgFile}>
+            导出 SVG
+          </button>
+          <button type="button" onClick={exportPngFile}>
+            导出 PNG
           </button>
         </div>
       </div>
@@ -865,6 +907,46 @@ export function ChipCanvas({
       </svg>
     </section>
   );
+}
+
+const exportStyleProperties = [
+  "fill",
+  "fill-opacity",
+  "stroke",
+  "stroke-width",
+  "stroke-dasharray",
+  "font-family",
+  "font-size",
+  "font-weight",
+  "text-anchor",
+  "letter-spacing",
+  "text-transform",
+  "paint-order",
+  "opacity",
+];
+
+/** 把画布 CSS 计算样式内联到导出副本，使独立 SVG 文件脱离样式表仍正确渲染。 */
+function inlineExportStyles(source: SVGSVGElement, clone: SVGSVGElement) {
+  const sourceElements = [source, ...source.querySelectorAll("*")];
+  const cloneElements = [clone, ...clone.querySelectorAll("*")];
+  sourceElements.forEach((element, index) => {
+    const computed = window.getComputedStyle(element);
+    const target = cloneElements[index];
+    if (!(target instanceof SVGElement)) return;
+    for (const property of exportStyleProperties) {
+      const value = computed.getPropertyValue(property);
+      if (value) target.style.setProperty(property, value);
+    }
+  });
+}
+
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** 计算分区在 parentId 链上的嵌套深度，父分区先绘制。 */

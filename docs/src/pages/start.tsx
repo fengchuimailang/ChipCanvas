@@ -200,6 +200,7 @@ export function StartPage() {
         <li>拖动组件调整位置，Shift 点击多选</li>
         <li>空白处拖动平移，滚轮缩放（0.45x – 2.5x）</li>
         <li>工具栏：左对齐 / 顶端对齐 / 水平分布 / 撤销 / 重做 / 恢复初始布局</li>
+        <li>工具栏导出当前画布为 SVG / PNG（2x 分辨率，样式已内联）</li>
         <li>Ctrl/Cmd+Z 撤销，Ctrl/Cmd+Shift+Z 或 Ctrl/Cmd+Y 重做</li>
         <li>点击连线高亮网络；选中组件时关联网络自动高亮</li>
       </ul>

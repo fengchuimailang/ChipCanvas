@@ -434,6 +434,33 @@ export function layoutDiagram(
   return { positions, width: right + padding, height: bottom + padding };
 }
 
+/** 依次直角连接源端点、route 全部折点与目标端点；route 为空时用中点肘形走线。 */
+export function routePoints(
+  source: Point,
+  route: Point[] | undefined,
+  target: Point,
+): Point[] {
+  const middleX = (source.x + target.x) / 2;
+  const waypoints = route?.length
+    ? route
+    : [
+        { x: middleX, y: source.y },
+        { x: middleX, y: target.y },
+      ];
+  const points: Point[] = [source];
+  for (const point of waypoints) appendOrthogonalPoint(points, point);
+  appendOrthogonalPoint(points, target);
+  return points;
+}
+
+function appendOrthogonalPoint(points: Point[], target: Point) {
+  const current = points.at(-1)!;
+  if (current.x !== target.x && current.y !== target.y) {
+    points.push({ x: target.x, y: current.y });
+  }
+  if (current.x !== target.x || current.y !== target.y) points.push(target);
+}
+
 /** 将折点列表转换为 SVG polyline 路径。 */
 export function polylinePath(points: Point[]): string {
   return points.length

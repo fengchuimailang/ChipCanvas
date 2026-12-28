@@ -15,7 +15,7 @@ const modelTypes: Row[] = [
   { name: "ChipComponent", type: "type", description: "id/label/layer 必填；order/position/width/height/group/description/color/moduleId 可选。position 优先于自动布局。pins 在矩形边内印引脚名；labelPlacement: top 时标题置于矩形上方。shape: state 渲染椭圆状态节点（FSM），initial: true 加双圈标记初态。" },
   { name: "ChipSymbol", type: "type", description: "电路符号：kind 为 resistor/capacitor/inductor/ground/terminal/junction/mux/divider；rotation 0/90/180/270；label/value/labelSide 可选。divider 的 value 印在符号框内。" },
   { name: "ChipConnection", type: "type", description: "旧版连线：id/source/target（id 引用）；label/kind/bus 可选。" },
-  { name: "ChipNet", type: "type", description: "新版网络：source/target 为 ChipNetEndpoint；可带 route 折点、width、bus、arrow（application 视图默认无箭头）。curve: true 画带标签弧线（FSM），支持自环；route[0] 可作弧线控制点。" },
+  { name: "ChipNet", type: "type", description: "新版网络：source/target 为 ChipNetEndpoint；route 为完整中间折点列表（单点也生效），按序直角连接并吸附目标端点，缺省为中点肘形走线；width、bus、arrow（application 视图默认无箭头）。curve: true 画带标签弧线（FSM），支持自环；route[0] 可作弧线控制点。" },
   { name: "ChipNetEndpoint", type: "type", description: "componentId / portId / symbolId 三选一；componentId 可加 pin 指定边内引脚名端点。" },
   { name: "ChipPort", type: "type", description: "id/label/side/position 必填；pin 编号渲染为引脚框；direction/color/width/componentId/moduleId 可选。" },
   { name: "ChipGroup", type: "type", description: "分区或封装本体：id/label/position/width/height；color/moduleId/parentId/labelSize 可选。parentId 支持嵌套（floorplan），label 支持 \\n 多行。" },
@@ -34,6 +34,7 @@ const coreFunctions: Row[] = [
   { name: "normalizeNets", type: "(diagram) => ChipNet[]", description: "nets 优先，否则把旧版 connections 转换为端点引用网络。" },
   { name: "placementsFromPositions", type: "(positions, previous) => ChipView", description: "把位置表合并进视图，供宿主保存。" },
   { name: "polylinePath", type: "(points) => string", description: "折点列表转 SVG polyline 路径。" },
+  { name: "routePoints", type: "(source, route, target) => Point[]", description: "源端点 + route 全部折点 + 目标端点的直角走线；route 为空时中点肘形。" },
   { name: "connectionPath", type: "(source, sourceWidth, target, targetHeight, direction?) => string", description: "两端点生成带直角拐点的 SVG 路径。" },
   { name: "registerSize / ballMapSize / timingSize / stackSize", type: "(element) => { width, height }", description: "各类图元的内容尺寸，layoutDiagram 用其计算画布边界。" },
 ];
