@@ -66,9 +66,10 @@ export function useCanvasPointer(
       event.preventDefault();
       if (drag.current) return;
       const cursor = svgPoint(svg, event);
+      const maximum = Math.max(2.5, 2.5 / (svg.getScreenCTM()?.a || 1));
       setViewport(({ zoom, pan }) => {
         const next = Math.min(
-          Math.max(zoom, 2.5),
+          Math.max(zoom, maximum),
           Math.max(
             Math.min(0.02, zoom),
             zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1),

@@ -28,3 +28,21 @@ test("navigate and edit a 1000-block graph with 3000 wires", async ({
     /scale\(1\.1\)/,
   );
 });
+test("search centers a block at a readable scale and cycles matches", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4182/tests/?large");
+  const search = page.getByLabel("查找组件");
+  await search.fill("Unit 99");
+  await search.press("Enter");
+  const block = page.locator("[data-component-id=c99]");
+  await expect(block).toHaveAttribute("aria-pressed", "true");
+  const box = (await block.boundingBox())!;
+  expect(box.width).toBeGreaterThan(150);
+  await search.press("Enter");
+  await expect(page.locator("[data-component-id=c990]")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByText("撤销")).toBeDisabled();
+});

@@ -20,6 +20,7 @@ import { useCanvasPointer } from "./hooks/useCanvasPointer.js";
 import { useSelection } from "./hooks/useSelection.js";
 import { exportSvgFile, exportPngFile } from "./export.js";
 import { MiniMap } from "./renderers/MiniMap.js";
+import { ComponentSearch } from "./renderers/ComponentSearch.js";
 import { Hierarchy } from "./renderers/Hierarchy.js";
 import { Background } from "./renderers/Background.js";
 import { SymbolView } from "./renderers/SymbolView.js";
@@ -276,6 +277,27 @@ function Canvas({
         <span className="chipcanvas__hint">
           Shift 点击多选或拖动框选，空白处平移，滚轮缩放
         </span>
+        {components.length > 0 && (
+          <ComponentSearch
+            components={components}
+            locate={(item) => {
+              const p = scene.positions[item.id];
+              const width = item.width ?? 190,
+                height = item.height ?? 92;
+              const box = svgRef.current?.viewBox.baseVal;
+              if (!p || !box) return;
+              const scale = Math.min(
+                box.width / (width * 3),
+                box.height / (height * 3),
+              );
+              pointer.center(
+                { x: p.x + width / 2, y: p.y + height / 2 },
+                scale,
+              );
+              selection.select(item, false);
+            }}
+          />
+        )}
         <div className="chipcanvas__actions">
           {geometries.length > 0 && (
             <>
