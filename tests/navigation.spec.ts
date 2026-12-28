@@ -43,3 +43,21 @@ test("auto layout is one undoable edit and respects locked positions", async ({
   await expect(a).toHaveAttribute("transform", "translate(40 40)");
   await expect(canvas.getByText("撤销")).toBeDisabled();
 });
+test("module folding preserves edits, redirects external nets and restores members", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4182");
+  await page.getByText("PicoSoC 示例").click();
+  const cpu = page.locator("[data-component-id=cpu]");
+  await expect(cpu).toHaveCount(1);
+  await page.locator(".chipcanvas__hierarchy summary").click();
+  await page.getByRole("button", { name: "折叠 PicoSoC" }).click();
+  await expect(cpu).toHaveCount(0);
+  await expect(
+    page.locator('[data-component-id="@module/picosoc"]'),
+  ).toHaveCount(1);
+  await expect(page.locator("[data-net-id=sys-bus]")).toHaveCount(1);
+  await expect(page.locator("[data-net-id=memory-bus]")).toHaveCount(0);
+  await page.getByRole("button", { name: "展开 PicoSoC" }).click();
+  await expect(cpu).toHaveAttribute("transform", "translate(188 132)");
+});

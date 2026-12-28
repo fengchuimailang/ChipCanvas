@@ -1,6 +1,8 @@
 import { useMemo, useState, useId, type KeyboardEvent } from "react";
 import {
   autoLayout,
+  projectHierarchy,
+  type FoldState,
   layoutDiagram,
   netGeometries,
   placementsFromPositions,
@@ -16,6 +18,7 @@ import { useCanvasPointer } from "./hooks/useCanvasPointer.js";
 import { useSelection } from "./hooks/useSelection.js";
 import { exportSvgFile, exportPngFile } from "./export.js";
 import { MiniMap } from "./renderers/MiniMap.js";
+import { Hierarchy } from "./renderers/Hierarchy.js";
 import { Background } from "./renderers/Background.js";
 import { SymbolView } from "./renderers/SymbolView.js";
 import { PortView } from "./renderers/PortView.js";
@@ -70,17 +73,25 @@ function Canvas({
     onPositionsChange?.(next);
     onViewChange?.(placementsFromPositions(next, view ?? defaultView));
   });
-  const selection = useSelection(view);
+  const [folds, setFolds] = useState<FoldState>({
+    modules: new Set(),
+    groups: new Set(),
+  });
+  const scene = useMemo(
+    () => projectHierarchy(diagram, layout.positions, view, folds),
+    [diagram, layout.positions, view, folds],
+  );
+  const selection = useSelection(scene.view);
   const components = useMemo(
-    () => viewComponents(diagram, view),
-    [diagram, view],
+    () => viewComponents(scene.diagram, scene.view),
+    [scene.diagram, scene.view],
   );
   const pointer = useCanvasPointer(layout, selection, components);
   const { svgRef, pan, zoom, beginPan, movePointer, endPointer } = pointer;
   const { positions, undo, redo, canUndo, canRedo } = layout;
   const geometries = useMemo(
-    () => netGeometries(diagram, positions, view),
-    [diagram, positions, view],
+    () => netGeometries(scene.diagram, scene.positions, scene.view),
+    [scene.diagram, scene.positions, scene.view],
   );
   const activeNet =
     selection.netId === undefined
@@ -114,6 +125,7 @@ function Canvas({
   }
 
   function restoreLayout() {
+    setFolds({ modules: new Set(), groups: new Set() });
     layout.reset();
     pointer.resetViewport();
     selection.selectNet();
@@ -145,6 +157,14 @@ function Canvas({
           Shift 点击多选或拖动框选，空白处平移，滚轮缩放
         </span>
         <div className="chipcanvas__actions">
+          <Hierarchy
+            diagram={diagram}
+            folds={folds}
+            onChange={(next) => {
+              setFolds(next);
+              selection.selectNet();
+            }}
+          />
           {components.length > 0 && (
             <button
               type="button"
@@ -155,7 +175,7 @@ function Canvas({
               网格吸附
             </button>
           )}
-          {components.length > 1 && (
+          {!folds.modules.size && components.length > 1 && (
             <button
               type="button"
               onClick={() => {
@@ -252,7 +272,7 @@ function Canvas({
         <rect width={viewWidth} height={viewHeight} fill="#f8fafc" />
         <g transform={`translate(${pan.x} ${pan.y}) scale(${zoom})`}>
           <g id={contentId} data-scene="">
-            <Background diagram={diagram} />
+            <Background diagram={scene.diagram} />
             {geometries.map((geometry) => {
               const { net } = geometry;
               const active =
@@ -281,17 +301,17 @@ function Canvas({
                 key={component.id}
                 component={component}
                 position={
-                  positions[component.id] ??
+                  scene.positions[component.id] ??
                   initialLayout.positions[component.id]
                 }
                 selected={selection.ids.has(component.id)}
-                locked={!!view?.placements[component.id]?.locked}
+                locked={!!scene.view?.placements[component.id]?.locked}
                 onDrag={pointer.beginComponentDrag}
                 onSelect={(item, additive, keyboard) => {
                   if (
                     !keyboard &&
                     pointer.didDrag() &&
-                    !view?.placements[item.id]?.locked
+                    !scene.view?.placements[item.id]?.locked
                   )
                     return;
                   selection.select(item, additive);

@@ -8,3 +8,4 @@ export {
   type DiagramIssue,
 } from "./validation.js";
 export { autoLayout } from "./autoLayout.js";
+export { projectHierarchy, type FoldState } from "./hierarchy.js";
