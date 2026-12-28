@@ -2,7 +2,7 @@
 
 An open-source visualization library for chip design.
 
-ChipCanvas is an early-stage, web-first project for rendering chip architecture diagrams. The first playground demonstrates a framework-independent diagram model, predictable initial placement, and an interactive SVG canvas with component dragging, pan, zoom, and layout reset.
+ChipCanvas is an early-stage, web-first project for rendering chip architecture diagrams. The playground demonstrates a framework-independent diagram model, predictable initial placement, and an interactive SVG canvas with component dragging, pan, zoom, and layout reset.
 
 ## Development
 
@@ -13,7 +13,7 @@ pnpm install
 pnpm dev
 ```
 
-The playground is available at `http://localhost:5173`.
+The playground is available at `http://localhost:5173`. Both development servers load the workspace sources directly, so they work before the first build. If both servers run together, use the URL printed by Vite.
 
 ```sh
 pnpm dev:docs
@@ -26,8 +26,14 @@ It includes a complex SoC architecture example with CPU and peripheral interconn
 ```sh
 pnpm test
 pnpm typecheck
-pnpm build
+pnpm test:pack
+pnpm exec playwright install chromium
+pnpm test:e2e
 ```
+
+`pnpm test` runs the Core unit tests. `pnpm typecheck` builds all packages and apps once before checking types, including the tests. Use `pnpm build` for a production build alone. Run `pnpm test:pack` after building to check both tarballs in a temporary consumer project.
+
+The Playwright suite starts both dev servers on ports 4181 and 4182. It checks interaction, downloads and all 12 Gallery screenshots in Chromium. After an intentional rendering change, review the visual differences before updating the affected baseline with `pnpm exec playwright test gallery -g tps62840 --update-snapshots=all` (replace the sample ID as needed).
 
 ## Usage
 
@@ -60,6 +66,12 @@ The packages are not published to npm yet; consume them through the pnpm workspa
 - `examples/playground` is the executable architecture diagram example.
 - `docs` is the documentation site: quick start, API reference, and the live sample gallery.
 
+### Editing a view
+
+Wheel zoom follows the cursor. Click a component or use Enter or Space while it has focus. Hold Shift to toggle individual items. Click the background to clear the selection. Undo and redo shortcuts apply to the focused canvas, with up to 100 edits per history. Reset restores the original layout and clears history, including when the host feeds `onViewChange` back into `view`.
+
+A placement can override `width` and `height`. Set `locked: true` to keep a component selectable while excluding it from dragging and alignment. Set `visible: false` to omit it from layout and hide its incident wires. Saving a view preserves these flags.
+
 The initial layout uses explicit semantic layers and ordering. Restoring layout is an explicit user action. A `ChipView` can persist component placements and explicit net routes independently from the design model. The React canvas also exposes component selection, net highlighting, alignment, and undo/redo for layout edits.
 
 ```ts
@@ -86,6 +98,18 @@ const port = { id: "vos", label: "VOS", side: "left", pin: 8, position: { x: 270
 ```
 
 Typical application circuits use the `application` view kind: `symbols` render resistor, capacitor, inductor, ground, terminal, and junction glyphs (with rotation), IC blocks print pin names inside their edges via `pins`, and net endpoints accept `{ componentId, pin }` or `{ symbolId }`.
+
+### Validating and inspecting wires
+
+```ts
+import { layoutDiagram, netGeometries, validateDiagram } from "@chipcanvas/core";
+
+const issues = validateDiagram(diagram);
+const { positions } = layoutDiagram(diagram, {}, view);
+const wires = netGeometries(diagram, positions, view);
+```
+
+`validateDiagram` reports duplicate IDs within collections, missing parents, cycles in groups or modules, invalid endpoints and unknown pin names. Each issue has a `code`, `path` and `id`. Validation is optional. Rendering skips wires with invalid endpoints, including misspelled pins. A wire without an explicit pin still uses the source's right midpoint and the target's left midpoint for orthogonal routes. Named pins work on both ends. `netGeometries` returns each visible wire's `net`, SVG `path` and `labelPoint`.
 
 ## Diagram kinds
 

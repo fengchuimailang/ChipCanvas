@@ -24,6 +24,7 @@ const modelTypes: Row[] = [
   { name: "ChipTiming / ChipTimingSignal", type: "type", description: "时序波形（timing）：duration/scale/unit/signals/markers；signal 为 { label, initial, transitions: { at, to, label? } }，电平为 high/low/z/data，data 段画双轨交叉沿。" },
   { name: "ChipStack / ChipStackLayer", type: "type", description: "堆叠侧视（stack-3d）：layers 自底向上，depth/layerGap 控制伪 3D；tsvs: { x, from, to, label? } 画层间 TSV 竖线。" },
   { name: "ChipView", type: "type", description: "id/kind/placements 必填；label/routes/viewport 可选。与设计模型解耦的视图状态。" },
+  { name: "ChipPlacement", type: "type", description: "x、y 指定位置，width、height 可覆盖尺寸。locked 禁止拖动与对齐，visible 为 false 时隐藏组件及关联连线。" },
   { name: "ChipViewKind", type: "union", description: "architecture | clock-domain | power-domain | package-2d | ball-map | floorplan | memory-map | timing | fsm | stack-3d | application。" },
   { name: "LayoutOptions", type: "type", description: "direction: right|down；layerGap 默认 110；componentGap 默认 42；padding 默认 48。" },
   { name: "LayoutResult", type: "type", description: "positions: Record<string, Point>；width/height 为画布内容尺寸（含寄存器/球栅/波形/堆叠边界）。" },
@@ -31,6 +32,10 @@ const modelTypes: Row[] = [
 
 const coreFunctions: Row[] = [
   { name: "layoutDiagram", type: "(diagram, options?, view?) => LayoutResult", description: "按 layer/order 生成确定性初始布局；view.placements 与 component.position 优先。" },
+  { name: "validateDiagram", type: "(diagram) => DiagramIssue[]", description: "检查同一集合内重复 ID、分区与模块的父级缺失或循环、无效端点和引脚名。每项包含 code、path、id。" },
+  { name: "netGeometries", type: "(diagram, positions, view?) => NetGeometry[]", description: "返回可见网络的 net、path 与 labelPoint。两端均支持具名引脚，跳过无效或隐藏端点。view.routes 优先于网络自身的 route。" },
+  { name: "viewComponents", type: "(diagram, view?) => ChipComponent[]", description: "按视图可见性过滤组件，应用尺寸覆盖。" },
+  { name: "orderGroups", type: "(groups) => ChipGroup[]", description: "父分区排在子分区前面，遇到循环停止向上遍历。" },
   { name: "normalizeNets", type: "(diagram) => ChipNet[]", description: "nets 优先，否则把旧版 connections 转换为端点引用网络。" },
   { name: "placementsFromPositions", type: "(positions, previous) => ChipView", description: "把位置表合并进视图，供宿主保存。" },
   { name: "polylinePath", type: "(points) => string", description: "折点列表转 SVG polyline 路径。" },

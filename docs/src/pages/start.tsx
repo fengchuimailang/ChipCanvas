@@ -1,6 +1,7 @@
 import { CodeBlock } from "../code-block";
 
-const installCode = `pnpm add @chipcanvas/react @chipcanvas/core`;
+const installCode = `pnpm install
+pnpm dev`;
 
 const workspaceCode = `{
   "dependencies": {
@@ -115,7 +116,9 @@ export function StartPage() {
       </p>
 
       <h2>安装</h2>
+      <p>在仓库根目录运行以下命令即可启动 Playground。开发模式直接加载源码，无需预先构建。</p>
       <CodeBlock code={installCode} />
+      <p>运行 <code>pnpm dev:docs</code> 可启动文档站。工作区内其他项目使用包入口前，请先运行 <code>pnpm build</code>。</p>
       <p>
         包尚未发布到 npm。在本仓库内以 pnpm workspace
         源码引用（推荐用于开发）：
@@ -146,7 +149,7 @@ export function StartPage() {
         空心圆端子、节点圆点），<code>rotation</code> 控制横竖；IC 用{" "}
         <code>pins</code> 在矩形边内印引脚名，网络端点用{" "}
         <code>{"{ componentId, pin }"}</code> 或 <code>{"{ symbolId }"}</code>{" "}
-        精确接到引脚/符号。完整样例见 Gallery 的 TPS62840。
+        都可用于源端和目标端。引脚名拼错时会跳过该连线，可调用 <code>validateDiagram(diagram)</code> 定位问题。完整样例见 Gallery 的 TPS62840。
       </p>
       <CodeBlock code={applicationCode} />
 
@@ -194,14 +197,15 @@ export function StartPage() {
         <code>view</code> 传回即可恢复布局，与设计模型解耦。
       </p>
       <CodeBlock code={persistCode} />
+      <p>在 placements 中设置 <code>locked: true</code> 可锁定位置，组件仍可选中。设置 <code>visible: false</code> 可隐藏组件和关联连线。<code>width</code> 和 <code>height</code> 可覆盖当前视图的组件尺寸。</p>
 
       <h2>画布交互</h2>
       <ul>
-        <li>拖动组件调整位置，Shift 点击多选</li>
-        <li>空白处拖动平移，滚轮缩放（0.45x – 2.5x）</li>
+        <li>拖动组件调整位置，Shift 点击多选，点击空白取消选择。组件聚焦后可用 Enter 或空格选择</li>
+        <li>空白处拖动平移，滚轮以鼠标位置为中心缩放（0.45x – 2.5x）</li>
         <li>工具栏：左对齐 / 顶端对齐 / 水平分布 / 撤销 / 重做 / 恢复初始布局</li>
         <li>工具栏导出当前画布为 SVG / PNG（2x 分辨率，样式已内联）</li>
-        <li>Ctrl/Cmd+Z 撤销，Ctrl/Cmd+Shift+Z 或 Ctrl/Cmd+Y 重做</li>
+        <li>画布聚焦后，Ctrl/Cmd+Z 撤销，Ctrl/Cmd+Shift+Z 或 Ctrl/Cmd+Y 重做。保留最近 100 次编辑，恢复初始布局会清空历史</li>
         <li>点击连线高亮网络；选中组件时关联网络自动高亮</li>
       </ul>
     </article>
