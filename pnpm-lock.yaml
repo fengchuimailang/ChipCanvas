@@ -60,6 +60,9 @@ importers:
       '@chipcanvas/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@chipcanvas/importers':
+        specifier: workspace:*
+        version: link:../../packages/importers
       '@chipcanvas/react':
         specifier: workspace:*
         version: link:../../packages/react

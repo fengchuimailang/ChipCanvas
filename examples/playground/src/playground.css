@@ -67,3 +67,29 @@ body {
     gap: 12px;
   }
 }
+.example-switcher {
+  flex-wrap: wrap;
+}
+.example-switcher input:not([hidden]) {
+  margin-left: auto;
+  border: 1px solid #d5deea;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 12px;
+}
+.example-switcher [role="alert"] {
+  flex-basis: 100%;
+  color: #b91c1c;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.page details {
+  margin: 8px 0;
+  color: #7c4d18;
+  font-size: 13px;
+}
+.page details pre {
+  max-height: 160px;
+  overflow: auto;
+}

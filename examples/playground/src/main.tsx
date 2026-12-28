@@ -1,4 +1,6 @@
 import { StrictMode, useState } from "react";
+import { ImportFile } from "./ImportFile";
+import type { ImportResult } from "@chipcanvas/importers";
 import { createRoot } from "react-dom/client";
 import { ChipCanvas } from "@chipcanvas/react";
 import "@chipcanvas/react/style.css";
@@ -11,7 +13,12 @@ import {
 } from "./diagrams";
 
 function App() {
-  const [example, setExample] = useState<"complex" | "simple">("complex");
+  const [example, setExample] = useState<"complex" | "simple" | "import">(
+    "complex",
+  );
+  const [last, setLast] = useState<ImportResult>();
+  const [revision, setRevision] = useState(0);
+  const imported = example === "import" ? last : undefined;
   const isComplex = example === "complex";
   return (
     <main className="page">
@@ -20,7 +27,7 @@ function App() {
           <p className="eyebrow">CHIP ARCHITECTURE VIEW</p>
           <h1>ChipCanvas</h1>
         </div>
-        <p>支持层级模块、密集端口、彩色功能域和显式折线路径的微架构框图。</p>
+        <p>在浏览器本地解析 Yosys JSON、CMSIS-SVD 或封装 CSV 文件。</p>
       </header>
       <div className="example-switcher" role="group" aria-label="示例选择">
         <button
@@ -32,15 +39,40 @@ function App() {
         </button>
         <button
           type="button"
-          className={!isComplex ? "active" : ""}
+          className={example === "simple" ? "active" : ""}
           onClick={() => setExample("simple")}
         >
           PicoSoC 示例
         </button>
+        {last && (
+          <button
+            type="button"
+            className={imported ? "active" : ""}
+            onClick={() => setExample("import")}
+          >
+            已导入
+          </button>
+        )}
+        <ImportFile
+          onImport={(result) => {
+            setLast(result);
+            setRevision((n) => n + 1);
+            setExample("import");
+          }}
+        />
       </div>
+      {imported && imported.warnings.length > 0 && (
+        <details>
+          <summary>{imported.warnings.length} 条导入提示</summary>
+          <pre>{imported.warnings.join("\n")}</pre>
+        </details>
+      )}
       <ChipCanvas
-        diagram={isComplex ? complexDiagram : simpleDiagram}
-        view={isComplex ? complexView : architectureView}
+        key={example + revision}
+        diagram={
+          imported?.diagram ?? (isComplex ? complexDiagram : simpleDiagram)
+        }
+        view={imported?.view ?? (isComplex ? complexView : architectureView)}
       />
     </main>
   );
