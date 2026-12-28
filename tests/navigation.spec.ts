@@ -61,3 +61,23 @@ test("module folding preserves edits, redirects external nets and restores membe
   await page.getByRole("button", { name: "展开 PicoSoC" }).click();
   await expect(cpu).toHaveAttribute("transform", "translate(188 132)");
 });
+test("upstream and downstream modes highlight only the requested direction", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4182");
+  await page.getByText("PicoSoC 示例").click();
+  await page.locator("[data-component-id=cpu]").click();
+  const path = (id: string) =>
+    page.locator(`[data-net-id="${id}"] path`).last();
+  await page.getByText("追踪上游").click();
+  await expect(path("clock-core")).toHaveAttribute("stroke", "#2563eb");
+  await expect(path("sys-bus")).not.toHaveAttribute("stroke", "#2563eb");
+  await page.getByText("追踪下游").click();
+  await expect(path("clock-core")).not.toHaveAttribute("stroke", "#2563eb");
+  await expect(path("sys-bus")).toHaveAttribute("stroke", "#2563eb");
+  await expect(page.locator("[data-component-id=gpio]")).toHaveAttribute(
+    "data-traced",
+    "true",
+  );
+  await expect(path("gpio-out-0")).toHaveAttribute("stroke", "#2563eb");
+});

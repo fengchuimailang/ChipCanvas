@@ -5,6 +5,7 @@ type Props = {
   component: ChipComponent;
   position: Point;
   selected: boolean;
+  traced?: boolean;
   locked: boolean;
   onDrag: (event: PointerEvent<SVGGElement>, id: string) => void;
   onSelect: (
@@ -18,6 +19,7 @@ export function ComponentView({
   component,
   position,
   selected,
+  traced,
   locked,
   onDrag,
   onSelect,
@@ -37,6 +39,7 @@ export function ComponentView({
     (height - contentHeight) / 2 + labelLineHeight - (component.group ? 10 : 0);
   return (
     <g
+      data-traced={traced || undefined}
       data-component-id={component.id}
       aria-pressed={selected}
       data-locked={locked || undefined}

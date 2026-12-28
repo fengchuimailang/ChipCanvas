@@ -313,3 +313,15 @@
 .chipcanvas__hierarchy button {
   text-align: left;
 }
+.chipcanvas__trace-count {
+  font-size: 12px;
+  align-self: center;
+  color: #075985;
+  padding: 0 6px;
+}
+.chipcanvas__component[data-traced]:not([aria-pressed="true"])
+  :is(rect, ellipse),
+[data-traced] .chipcanvas__symbol :is(path, circle) {
+  stroke: #0284c7;
+  stroke-width: 3;
+}

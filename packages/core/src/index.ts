@@ -9,3 +9,8 @@ export {
 } from "./validation.js";
 export { autoLayout } from "./autoLayout.js";
 export { projectHierarchy, type FoldState } from "./hierarchy.js";
+export {
+  traceSignals,
+  type TraceDirection,
+  type SignalTrace,
+} from "./trace.js";

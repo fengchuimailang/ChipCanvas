@@ -1,10 +1,17 @@
-import { useState } from "react";
-import type { ChipComponent, ChipView, Point } from "@chipcanvas/core";
+import { useState, useMemo } from "react";
+import type {
+  ChipComponent,
+  ChipView,
+  Point,
+  TraceDirection,
+} from "@chipcanvas/core";
 
 export function useSelection(view?: ChipView) {
+  const [direction, setDirection] = useState<TraceDirection>();
   const [ids, setIds] = useState<string[]>([]);
   const [netId, setNetId] = useState<string>();
   function select(component: ChipComponent, additive: boolean) {
+    setDirection(undefined);
     setNetId(undefined);
     const id = component.id;
     setIds((current) =>
@@ -17,6 +24,7 @@ export function useSelection(view?: ChipView) {
   }
   function selectNet(id?: string) {
     setIds([]);
+    setDirection(undefined);
     setNetId(id);
   }
   const movable = ids.filter(
@@ -49,12 +57,15 @@ export function useSelection(view?: ChipView) {
     return next;
   }
   return {
-    ids: new Set(ids),
+    ids: useMemo(() => new Set(ids), [ids]),
+    direction,
+    setDirection,
     netId,
     select,
     selectNet,
     movable,
     selectBox: (next: string[]) => {
+      setDirection(undefined);
       setNetId(undefined);
       setIds(next);
     },

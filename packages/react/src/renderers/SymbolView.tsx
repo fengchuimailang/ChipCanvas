@@ -1,7 +1,13 @@
 import type { ChipSymbol } from "@chipcanvas/core";
 
 /** 绘制应用电路的分立元件符号：电阻、电容、电感、地、端子与节点。 */
-export function SymbolView({ symbol }: { symbol: ChipSymbol }) {
+export function SymbolView({
+  symbol,
+  traced,
+}: {
+  symbol: ChipSymbol;
+  traced?: boolean;
+}) {
   const rotation = symbol.rotation ?? 0;
   const side = symbol.labelSide ?? (rotation % 180 === 0 ? "top" : "right");
   const anchor =
@@ -10,7 +16,10 @@ export function SymbolView({ symbol }: { symbol: ChipSymbol }) {
   const labelY = side === "top" ? -26 : side === "bottom" ? 30 : -2;
   const valueY = side === "top" ? -14 : side === "bottom" ? 42 : 12;
   return (
-    <g transform={`translate(${symbol.position.x} ${symbol.position.y})`}>
+    <g
+      data-traced={traced || undefined}
+      transform={`translate(${symbol.position.x} ${symbol.position.y})`}
+    >
       <g transform={`rotate(${rotation})`} className="chipcanvas__symbol">
         {symbol.kind === "resistor" && (
           <>

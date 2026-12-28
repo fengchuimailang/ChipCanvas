@@ -1,6 +1,7 @@
 import { useMemo, useState, useId, type KeyboardEvent } from "react";
 import {
   autoLayout,
+  traceSignals,
   projectHierarchy,
   type FoldState,
   layoutDiagram,
@@ -98,6 +99,21 @@ function Canvas({
       ? undefined
       : geometries.find(({ net }) => net.id === selection.netId)?.net;
 
+  const trace = useMemo(() => {
+    const { direction } = selection;
+    if (!direction) return;
+    const seeds = activeNet
+      ? [direction === "upstream" ? activeNet.source : activeNet.target]
+      : Array.from(selection.ids, (componentId) => ({ componentId }));
+    const result = traceSignals(
+      geometries.map((g) => g.net),
+      seeds,
+      direction,
+    );
+    if (activeNet) result.nets.add(activeNet.id);
+    return result;
+  }, [selection.direction, selection.ids, activeNet, geometries]);
+
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (
       event.defaultPrevented ||
@@ -157,6 +173,30 @@ function Canvas({
           Shift 点击多选或拖动框选，空白处平移，滚轮缩放
         </span>
         <div className="chipcanvas__actions">
+          {geometries.length > 0 && (
+            <>
+              {(["upstream", "downstream"] as const).map((dir) => (
+                <button
+                  key={dir}
+                  type="button"
+                  disabled={!selection.ids.size && !activeNet}
+                  aria-pressed={selection.direction === dir}
+                  onClick={() =>
+                    selection.setDirection(
+                      selection.direction === dir ? undefined : dir,
+                    )
+                  }
+                >
+                  {dir === "upstream" ? "追踪上游" : "追踪下游"}
+                </button>
+              ))}
+              {trace && (
+                <span role="status" className="chipcanvas__trace-count">
+                  {trace.components.size} 个组件 · {trace.nets.size} 条连线
+                </span>
+              )}
+            </>
+          )}
           <Hierarchy
             diagram={diagram}
             folds={folds}
@@ -275,12 +315,13 @@ function Canvas({
             <Background diagram={scene.diagram} />
             {geometries.map((geometry) => {
               const { net } = geometry;
-              const active =
-                net.id === selection.netId ||
-                (net.source.componentId !== undefined &&
-                  selection.ids.has(net.source.componentId)) ||
-                (net.target.componentId !== undefined &&
-                  selection.ids.has(net.target.componentId));
+              const active = trace
+                ? trace.nets.has(net.id)
+                : net.id === selection.netId ||
+                  (net.source.componentId !== undefined &&
+                    selection.ids.has(net.source.componentId)) ||
+                  (net.target.componentId !== undefined &&
+                    selection.ids.has(net.target.componentId));
               return (
                 <NetView
                   key={net.id}
@@ -293,7 +334,11 @@ function Canvas({
               );
             })}
             {(diagram.symbols ?? []).map((symbol) => (
-              <SymbolView key={symbol.id} symbol={symbol} />
+              <SymbolView
+                key={symbol.id}
+                symbol={symbol}
+                traced={trace?.symbols.has(symbol.id)}
+              />
             ))}
 
             {components.map((component) => (
@@ -304,6 +349,7 @@ function Canvas({
                   scene.positions[component.id] ??
                   initialLayout.positions[component.id]
                 }
+                traced={trace?.components.has(component.id)}
                 selected={selection.ids.has(component.id)}
                 locked={!!scene.view?.placements[component.id]?.locked}
                 onDrag={pointer.beginComponentDrag}
@@ -327,6 +373,7 @@ function Canvas({
                 key={port.id}
                 port={port}
                 active={
+                  trace?.ports.has(port.id) ||
                   activeNet?.source.portId === port.id ||
                   activeNet?.target.portId === port.id
                 }
