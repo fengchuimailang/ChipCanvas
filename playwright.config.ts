@@ -6,9 +6,9 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:4181",
     viewport: { width: 1280, height: 900 },
-    // Keep rasterization independent of the runner CPU instruction set.
+    // Avoid platform-specific font hinting in SVG screenshot comparisons.
     launchOptions: {
-      args: ["--disable-skia-runtime-opts"],
+      args: ["--font-render-hinting=none", "--disable-lcd-text"],
     },
   },
   expect: { toHaveScreenshot: { maxDiffPixels: 30 } },
