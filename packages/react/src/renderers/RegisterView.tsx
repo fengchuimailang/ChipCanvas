@@ -20,7 +20,7 @@ export function RegisterView({ register }: { register: ChipRegister }) {
         const centerX = left + cellWidth / 2;
         const vertical = cellWidth < field.name.length * 7 + 8;
         return (
-          <g key={`${register.id}-${field.name}`}>
+          <g key={`${register.id}-${field.name}-${field.from}`}>
             <rect
               x={left}
               y={y}

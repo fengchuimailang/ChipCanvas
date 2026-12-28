@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@chipcanvas/core": "workspace:*",
-    "csv-parse": "^6.2.1"
+    "csv-parse": "^6.2.1",
+    "fast-xml-parser": "^5.12.2"
   }
 }

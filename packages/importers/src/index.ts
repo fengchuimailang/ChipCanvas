@@ -6,3 +6,4 @@ export type ImportResult = {
   warnings: string[];
 };
 export { importPinCsv } from "./csv.js";
+export { importSvd } from "./svd.js";
