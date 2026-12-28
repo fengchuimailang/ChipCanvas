@@ -42,6 +42,17 @@ for (const id of ids) {
   `,
     });
     await page.evaluate(() => document.fonts.ready);
+    if (id === "picosoc") {
+      const flash = svg.locator("[data-component-id=flash]");
+      const group = (await flash.locator(".chipcanvas__group").boundingBox())!;
+      const label = (await flash
+        .locator(".chipcanvas__component-label")
+        .boundingBox())!;
+      expect(label.y).toBeGreaterThan(group.y + group.height);
+      expect(label.width).toBeLessThan(
+        (await flash.locator("rect").boundingBox())!.width,
+      );
+    }
     if (id === "tps62840") {
       for (const [net, y] of [
         ["a-vin", 190],

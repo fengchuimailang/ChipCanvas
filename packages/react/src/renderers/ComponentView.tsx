@@ -37,7 +37,7 @@ export const ComponentView = memo(function ComponentView({
       ? descriptionLines.length * descriptionLineHeight + 6
       : 0);
   const labelStart =
-    (height - contentHeight) / 2 + labelLineHeight - (component.group ? 10 : 0);
+    (height - contentHeight) / 2 + labelLineHeight + (component.group ? 6 : 0);
   return (
     <g
       data-traced={traced || undefined}
@@ -113,6 +113,12 @@ export const ComponentView = memo(function ComponentView({
           <tspan
             key={`${component.id}-${index}`}
             x={component.labelPlacement === "top" ? 0 : width / 2}
+            textLength={
+              component.group && line.length * 8.5 > width - 12
+                ? Math.max(1, width - 12)
+                : undefined
+            }
+            lengthAdjust="spacingAndGlyphs"
             dy={index === 0 ? 0 : labelLineHeight}
           >
             {line}

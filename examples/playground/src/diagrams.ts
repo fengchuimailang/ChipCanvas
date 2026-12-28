@@ -175,7 +175,7 @@ export const simpleDiagram: ChipDiagram = {
       id: "sys-bus",
       source: "cpu",
       target: "gpio",
-      label: "32 Bit System Bus",
+      label: "32-bit",
       kind: "data",
       bus: true,
     },
