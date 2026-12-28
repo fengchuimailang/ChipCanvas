@@ -16,7 +16,8 @@ function samePositions(
 }
 
 type Positions = Record<string, Point>;
-type History = { past: Positions[]; future: Positions[] };
+type Edit = { before: Positions; after: Positions };
+type History = { past: Edit[]; future: Edit[] };
 const HISTORY_LIMIT = 100;
 
 export function useLayoutHistory(
@@ -47,9 +48,16 @@ export function useLayoutHistory(
   }
 
   function commit(previous: Positions, next = current.current) {
-    if (samePositions(previous, next)) return;
+    // Layout gestures move existing components. A new component set resets history.
+    const changed = Object.keys(next).filter(
+      (id) => next[id].x !== previous[id]?.x || next[id].y !== previous[id]?.y,
+    );
+    if (!changed.length) return;
+    const pick = (source: Positions) =>
+      Object.fromEntries(changed.map((id) => [id, source[id]]));
+    const edit = { before: pick(previous), after: pick(next) };
     setHistory({
-      past: [...history.past, previous].slice(-HISTORY_LIMIT),
+      past: [...history.past, edit].slice(-HISTORY_LIMIT),
       future: [],
     });
     if (next !== current.current) preview(next);
@@ -60,19 +68,19 @@ export function useLayoutHistory(
     if (!previous) return;
     setHistory({
       past: history.past.slice(0, -1),
-      future: [current.current, ...history.future],
+      future: [previous, ...history.future],
     });
-    preview(previous);
+    preview({ ...current.current, ...previous.before });
   }
 
   function redo() {
     const next = history.future[0];
     if (!next) return;
     setHistory({
-      past: [...history.past, current.current],
+      past: [...history.past, next],
       future: history.future.slice(1),
     });
-    preview(next);
+    preview({ ...current.current, ...next.after });
   }
 
   function reset() {

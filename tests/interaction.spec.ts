@@ -217,3 +217,23 @@ test("Shift marquee selects a set and grid-snapped group movement undoes togethe
   await expect(a).toHaveAttribute("transform", "translate(40 40)");
   await expect(b).toHaveAttribute("transform", "translate(240 160)");
 });
+test("history restores sparse edits and discards redo after branching", async ({
+  page,
+}) => {
+  await page.goto(playground + "/tests/");
+  const canvas = page.locator(".chipcanvas").first();
+  const a = canvas.locator("[data-component-id=a]"),
+    b = canvas.locator("[data-component-id=b]");
+  await drag(a);
+  const moved = (await a.getAttribute("transform"))!;
+  await drag(b);
+  await page.keyboard.press("Control+z");
+  await expect(a).toHaveAttribute("transform", moved);
+  await expect(b).toHaveAttribute("transform", "translate(240 160)");
+  await page.keyboard.press("Control+z");
+  await expect(a).toHaveAttribute("transform", "translate(40 40)");
+  await page.keyboard.press("Control+y");
+  await expect(a).toHaveAttribute("transform", moved);
+  await drag(a);
+  await expect(canvas.getByText("重做")).toBeDisabled();
+});
