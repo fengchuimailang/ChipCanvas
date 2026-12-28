@@ -1,5 +1,6 @@
 import { useMemo, useState, useId, type KeyboardEvent } from "react";
 import {
+  autoLayout,
   layoutDiagram,
   netGeometries,
   placementsFromPositions,
@@ -144,6 +145,20 @@ function Canvas({
           拖动组件调整位置，Shift 多选，空白处平移，滚轮缩放
         </span>
         <div className="chipcanvas__actions">
+          {components.length > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                layout.commit(
+                  positions,
+                  autoLayout(diagram, layoutOptions, view),
+                );
+                requestAnimationFrame(pointer.fit);
+              }}
+            >
+              自动布局
+            </button>
+          )}
           <button type="button" onClick={pointer.fit}>
             适应画布
           </button>

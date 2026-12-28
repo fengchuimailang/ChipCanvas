@@ -7,3 +7,4 @@ export {
   orderGroups,
   type DiagramIssue,
 } from "./validation.js";
+export { autoLayout } from "./autoLayout.js";

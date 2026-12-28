@@ -26,3 +26,20 @@ test("fit centers the artwork and MiniMap navigates without editing", async ({
   await page.getByText("小地图").click();
   await expect(map).toHaveCount(0);
 });
+
+test("auto layout is one undoable edit and respects locked positions", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4182/tests/");
+  const canvas = page.locator(".chipcanvas").first();
+  const a = canvas.locator("[data-component-id=a]");
+  await canvas.getByText("自动布局").click();
+  await expect(a).toHaveAttribute("transform", "translate(48 48)");
+  await expect(canvas.locator("[data-component-id=fixed]")).toHaveAttribute(
+    "transform",
+    "translate(480 90)",
+  );
+  await canvas.getByText("撤销").click();
+  await expect(a).toHaveAttribute("transform", "translate(40 40)");
+  await expect(canvas.getByText("撤销")).toBeDisabled();
+});
