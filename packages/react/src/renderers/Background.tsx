@@ -28,22 +28,24 @@ export const Background = memo(function Background({
               stroke="#263247"
               strokeWidth="2"
             />
-            <text
-              x={group.position.x + 14}
-              y={group.position.y + labelSize + 9}
-              className="chipcanvas__group-title"
-              style={{ fontSize: labelSize }}
-            >
-              {labelLines.map((line, index) => (
-                <tspan
-                  key={`${group.id}-label-${index}`}
-                  x={group.position.x + 14}
-                  dy={index === 0 ? 0 : labelSize + 4}
-                >
-                  {line}
-                </tspan>
-              ))}
-            </text>
+            {group.label && (
+              <text
+                x={group.position.x + 14}
+                y={group.position.y + labelSize + 9}
+                className="chipcanvas__group-title"
+                style={{ fontSize: labelSize }}
+              >
+                {labelLines.map((line, index) => (
+                  <tspan
+                    key={`${group.id}-label-${index}`}
+                    x={group.position.x + 14}
+                    dy={index === 0 ? 0 : labelSize + 4}
+                  >
+                    {line}
+                  </tspan>
+                ))}
+              </text>
+            )}
           </g>
         );
       })}

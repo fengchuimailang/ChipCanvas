@@ -259,3 +259,28 @@
   outline: 2px solid #2563eb;
   outline-offset: -2px;
 }
+.chipcanvas {
+  position: relative;
+}
+.chipcanvas__toolbar button[aria-pressed="true"] {
+  background: #e0ebff;
+  border-color: #6b91d9;
+}
+.chipcanvas__minimap {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  width: min(24%, 200px);
+  height: 120px;
+  border-radius: 8px;
+  background: #ffffffed;
+  box-shadow: 0 1px 8px #1e293b26;
+  border: 1px solid #cad7e6;
+  cursor: crosshair;
+  touch-action: none;
+}
+.chipcanvas__window {
+  fill: #2563eb22;
+  stroke: #2563eb;
+  stroke-width: 1.5;
+}

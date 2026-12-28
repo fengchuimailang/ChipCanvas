@@ -1,4 +1,4 @@
-import { useMemo, useId, type KeyboardEvent } from "react";
+import { useMemo, useState, useId, type KeyboardEvent } from "react";
 import {
   layoutDiagram,
   netGeometries,
@@ -14,6 +14,7 @@ import { useLayoutHistory } from "./hooks/useLayoutHistory.js";
 import { useCanvasPointer } from "./hooks/useCanvasPointer.js";
 import { useSelection } from "./hooks/useSelection.js";
 import { exportSvgFile, exportPngFile } from "./export.js";
+import { MiniMap } from "./renderers/MiniMap.js";
 import { Background } from "./renderers/Background.js";
 import { SymbolView } from "./renderers/SymbolView.js";
 import { PortView } from "./renderers/PortView.js";
@@ -62,6 +63,8 @@ function Canvas({
   );
 
   const arrowId = "chipcanvas-arrow-" + useId().replace(/:/g, "");
+  const [showMap, setShowMap] = useState(false);
+  const contentId = arrowId + "-scene";
   const layout = useLayoutHistory(initialLayout.positions, (next) => {
     onPositionsChange?.(next);
     onViewChange?.(placementsFromPositions(next, view ?? defaultView));
@@ -141,6 +144,16 @@ function Canvas({
           拖动组件调整位置，Shift 多选，空白处平移，滚轮缩放
         </span>
         <div className="chipcanvas__actions">
+          <button type="button" onClick={pointer.fit}>
+            适应画布
+          </button>
+          <button
+            type="button"
+            aria-pressed={showMap}
+            onClick={() => setShowMap(!showMap)}
+          >
+            小地图
+          </button>
           <button
             type="button"
             disabled={selection.movableCount < 2}
@@ -213,61 +226,73 @@ function Canvas({
         </defs>
         <rect width={viewWidth} height={viewHeight} fill="#f8fafc" />
         <g transform={`translate(${pan.x} ${pan.y}) scale(${zoom})`}>
-          <Background diagram={diagram} />
-          {geometries.map((geometry) => {
-            const { net } = geometry;
-            const active =
-              net.id === selection.netId ||
-              (net.source.componentId !== undefined &&
-                selection.ids.has(net.source.componentId)) ||
-              (net.target.componentId !== undefined &&
-                selection.ids.has(net.target.componentId));
-            return (
-              <NetView
-                key={net.id}
-                geometry={geometry}
-                active={active}
-                arrowId={arrowId}
-                arrows={view?.kind !== "application"}
-                onSelect={selection.selectNet}
-              />
-            );
-          })}
-          {(diagram.symbols ?? []).map((symbol) => (
-            <SymbolView key={symbol.id} symbol={symbol} />
-          ))}
+          <g id={contentId} data-scene="">
+            <Background diagram={diagram} />
+            {geometries.map((geometry) => {
+              const { net } = geometry;
+              const active =
+                net.id === selection.netId ||
+                (net.source.componentId !== undefined &&
+                  selection.ids.has(net.source.componentId)) ||
+                (net.target.componentId !== undefined &&
+                  selection.ids.has(net.target.componentId));
+              return (
+                <NetView
+                  key={net.id}
+                  geometry={geometry}
+                  active={active}
+                  arrowId={arrowId}
+                  arrows={view?.kind !== "application"}
+                  onSelect={selection.selectNet}
+                />
+              );
+            })}
+            {(diagram.symbols ?? []).map((symbol) => (
+              <SymbolView key={symbol.id} symbol={symbol} />
+            ))}
 
-          {components.map((component) => (
-            <ComponentView
-              key={component.id}
-              component={component}
-              position={
-                positions[component.id] ?? initialLayout.positions[component.id]
-              }
-              selected={selection.ids.has(component.id)}
-              locked={!!view?.placements[component.id]?.locked}
-              onDrag={pointer.beginComponentDrag}
-              onSelect={(item, additive) => {
-                selection.select(item, additive);
-                onComponentClick?.(item);
-              }}
-            />
-          ))}
-          {geometries.map((geometry) => (
-            <NetLabel key={geometry.net.id} geometry={geometry} />
-          ))}
-          {diagram.ports?.map((port) => (
-            <PortView
-              key={port.id}
-              port={port}
-              active={
-                activeNet?.source.portId === port.id ||
-                activeNet?.target.portId === port.id
-              }
-            />
-          ))}
+            {components.map((component) => (
+              <ComponentView
+                key={component.id}
+                component={component}
+                position={
+                  positions[component.id] ??
+                  initialLayout.positions[component.id]
+                }
+                selected={selection.ids.has(component.id)}
+                locked={!!view?.placements[component.id]?.locked}
+                onDrag={pointer.beginComponentDrag}
+                onSelect={(item, additive) => {
+                  selection.select(item, additive);
+                  onComponentClick?.(item);
+                }}
+              />
+            ))}
+            {geometries.map((geometry) => (
+              <NetLabel key={geometry.net.id} geometry={geometry} />
+            ))}
+            {diagram.ports?.map((port) => (
+              <PortView
+                key={port.id}
+                port={port}
+                active={
+                  activeNet?.source.portId === port.id ||
+                  activeNet?.target.portId === port.id
+                }
+              />
+            ))}
+          </g>
         </g>
       </svg>
+      {showMap && svgRef.current && (
+        <MiniMap
+          svg={svgRef.current}
+          contentId={contentId}
+          center={pointer.center}
+          zoom={zoom}
+          pan={pan}
+        />
+      )}
     </section>
   );
 }

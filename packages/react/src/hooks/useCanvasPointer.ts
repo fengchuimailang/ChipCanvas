@@ -43,8 +43,11 @@ export function useCanvasPointer(
       const cursor = svgPoint(svg, event);
       setViewport(({ zoom, pan }) => {
         const next = Math.min(
-          2.5,
-          Math.max(0.45, zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1)),
+          Math.max(zoom, 2.5),
+          Math.max(
+            Math.min(0.02, zoom),
+            zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1),
+          ),
         );
         const ratio = next / zoom;
         return {
@@ -132,7 +135,36 @@ export function useCanvasPointer(
     }
   }
 
+  function center(point: Point, scale = zoom) {
+    const box = svgRef.current!.viewBox.baseVal;
+    setViewport({
+      zoom: scale,
+      pan: {
+        x: box.x + box.width / 2 - point.x * scale,
+        y: box.y + box.height / 2 - point.y * scale,
+      },
+    });
+  }
+
+  function fit() {
+    const svg = svgRef.current;
+    const bounds = svg?.querySelector<SVGGElement>("[data-scene]")?.getBBox();
+    if (!bounds || !svg) return;
+    const box = svg.viewBox.baseVal;
+    const scale = Math.min(
+      2.5,
+      box.width / (bounds.width + 64),
+      box.height / (bounds.height + 64),
+    );
+    center(
+      { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 },
+      scale,
+    );
+  }
+
   return {
+    center,
+    fit,
     svgRef,
     zoom,
     pan,
