@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  createNetGeometryResolver,
   layoutDiagram,
   netGeometries,
   orderGroups,
@@ -177,4 +178,28 @@ describe("validateDiagram", () => {
       { code: "duplicate-id", id: "wire", path: "nets" },
     ]);
   });
+});
+
+it("refreshes only affected paths and safely drops and restores missing endpoints", () => {
+  const graph = {
+    ...diagram,
+    nets: [
+      wire,
+      {
+        id: "loop",
+        curve: true,
+        source: { componentId: "a" },
+        target: { componentId: "a" },
+      },
+    ],
+  };
+  const resolve = createNetGeometryResolver(graph);
+  const initial = resolve(positions);
+  const moved = { ...positions, b: { x: 400, y: 200 } };
+  const updated = resolve(moved);
+  expect(updated[0]).not.toBe(initial[0]);
+  expect(updated[1]).toBe(initial[1]);
+  expect(updated).toEqual(netGeometries(graph, moved));
+  expect(resolve({ a: positions.a })).toEqual([initial[1]]);
+  expect(resolve(positions)).toEqual(initial);
 });

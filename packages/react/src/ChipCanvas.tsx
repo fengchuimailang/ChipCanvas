@@ -5,7 +5,7 @@ import {
   projectHierarchy,
   type FoldState,
   layoutDiagram,
-  netGeometries,
+  createNetGeometryResolver,
   placementsFromPositions,
   viewComponents,
   type ChipDiagram,
@@ -90,9 +90,13 @@ function Canvas({
   const pointer = useCanvasPointer(layout, selection, components);
   const { svgRef, pan, zoom, beginPan, movePointer, endPointer } = pointer;
   const { positions, undo, redo, canUndo, canRedo } = layout;
+  const resolve = useMemo(
+    () => createNetGeometryResolver(scene.diagram, scene.view),
+    [scene.diagram, scene.view],
+  );
   const geometries = useMemo(
-    () => netGeometries(scene.diagram, scene.positions, scene.view),
-    [scene.diagram, scene.positions, scene.view],
+    () => resolve(scene.positions),
+    [resolve, scene.positions],
   );
   const activeNet =
     selection.netId === undefined

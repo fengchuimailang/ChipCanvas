@@ -25,6 +25,16 @@ export function netGeometries(
   positions: Record<string, Point>,
   view?: ChipView,
 ): NetGeometry[] {
+  return createNetGeometryResolver(diagram, view)(positions);
+}
+
+/** Reuse wire paths while dragging. Create a new resolver when the diagram or view changes.
+ * Inputs are immutable. Replace the points of moved components, keeping other point references.
+ */
+export function createNetGeometryResolver(
+  diagram: ChipDiagram,
+  view?: ChipView,
+) {
   const components = new Map(
     viewComponents(diagram, view).map((c) => [c.id, c]),
   );
@@ -33,6 +43,7 @@ export function netGeometries(
 
   function resolve(
     endpoint: ChipNetEndpoint,
+    positions: Record<string, Point>,
     side: "left" | "right",
   ): ResolvedEndpoint | undefined {
     if (!validEndpointShape(endpoint)) return;
@@ -64,29 +75,55 @@ export function netGeometries(
     };
   }
 
-  const result: NetGeometry[] = [];
-  for (const net of normalizeNets(diagram)) {
-    const source = resolve(net.source, "right");
-    const target = resolve(net.target, "left");
-    if (!source || !target) continue;
-    const route = view?.routes?.[net.id] ?? net.route;
-    if (net.curve && source.component && target.component) {
-      const geometry = curveGeometry(
-        { ...source, component: source.component },
-        { ...target, component: target.component },
-        route,
-      );
-      result.push({ net, ...geometry });
-    } else {
-      const points = routePoints(source.point, route, target.point);
-      result.push({
-        net,
-        path: polylinePath(points),
-        labelPoint: netLabelPosition(points),
-      });
+  const nets = normalizeNets(diagram);
+  const cached: (NetGeometry | undefined)[] = new Array(nets.length);
+  let previous: Record<string, Point> | undefined;
+  return (positions: Record<string, Point>): NetGeometry[] => {
+    const result: NetGeometry[] = [];
+    for (let i = 0; i < nets.length; i++) {
+      const net = nets[i];
+      const a = net.source.componentId,
+        b = net.target.componentId;
+      if (
+        previous &&
+        (a === undefined || previous[a] === positions[a]) &&
+        (b === undefined || previous[b] === positions[b])
+      ) {
+        const geometry = cached[i];
+        if (geometry) result.push(geometry);
+        continue;
+      }
+      const source = resolve(net.source, positions, "right");
+      const target = resolve(net.target, positions, "left");
+      if (!source || !target) {
+        cached[i] = undefined;
+        continue;
+      }
+      const route = view?.routes?.[net.id] ?? net.route;
+      let geometry: NetGeometry;
+      if (net.curve && source.component && target.component) {
+        geometry = {
+          net,
+          ...curveGeometry(
+            { ...source, component: source.component },
+            { ...target, component: target.component },
+            route,
+          ),
+        };
+      } else {
+        const points = routePoints(source.point, route, target.point);
+        geometry = {
+          net,
+          path: polylinePath(points),
+          labelPoint: netLabelPosition(points),
+        };
+      }
+      cached[i] = geometry;
+      result.push(geometry);
     }
-  }
-  return result;
+    previous = positions;
+    return result;
+  };
 }
 
 function componentBoundaryPoint(
