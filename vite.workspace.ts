@@ -1,0 +1,18 @@
+import { fileURLToPath } from "node:url";
+
+// Only alias the JS entries in dev. Production builds check the published
+// entry points, and subpaths such as @chipcanvas/react/style.css stay intact.
+export const workspaceAliases = [
+  {
+    find: /^@chipcanvas\/core$/,
+    replacement: fileURLToPath(
+      new URL("./packages/core/src/index.ts", import.meta.url),
+    ),
+  },
+  {
+    find: /^@chipcanvas\/react$/,
+    replacement: fileURLToPath(
+      new URL("./packages/react/src/index.tsx", import.meta.url),
+    ),
+  },
+];
