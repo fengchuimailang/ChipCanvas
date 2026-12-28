@@ -1,0 +1,65 @@
+import type { ChipDiagram, ChipView } from "@chipcanvas/react";
+
+export const diagram: ChipDiagram = {
+  title: "TPS62840 Typical Application",
+  symbols: [
+    { id: "vin", kind: "terminal", position: { x: 205, y: 190 }, label: "VIN", labelSide: "left" },
+    { id: "enable", kind: "terminal", position: { x: 205, y: 270 }, label: "ENABLE", labelSide: "left" },
+    { id: "vout", kind: "terminal", position: { x: 685, y: 190 }, label: "VOUT", labelSide: "right" },
+    { id: "ja", kind: "junction", position: { x: 290, y: 190 } },
+    { id: "jb", kind: "junction", position: { x: 290, y: 230 } },
+    { id: "jc", kind: "junction", position: { x: 625, y: 190 } },
+    { id: "ci", kind: "capacitor", position: { x: 290, y: 215 }, rotation: 90, label: "Ci", value: "4.7 µF", labelSide: "left" },
+    { id: "co", kind: "capacitor", position: { x: 625, y: 225 }, rotation: 90, label: "Co", value: "10 µF", labelSide: "right" },
+    { id: "l", kind: "inductor", position: { x: 555, y: 190 }, label: "L", value: "2.2 µH" },
+    { id: "rset", kind: "resistor", position: { x: 535, y: 310 }, rotation: 90, label: "RSET", labelSide: "right" },
+    { id: "gnd1", kind: "ground", position: { x: 290, y: 265 } },
+    { id: "gnd2", kind: "ground", position: { x: 625, y: 270 } },
+    { id: "gnd3", kind: "ground", position: { x: 535, y: 360 } },
+  ],
+  components: [
+    {
+      id: "ic",
+      label: "TPS62840YBG",
+      labelPlacement: "top",
+      layer: 0,
+      position: { x: 355, y: 170 },
+      width: 150,
+      height: 120,
+      color: "#ffffff",
+      pins: [
+        { name: "VIN", side: "left", offset: 20 },
+        { name: "GND", side: "left", offset: 60 },
+        { name: "EN", side: "left", offset: 100 },
+        { name: "SW", side: "right", offset: 20 },
+        { name: "VOS", side: "right", offset: 60 },
+        { name: "VSET", side: "right", offset: 100 },
+      ],
+    },
+  ],
+  connections: [],
+  nets: [
+    { id: "vin-a", source: { symbolId: "vin" }, target: { symbolId: "ja" } },
+    { id: "a-ci", source: { symbolId: "ja" }, target: { symbolId: "ci" } },
+    { id: "a-vin", source: { symbolId: "ja" }, target: { componentId: "ic", pin: "VIN" } },
+    { id: "ci-b", source: { symbolId: "ci" }, target: { symbolId: "jb" } },
+    { id: "b-gnd", source: { symbolId: "jb" }, target: { componentId: "ic", pin: "GND" } },
+    { id: "b-gnd1", source: { symbolId: "jb" }, target: { symbolId: "gnd1" } },
+    { id: "en", source: { symbolId: "enable" }, target: { componentId: "ic", pin: "EN" } },
+    { id: "sw-l", source: { componentId: "ic", pin: "SW" }, target: { symbolId: "l" } },
+    { id: "l-c", source: { symbolId: "l" }, target: { symbolId: "jc" } },
+    { id: "c-vout", source: { symbolId: "jc" }, target: { symbolId: "vout" } },
+    { id: "c-co", source: { symbolId: "jc" }, target: { symbolId: "co" } },
+    { id: "co-gnd2", source: { symbolId: "co" }, target: { symbolId: "gnd2" } },
+    { id: "vos-c", source: { componentId: "ic", pin: "VOS" }, target: { symbolId: "jc" }, route: [{ x: 625, y: 230 }] },
+    { id: "vset-r", source: { componentId: "ic", pin: "VSET" }, target: { symbolId: "rset" }, route: [{ x: 535, y: 270 }] },
+    { id: "r-gnd3", source: { symbolId: "rset" }, target: { symbolId: "gnd3" } },
+  ],
+};
+
+export const view: ChipView = {
+  id: "tps62840-application",
+  label: "TPS62840 typical application circuit",
+  kind: "application",
+  placements: {},
+};

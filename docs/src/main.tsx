@@ -1,0 +1,64 @@
+import { StrictMode, useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import "@chipcanvas/react/style.css";
+import { ApiPage } from "./pages/api";
+import { GalleryPage } from "./pages/gallery";
+import { StartPage } from "./pages/start";
+import "./docs.css";
+
+const routes = [
+  { id: "start", label: "快速开始" },
+  { id: "api", label: "API 参考" },
+  { id: "gallery", label: "Gallery" },
+];
+
+function currentRoute() {
+  const hash = window.location.hash.replace("#/", "");
+  return routes.some((route) => route.id === hash) ? hash : "start";
+}
+
+function App() {
+  const [route, setRoute] = useState(currentRoute);
+  useEffect(() => {
+    const onHashChange = () => setRoute(currentRoute());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+  return (
+    <div className="shell">
+      <header className="shell__header">
+        <a className="shell__brand" href="#/start">
+          ChipCanvas
+        </a>
+        <nav className="shell__nav" aria-label="文档导航">
+          {routes.map((item) => (
+            <a
+              key={item.id}
+              href={`#/${item.id}`}
+              className={item.id === route ? "active" : ""}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <a
+          className="shell__repo"
+          href="https://github.com/fengchuimailang/ChipCanvas"
+        >
+          GitHub
+        </a>
+      </header>
+      <main className="shell__main">
+        {route === "start" && <StartPage />}
+        {route === "api" && <ApiPage />}
+        {route === "gallery" && <GalleryPage />}
+      </main>
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

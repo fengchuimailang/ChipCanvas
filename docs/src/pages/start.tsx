@@ -1,0 +1,208 @@
+import { CodeBlock } from "../code-block";
+
+const installCode = `pnpm add @chipcanvas/react @chipcanvas/core`;
+
+const workspaceCode = `{
+  "dependencies": {
+    "@chipcanvas/core": "workspace:*",
+    "@chipcanvas/react": "workspace:*"
+  }
+}`;
+
+const quickStartCode = `import { ChipCanvas, type ChipDiagram } from "@chipcanvas/react";
+import "@chipcanvas/react/style.css";
+
+const diagram: ChipDiagram = {
+  title: "My Chip",
+  components: [
+    { id: "cpu", label: "CPU", layer: 0 },
+    { id: "uart", label: "UART", layer: 1 },
+  ],
+  connections: [
+    { id: "bus", source: "cpu", target: "uart", kind: "data", bus: true },
+  ],
+};
+
+export default function App() {
+  return <ChipCanvas diagram={diagram} />;
+}`;
+
+const pinoutCode = `import { ChipCanvas, type ChipDiagram } from "@chipcanvas/react";
+import "@chipcanvas/react/style.css";
+
+const pinout: ChipDiagram = {
+  title: "8-Pin Package Pinout",
+  groups: [
+    {
+      id: "body",
+      label: "",
+      position: { x: 270, y: 120 },
+      width: 220,
+      height: 300,
+      color: "#ffffff",
+    },
+  ],
+  ports: [
+    { id: "vos", label: "VOS", side: "left", pin: 8, position: { x: 270, y: 160 } },
+    { id: "gnd", label: "GND", side: "right", pin: 1, position: { x: 490, y: 160 } },
+  ],
+  components: [],
+  connections: [],
+};
+
+export default function App() {
+  return <ChipCanvas diagram={pinout} />;
+}`;
+
+const applicationCode = `const application: ChipDiagram = {
+  title: "Typical Application",
+  symbols: [
+    { id: "l", kind: "inductor", position: { x: 555, y: 190 }, label: "L", value: "2.2 µH" },
+    { id: "co", kind: "capacitor", position: { x: 625, y: 225 }, rotation: 90, label: "Co", value: "10 µF" },
+    { id: "gnd", kind: "ground", position: { x: 625, y: 270 } },
+    { id: "node", kind: "junction", position: { x: 625, y: 190 } },
+  ],
+  components: [
+    {
+      id: "ic",
+      label: "TPS62840YBG",
+      labelPlacement: "top",
+      layer: 0,
+      position: { x: 355, y: 170 },
+      width: 150,
+      height: 120,
+      pins: [{ name: "SW", side: "right", offset: 20 }],
+    },
+  ],
+  connections: [],
+  nets: [
+    { id: "sw-l", source: { componentId: "ic", pin: "SW" }, target: { symbolId: "l" } },
+    { id: "l-node", source: { symbolId: "l" }, target: { symbolId: "node" } },
+    { id: "node-co", source: { symbolId: "node" }, target: { symbolId: "co" } },
+    { id: "co-gnd", source: { symbolId: "co" }, target: { symbolId: "gnd" } },
+  ],
+};`;
+
+const persistCode = `import { useState } from "react";
+import { ChipCanvas, type ChipView } from "@chipcanvas/react";
+
+const defaultView: ChipView = {
+  id: "architecture",
+  kind: "architecture",
+  placements: {},
+};
+
+export default function App() {
+  const [view, setView] = useState(defaultView);
+  return (
+    <ChipCanvas
+      diagram={diagram}
+      view={view}
+      onViewChange={setView}
+    />
+  );
+}`;
+
+export function StartPage() {
+  return (
+    <article className="doc">
+      <h1>快速开始</h1>
+      <p>
+        ChipCanvas 是框架无关的芯片设计可视化库：<code>@chipcanvas/core</code>{" "}
+        提供数据模型与布局几何，<code>@chipcanvas/react</code>{" "}
+        提供可交互的 SVG 画布。声明一份 <code>ChipDiagram</code>{" "}
+        纯数据，即可渲染架构框图或引脚图。
+      </p>
+
+      <h2>安装</h2>
+      <CodeBlock code={installCode} />
+      <p>
+        包尚未发布到 npm。在本仓库内以 pnpm workspace
+        源码引用（推荐用于开发）：
+      </p>
+      <CodeBlock code={workspaceCode} />
+      <p>
+        样式需显式引入：<code>import "@chipcanvas/react/style.css"</code>。
+        React 为 peer dependency（&gt;=18）。
+      </p>
+
+      <h2>最小架构框图</h2>
+      <p>
+        组件用 <code>layer</code> 与 <code>order</code>{" "}
+        声明语义层级，初始布局可预测；连线用 id 引用组件或引脚。
+      </p>
+      <CodeBlock code={quickStartCode} />
+
+      <h2>引脚图（package-2d）</h2>
+      <p>
+        用一个 <code>group</code> 画封装本体，<code>ports</code> 带{" "}
+        <code>pin</code> 编号时渲染为贴边的圆角引脚框，信号名在外侧。
+      </p>
+      <CodeBlock code={pinoutCode} />
+
+      <h2>典型应用电路（application）</h2>
+      <p>
+        用 <code>symbols</code> 声明分立元件与电源符号（电阻、电容、电感、地、
+        空心圆端子、节点圆点），<code>rotation</code> 控制横竖；IC 用{" "}
+        <code>pins</code> 在矩形边内印引脚名，网络端点用{" "}
+        <code>{"{ componentId, pin }"}</code> 或 <code>{"{ symbolId }"}</code>{" "}
+        精确接到引脚/符号。完整样例见 Gallery 的 TPS62840。
+      </p>
+      <CodeBlock code={applicationCode} />
+
+      <h2>图种总览</h2>
+      <p>
+        除架构框图外，以下图种均可声明式渲染，Gallery 中各附一个可复制的完整样例：
+      </p>
+      <ul>
+        <li>
+          <code>clock-domain</code> / <code>power-domain</code>：时钟树 / 电源树，
+          着色分区表示域，<code>mux</code> / <code>divider</code> 符号与{" "}
+          <code>junction</code> 节点。
+        </li>
+        <li>
+          <code>package-2d</code> / <code>ball-map</code>：引脚图与 BGA
+          球栅图（行列编号、电源/地/信号/NC 着色、pin1 标记）。
+        </li>
+        <li>
+          <code>floorplan</code>：<code>parentId</code> 嵌套分区表达 die
+          层级布局，标签支持多行与面积标注。
+        </li>
+        <li>
+          <code>memory-map</code>：<code>registers</code>{" "}
+          位域行，位编号在单元格上方，窄字段名自动竖排。
+        </li>
+        <li>
+          <code>timing</code>：<code>timing.signals</code> 声明电平与{" "}
+          <code>transitions</code>，自动生成波形、数据交叉沿、标记与时间轴。
+        </li>
+        <li>
+          <code>fsm</code>：<code>shape: "state"</code> 椭圆状态（
+          <code>initial</code> 双圈），<code>curve: true</code>{" "}
+          网络画带标签弧线，支持自环。
+        </li>
+        <li>
+          <code>stack-3d</code>：<code>stacks</code> 层叠侧视图，平行四边形伪
+          3D 层与 TSV 互连。
+        </li>
+      </ul>
+
+      <h2>布局持久化</h2>
+      <p>
+        画布内部维护拖动/缩放/平移状态；通过 <code>onViewChange</code>{" "}
+        取出 <code>ChipView</code>（placements + routes）持久化，再经{" "}
+        <code>view</code> 传回即可恢复布局，与设计模型解耦。
+      </p>
+      <CodeBlock code={persistCode} />
+
+      <h2>画布交互</h2>
+      <ul>
+        <li>拖动组件调整位置，Shift 点击多选</li>
+        <li>空白处拖动平移，滚轮缩放（0.45x – 2.5x）</li>
+        <li>工具栏：左对齐 / 顶端对齐 / 水平分布 / 撤销 / 重做 / 恢复初始布局</li>
+        <li>Ctrl/Cmd+Z 撤销，Ctrl/Cmd+Shift+Z 或 Ctrl/Cmd+Y 重做</li>
+        <li>点击连线高亮网络；选中组件时关联网络自动高亮</li>
+      </ul>
+    </article>
+  );
+}
