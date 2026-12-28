@@ -6,6 +6,10 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:4181",
     viewport: { width: 1280, height: 900 },
+    // Keep rasterization independent of the runner CPU instruction set.
+    launchOptions: {
+      args: ["--disable-skia-runtime-opts"],
+    },
   },
   expect: { toHaveScreenshot: { maxDiffPixels: 30 } },
   snapshotPathTemplate: "{testDir}/screenshots/{arg}{ext}",
