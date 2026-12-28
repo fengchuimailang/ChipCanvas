@@ -201,12 +201,59 @@ export function importYosys(
     port.position.x = port.side === "left" ? margin : right;
     bottom = Math.max(bottom, port.position.y + 64);
   }
+  // Place input pins in driver order so opposite-going elbows do not
+  // share a segment simply because the file lists pins alphabetically.
+  const portY = new Map(ports.map((port) => [port.id, port.position.y]));
+  const blocks = new Map(diagram.components.map((c) => [c.id, c]));
+  const driverY = new Map<string, Map<string, number>>();
+  for (const { source, target } of nets) {
+    if (!target.componentId || !target.pin) continue;
+    const block = source.componentId
+      ? blocks.get(source.componentId)
+      : undefined;
+    const y = block
+      ? placements[block.id].y +
+        (block.pins?.find((pin) => pin.name === source.pin)?.offset ??
+          block.height! / 2)
+      : portY.get(source.portId!);
+    if (y === undefined) continue;
+    const order = driverY.get(target.componentId) ?? new Map<string, number>();
+    order.set(target.pin, Math.min(order.get(target.pin) ?? Infinity, y));
+    driverY.set(target.componentId, order);
+  }
+  for (const [id, order] of driverY) {
+    const inputs =
+      blocks.get(id)?.pins?.filter((pin) => pin.side === "left") ?? [];
+    inputs.sort(
+      (a, b) =>
+        (order.get(a.name) ?? Infinity) - (order.get(b.name) ?? Infinity),
+    );
+    inputs.forEach((pin, index) => {
+      pin.offset = 28 + 24 * index;
+    });
+  }
+  // For inputs spanning several layers, keep the horizontal run at the
+  // external port height and turn in the gap just before the target.
+  const routes: Record<string, { x: number; y: number }[]> = {};
+  for (const { id, source, target } of nets) {
+    if (!source.portId || !target.componentId) continue;
+    const x = placements[target.componentId].x;
+    if (x - margin > 260) {
+      const y =
+        placements[target.componentId].y +
+        blocks
+          .get(target.componentId)!
+          .pins!.find((pin) => pin.name === target.pin)!.offset;
+      routes[id] = [{ x: x - 40, y }];
+    }
+  }
   return {
     diagram,
     view: {
       id: "yosys:" + top,
       kind: "architecture",
       placements,
+      routes,
       viewport: { width: right + margin, height: bottom },
     },
     warnings: [...new Set(warnings)],

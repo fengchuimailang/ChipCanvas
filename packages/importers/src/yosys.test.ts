@@ -50,3 +50,58 @@ test("Yosys module choice and diagnostics", () => {
   expect(() => importYosys("{}")).toThrow();
   expect(() => importYosys(JSON.stringify(data), "unknown")).toThrow();
 });
+
+test("mux input offsets follow the driver positions, not JSON key order", () => {
+  const { diagram } = importYosys({
+    modules: {
+      top: {
+        ports: {
+          a: { direction: "input", bits: [2] },
+          b: { direction: "input", bits: [3] },
+        },
+        cells: {
+          mux: {
+            type: "$mux",
+            connections: { S: [3], B: [2], A: ["0"] },
+            port_directions: { A: "input", B: "input", S: "input" },
+          },
+        },
+      },
+    },
+  });
+  const component = diagram.components.find((c) => c.id === "cell:mux")!;
+  const inputs = component.pins!.slice().sort((a, b) => a.offset - b.offset);
+  expect(inputs.map((p) => p.name)).toEqual(["A", "B", "S"]);
+});
+
+test("external inputs spanning a layer turn in the target gap", () => {
+  const { view, diagram } = importYosys({
+    modules: {
+      top: {
+        ports: {
+          a: { direction: "input", bits: [2] },
+          en: { direction: "input", bits: [3] },
+        },
+        cells: {
+          stage: {
+            type: "stage",
+            connections: { I: [2], O: [4] },
+            port_directions: { I: "input", O: "output" },
+          },
+          mux: {
+            type: "$mux",
+            connections: { A: ["0"], B: [4], S: [3] },
+            port_directions: { A: "input", B: "input", S: "input" },
+          },
+        },
+      },
+    },
+  });
+  const net = diagram.nets!.find((n) => n.target.pin === "S")!;
+  expect(view.routes?.[net.id][0].x).toBeGreaterThan(
+    view.placements["cell:stage"].x + 150,
+  );
+  expect(view.routes?.[net.id][0].x).toBeLessThan(
+    view.placements["cell:mux"].x,
+  );
+});
