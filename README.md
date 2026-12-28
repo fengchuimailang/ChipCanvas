@@ -116,6 +116,19 @@ const wires = netGeometries(diagram, positions, view);
 
 `validateDiagram` reports duplicate IDs within collections, missing parents, cycles in groups or modules, invalid endpoints and unknown pin names. Each issue has a `code`, `path` and `id`. Validation is optional. Rendering skips wires with invalid endpoints, including misspelled pins. A wire without an explicit pin still uses the source's right midpoint and the target's left midpoint for orthogonal routes. Named pins work on both ends. `netGeometries` returns each visible wire's `net`, SVG `path` and `labelPoint`.
 
+## Navigating large diagrams
+
+- Search visible components by ID or label. Press Enter repeatedly to cycle through matches. The viewport centers and selects each match without moving it.
+- In the hierarchy menu, collapse a module to replace its visible members with a locked summary block. Internal wires disappear and external wires connect to the summary. Expanding restores the original coordinates, pins and routes. Nested floorplan groups can hide their child groups. Folding is local to the canvas. Reset expands all groups.
+- Select a component, a set of components, or a wire and toggle upstream or downstream tracing. The trace follows the directed edges of the visible graph, including feedback loops. This is structural reachability at component level. It cannot determine which inputs drive a particular output inside an opaque component.
+- In Core, use `traceSignals(nets, seeds, direction)` with endpoint objects as seeds and `"upstream"` or `"downstream"` as direction. `projectHierarchy(diagram, positions, view, { modules, groups })` accepts sets of IDs and returns a projected diagram, positions and view.
+
+### Measuring performance
+
+Run `pnpm benchmark` for synthetic diagrams with 100, 1,000 and 10,000 blocks. It measures median Core geometry time over 11 samples after two warmups, moving one component per sample. It excludes React and browser painting. The Chromium tests separately exercise a 1,000-block, 3,000-wire SVG. The SVG renderer still mounts the full scene, so browser capacity depends on the drawing and device.
+
+For repeated updates, create a resolver with `createNetGeometryResolver(diagram, view)`, then call it with each new position table. Keep the diagram, view and point objects immutable. Replace only moved points. Create a new resolver when the diagram or view changes. The canvas coalesces drag previews to animation frames and records only edited coordinates in history.
+
 ## Importing design data
 
 In the Playground, choose a local file. An optional module or peripheral name restricts a JSON or SVD import. Parsing stays in the browser. In application code, each importer returns `{ diagram, view, warnings }`. Pass both `diagram` and `view` to the canvas and display warnings to the user. Invalid files throw an error.

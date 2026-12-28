@@ -31,6 +31,9 @@ const modelTypes: Row[] = [
 ];
 
 const coreFunctions: Row[] = [
+  { name: "traceSignals", type: "(nets, seeds, direction) => SignalTrace", description: "传入网络列表和端点数组，方向为 upstream 或 downstream。返回 components、nets、ports、symbols 四个 ID 集合，按组件粒度追踪。" },
+  { name: "projectHierarchy", type: "(diagram, positions, view, folds) => { diagram, positions, view }", description: "folds.modules 与 folds.groups 为折叠 ID 集合。保留原始数据，输出折叠后的视图。" },
+  { name: "createNetGeometryResolver", type: "(diagram, view?) => (positions) => NetGeometry[]", description: "复用未移动端点的路径。更新位置时替换发生变化的 Point，设计或视图变化时重新创建。" },
   { name: "autoLayout", type: "(diagram, options?, view?) => Record<string, Point>", description: "按连接关系自动分层排列组件。跳过隐藏组件，避开锁定组件，保留固定图元和显式折点。" },
   { name: "layoutDiagram", type: "(diagram, options?, view?) => LayoutResult", description: "按 layer/order 生成确定性初始布局；view.placements 与 component.position 优先。" },
   { name: "validateDiagram", type: "(diagram) => DiagramIssue[]", description: "检查同一集合内重复 ID、分区与模块的父级缺失或循环、无效端点和引脚名。每项包含 code、path、id。" },
