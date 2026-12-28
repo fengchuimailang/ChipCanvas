@@ -7,3 +7,4 @@ export type ImportResult = {
 };
 export { importPinCsv } from "./csv.js";
 export { importSvd } from "./svd.js";
+export { importYosys } from "./yosys.js";
