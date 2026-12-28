@@ -39,6 +39,20 @@ export function useCanvasPointer(
   }>();
   const [snap, setSnap] = useState(false);
   const moved = useRef(false);
+  const pending = useRef<(() => void) | null>(null);
+  const frame = useRef<number | undefined>(undefined);
+  function flush() {
+    if (frame.current !== undefined) cancelAnimationFrame(frame.current);
+    frame.current = undefined;
+    pending.current?.();
+    pending.current = null;
+  }
+  useEffect(
+    () => () => {
+      if (frame.current !== undefined) cancelAnimationFrame(frame.current);
+    },
+    [],
+  );
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
   const [{ zoom, pan }, setViewport] = useState(initialViewport);
@@ -133,12 +147,15 @@ export function useCanvasPointer(
         snap && !event.altKey ? Math.round(n / 10) * 10 : n;
       const x = grid(active.origin.x + dx / zoom) - active.origin.x;
       const y = grid(active.origin.y + dy / zoom) - active.origin.y;
-      const next = { ...active.before };
-      for (const id of active.ids) {
-        const p = active.before[id];
-        if (p) next[id] = { x: p.x + x, y: p.y + y };
-      }
-      layout.preview(next);
+      pending.current = () => {
+        const next = { ...active.before };
+        for (const id of active.ids) {
+          const p = active.before[id];
+          if (p) next[id] = { x: p.x + x, y: p.y + y };
+        }
+        layout.preview(next);
+      };
+      frame.current ??= requestAnimationFrame(flush);
     }
   }
 
@@ -169,8 +186,12 @@ export function useCanvasPointer(
           .map((c) => c.id),
       );
     } else if (active.kind === "component") {
-      if (event.type === "pointercancel") layout.preview(active.before);
-      else {
+      if (event.type === "pointercancel") {
+        pending.current = null;
+        flush();
+        layout.preview(active.before);
+      } else {
+        flush();
         layout.commit(active.before);
         if (moved.current && !selection.ids.has(active.ids[0]))
           selection.selectBox(active.ids);

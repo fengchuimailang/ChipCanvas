@@ -237,3 +237,29 @@ test("history restores sparse edits and discards redo after branching", async ({
   await drag(a);
   await expect(canvas.getByText("重做")).toBeDisabled();
 });
+test("an event burst publishes only the last drag position per frame", async ({
+  page,
+}) => {
+  await page.goto(playground + "/tests/");
+  const target = page.locator("[data-component-id=a]").first();
+  await target.hover();
+  await page.mouse.down();
+  await target.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    for (let i = 1; i <= 30; i++) {
+      el.dispatchEvent(
+        new PointerEvent("pointermove", {
+          bubbles: true,
+          pointerId: 1,
+          clientX: box.x + box.width / 2 + i * 2,
+          clientY: box.y + box.height / 2,
+        }),
+      );
+    }
+  });
+  await page.mouse.up();
+  await expect(page.locator("output")).toHaveText("1");
+  await expect(target).not.toHaveAttribute("transform", "translate(40 40)");
+  await page.keyboard.press("Control+z");
+  await expect(target).toHaveAttribute("transform", "translate(40 40)");
+});
