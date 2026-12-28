@@ -129,6 +129,15 @@ export function StartPage() {
         React 为 peer dependency（&gt;=18）。
       </p>
 
+      <h2>导入工程数据</h2>
+      <p>Playground 可在本地读取 Yosys JSON、CMSIS-SVD 和 CSV。可指定模块或外设名。导入失败会保留上一张图。工作区内使用 <code>@chipcanvas/importers</code> 可获得 diagram、view 和 warnings。</p>
+      <CodeBlock code={`import { importYosys, importSvd, importPinCsv } from "@chipcanvas/importers";
+
+const netlist = importYosys(jsonText, "top");
+const timer = importSvd(xmlText, "TIM1");
+const pins = importPinCsv("pin,label,side\\n1,VIN,left\\n2,GND,right");
+const bga = importPinCsv("row,col,label,kind\\nA,1,GND,ground");`} />
+      <p>JSON 仅展示所选模块的实例与连线。SVD 支持外设别名、寄存器数组与位域，暂不展开寄存器和簇的继承。CSV 的 side 和 kind 可省略。</p>
       <h2>最小架构框图</h2>
       <p>
         组件用 <code>layer</code> 与 <code>order</code>{" "}

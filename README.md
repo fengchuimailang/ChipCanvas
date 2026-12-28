@@ -31,7 +31,7 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-`pnpm test` runs the Core unit tests. `pnpm typecheck` builds all packages and apps once before checking types, including the tests. Use `pnpm build` for a production build alone. Run `pnpm test:pack` after building to check both tarballs in a temporary consumer project.
+`pnpm test` runs the Core and importer unit tests. `pnpm typecheck` builds all packages and apps once before checking types, including the tests. Use `pnpm build` for a production build alone. Run `pnpm test:pack` after building to check all three tarballs in a temporary consumer project.
 
 The Playwright suite starts both dev servers on ports 4181 and 4182. It checks interaction, downloads and all 12 Gallery screenshots in Chromium. After an intentional rendering change, review the visual differences before updating the affected baseline with `pnpm exec playwright test gallery -g tps62840 --update-snapshots=all` (replace the sample ID as needed).
 
@@ -62,6 +62,7 @@ The packages are not published to npm yet; consume them through the pnpm workspa
 ## Workspace
 
 - `packages/core` contains the design model and layout geometry without a UI framework dependency.
+- `packages/importers` converts local CSV, SVD and Yosys JSON data to diagrams.
 - `packages/react` provides an interactive SVG canvas for React applications.
 - `examples/playground` is the executable architecture diagram example.
 - `docs` is the documentation site: quick start, API reference, and the live sample gallery.
@@ -114,6 +115,23 @@ const wires = netGeometries(diagram, positions, view);
 ```
 
 `validateDiagram` reports duplicate IDs within collections, missing parents, cycles in groups or modules, invalid endpoints and unknown pin names. Each issue has a `code`, `path` and `id`. Validation is optional. Rendering skips wires with invalid endpoints, including misspelled pins. A wire without an explicit pin still uses the source's right midpoint and the target's left midpoint for orthogonal routes. Named pins work on both ends. `netGeometries` returns each visible wire's `net`, SVG `path` and `labelPoint`.
+
+## Importing design data
+
+In the Playground, choose a local file. An optional module or peripheral name restricts a JSON or SVD import. Parsing stays in the browser. In application code, each importer returns `{ diagram, view, warnings }`. Pass both `diagram` and `view` to the canvas and display warnings to the user. Invalid files throw an error.
+
+```ts
+import { importPinCsv, importSvd, importYosys } from "@chipcanvas/importers";
+
+const pins = importPinCsv("pin,label,side\n1,VIN,left\n2,VOUT,right");
+const bga = importPinCsv("row,col,label,kind\nA,1,GND,ground\nA,2,D0,signal");
+const timer = importSvd(xmlText, "TIM1");
+const architecture = importYosys(jsonText, "top");
+```
+
+- **CSV** accepts UTF-8 with a header. Use positive pin numbers and optional left, bottom, right or top sides. Without sides the pins run down the left and up the right. BGA rows follow file order, columns sort numerically and kinds are signal, power, ground or nc. Include all row and column labels that should appear.
+- **CMSIS-SVD** supports peripheral aliases, numeric register and cluster arrays, absolute addresses, and fields using bitRange, lsb/msb or bitOffset/bitWidth. Unused bits are filled with Reserved. Inherited register and cluster definitions are not expanded. For large devices select a peripheral.
+- **Yosys JSON** accepts `write_json` text or a parsed object. The selected module defaults to the top attribute or first module. Instances stay as blocks. Shared bit IDs establish fan-out, endpoints group bus bits, and constants appear as sources. Unknown directions and undriven bits produce warnings. This view does not simulate logic or expand nested instances.
 
 ## Diagram kinds
 
