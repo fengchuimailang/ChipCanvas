@@ -10,9 +10,13 @@
     "dev:docs": "pnpm --filter @chipcanvas/docs dev --host 0.0.0.0",
     "test": "pnpm --filter @chipcanvas/core test",
     "test:pack": "node tests/package-smoke.mjs",
-    "typecheck": "pnpm build && pnpm -r typecheck"
+    "test:e2e": "playwright test",
+    "typecheck": "pnpm build && pnpm -r typecheck && tsc -p tests/tsconfig.json"
   },
   "devDependencies": {
+    "@fontsource-variable/noto-sans": "^5.3.1",
+    "@playwright/test": "1.60.0",
+    "@types/node": "^22.20.8",
     "typescript": "^5.9.3",
     "vite": "^7.2.2",
     "vitest": "^4.0.8"

@@ -18,6 +18,7 @@ export function GalleryPage() {
         {samples.map((item) => (
           <button
             key={item.id}
+            data-sample-id={item.id}
             type="button"
             className={item.id === sample.id ? "active" : ""}
             onClick={() => {
