@@ -70,6 +70,10 @@ The packages are not published to npm yet; consume them through the pnpm workspa
 
 Wheel zoom follows the cursor. Click a component or use Enter or Space while it has focus. Hold Shift to toggle individual items. Click the background to clear the selection. Undo and redo shortcuts apply to the focused canvas, with up to 100 edits per history. Reset restores the original layout and clears history, including when the host feeds `onViewChange` back into `view`.
 
+Shift-drag the background to select intersecting blocks. Drag any selected block to move the selection together. Enable grid snapping for 10-unit increments on the dragged block, or hold Alt to bypass the grid. Fit View centers rendered content with padding. The optional minimap supports clicking and dragging to navigate.
+
+The Auto Layout button calls `autoLayout(diagram, options?, view?)` and applies the returned positions as one undoable edit. It infers layers from directed component connections, breaks feedback loops in input order, and avoids locked blocks. It leaves groups, symbols, external ports and explicit route points in place. For a mixed diagram with handcrafted wiring, review the result before saving.
+
 A placement can override `width` and `height`. Set `locked: true` to keep a component selectable while excluding it from dragging and alignment. Set `visible: false` to omit it from layout and hide its incident wires. Saving a view preserves these flags.
 
 The initial layout uses explicit semantic layers and ordering. Restoring layout is an explicit user action. A `ChipView` can persist component placements and explicit net routes independently from the design model. The React canvas also exposes component selection, net highlighting, alignment, and undo/redo for layout edits.

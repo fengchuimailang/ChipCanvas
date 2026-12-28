@@ -31,6 +31,7 @@ const modelTypes: Row[] = [
 ];
 
 const coreFunctions: Row[] = [
+  { name: "autoLayout", type: "(diagram, options?, view?) => Record<string, Point>", description: "按连接关系自动分层排列组件。跳过隐藏组件，避开锁定组件，保留固定图元和显式折点。" },
   { name: "layoutDiagram", type: "(diagram, options?, view?) => LayoutResult", description: "按 layer/order 生成确定性初始布局；view.placements 与 component.position 优先。" },
   { name: "validateDiagram", type: "(diagram) => DiagramIssue[]", description: "检查同一集合内重复 ID、分区与模块的父级缺失或循环、无效端点和引脚名。每项包含 code、path、id。" },
   { name: "netGeometries", type: "(diagram, positions, view?) => NetGeometry[]", description: "返回可见网络的 net、path 与 labelPoint。两端均支持具名引脚，跳过无效或隐藏端点。view.routes 优先于网络自身的 route。" },
