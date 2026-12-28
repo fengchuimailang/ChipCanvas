@@ -1,6 +1,6 @@
 {
   "name": "@chipcanvas/react",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "files": ["dist", "src/style.css"],
   "main": "./dist/index.js",
