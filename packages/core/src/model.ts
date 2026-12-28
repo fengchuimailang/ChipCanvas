@@ -1,0 +1,257 @@
+/** ChipCanvas 的框架无关设计模型、布局规则与几何工具。 */
+
+export type Point = { x: number; y: number };
+
+export type ChipComponentPin = {
+  name: string;
+  side: "left" | "right";
+  offset: number;
+};
+
+export type ChipComponent = {
+  id: string;
+  label: string;
+  description?: string;
+  group?: string;
+  moduleId?: string;
+  layer: number;
+  order?: number;
+  position?: Point;
+  width?: number;
+  height?: number;
+  color?: string;
+  pins?: ChipComponentPin[];
+  labelPlacement?: "center" | "top";
+  shape?: "rect" | "state";
+  initial?: boolean;
+};
+
+export type ChipSymbolKind =
+  | "resistor"
+  | "capacitor"
+  | "inductor"
+  | "ground"
+  | "terminal"
+  | "junction"
+  | "mux"
+  | "divider";
+
+export type ChipSymbol = {
+  id: string;
+  kind: ChipSymbolKind;
+  position: Point;
+  rotation?: 0 | 90 | 180 | 270;
+  label?: string;
+  value?: string;
+  labelSide?: "left" | "right" | "top" | "bottom";
+};
+
+export type ChipConnection = {
+  id: string;
+  source: string;
+  target: string;
+  label?: string;
+  kind?: "data" | "control" | "clock" | "reset" | "power";
+  bus?: boolean;
+};
+
+export type ChipNetEndpoint = {
+  componentId?: string;
+  portId?: string;
+  symbolId?: string;
+  pin?: string;
+};
+
+export type ChipNet = {
+  id: string;
+  source: ChipNetEndpoint;
+  target: ChipNetEndpoint;
+  label?: string;
+  kind?: "data" | "control" | "clock" | "reset" | "power";
+  width?: number;
+  bus?: boolean;
+  arrow?: boolean;
+  curve?: boolean;
+  route?: Point[];
+};
+
+export type ChipGroup = {
+  id: string;
+  label: string;
+  moduleId?: string;
+  position: Point;
+  width: number;
+  height: number;
+  color?: string;
+  parentId?: string;
+  labelSize?: number;
+};
+
+export type ChipModule = {
+  id: string;
+  label: string;
+  parentId?: string;
+  description?: string;
+};
+
+export type ChipPort = {
+  id: string;
+  label: string;
+  side: "left" | "right" | "top" | "bottom";
+  pin?: number;
+  position: Point;
+  color?: string;
+  direction?: "in" | "out" | "inout";
+  width?: number;
+  componentId?: string;
+  moduleId?: string;
+};
+
+export type ChipViewKind =
+  | "architecture"
+  | "clock-domain"
+  | "power-domain"
+  | "package-2d"
+  | "ball-map"
+  | "floorplan"
+  | "memory-map"
+  | "timing"
+  | "fsm"
+  | "stack-3d"
+  | "application";
+
+export type ChipBitField = {
+  name: string;
+  from: number;
+  to: number;
+  color?: string;
+  description?: string;
+};
+
+export type ChipRegister = {
+  id: string;
+  label: string;
+  address?: string;
+  position: Point;
+  width?: number;
+  bits: ChipBitField[];
+};
+
+export type ChipBallKind = "signal" | "power" | "ground" | "nc";
+
+export type ChipBall = {
+  row: string;
+  col: number;
+  label?: string;
+  kind?: ChipBallKind;
+};
+
+export type ChipBallMap = {
+  id: string;
+  label?: string;
+  position: Point;
+  rows: string[];
+  columns: number[];
+  pitch?: number;
+  balls: ChipBall[];
+};
+
+export type ChipTimingLevel = "high" | "low" | "z" | "data";
+
+export type ChipTimingTransition = {
+  at: number;
+  to: ChipTimingLevel;
+  label?: string;
+};
+
+export type ChipTimingSignal = {
+  id: string;
+  label: string;
+  initial: ChipTimingLevel;
+  transitions?: ChipTimingTransition[];
+};
+
+export type ChipTimingMarker = { at: number; label?: string };
+
+export type ChipTiming = {
+  id: string;
+  unit?: string;
+  scale?: number;
+  duration: number;
+  position?: Point;
+  signals: ChipTimingSignal[];
+  markers?: ChipTimingMarker[];
+};
+
+export type ChipStackLayer = {
+  id: string;
+  label: string;
+  description?: string;
+  width?: number;
+  height?: number;
+  color?: string;
+};
+
+export type ChipStackTsv = {
+  x: number;
+  from: string;
+  to: string;
+  label?: string;
+};
+
+export type ChipStack = {
+  id: string;
+  label?: string;
+  position: Point;
+  layers: ChipStackLayer[];
+  layerGap?: number;
+  depth?: number;
+  tsvs?: ChipStackTsv[];
+};
+
+export type ChipPlacement = {
+  x: number;
+  y: number;
+  width?: number;
+  height?: number;
+  locked?: boolean;
+  visible?: boolean;
+};
+
+export type ChipView = {
+  id: string;
+  label?: string;
+  kind: ChipViewKind;
+  placements: Record<string, ChipPlacement>;
+  routes?: Record<string, Point[]>;
+  viewport?: { width: number; height: number };
+};
+
+export type ChipDiagram = {
+  title: string;
+  modules?: ChipModule[];
+  groups?: ChipGroup[];
+  ports?: ChipPort[];
+  symbols?: ChipSymbol[];
+  components: ChipComponent[];
+  connections: ChipConnection[];
+  nets?: ChipNet[];
+  registers?: ChipRegister[];
+  ballMaps?: ChipBallMap[];
+  timing?: ChipTiming;
+  stacks?: ChipStack[];
+  views?: ChipView[];
+};
+
+export type LayoutOptions = {
+  direction?: "right" | "down";
+  layerGap?: number;
+  componentGap?: number;
+  padding?: number;
+};
+
+export type LayoutResult = {
+  positions: Record<string, Point>;
+  width: number;
+  height: number;
+};
