@@ -1,7 +1,8 @@
+import { memo } from "react";
 import type { ChipPort } from "@chipcanvas/core";
 
 /** 绘制画布边缘的芯片引脚，并标记当前高亮网络。 */
-export function PortView({
+export const PortView = memo(function PortView({
   port,
   active,
 }: {
@@ -97,4 +98,4 @@ export function PortView({
       </text>
     </g>
   );
-}
+});

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { ChipComponent, Point } from "@chipcanvas/core";
 import type { PointerEvent } from "react";
 
@@ -15,7 +16,7 @@ type Props = {
   ) => void;
 };
 
-export function ComponentView({
+export const ComponentView = memo(function ComponentView({
   component,
   position,
   selected,
@@ -149,4 +150,4 @@ export function ComponentView({
       )}
     </g>
   );
-}
+});

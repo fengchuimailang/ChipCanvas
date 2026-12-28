@@ -1,6 +1,7 @@
+import { memo } from "react";
 import type { NetGeometry } from "@chipcanvas/core";
 
-export function NetView({
+export const NetView = memo(function NetView({
   geometry: { net, path },
   active,
   arrowId,
@@ -39,9 +40,9 @@ export function NetView({
       />
     </g>
   );
-}
+});
 
-export function NetLabel({
+export const NetLabel = memo(function NetLabel({
   geometry: { net, labelPoint: labelPosition },
 }: {
   geometry: NetGeometry;
@@ -68,4 +69,4 @@ export function NetLabel({
       </text>
     </g>
   );
-}
+});

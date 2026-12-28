@@ -1,7 +1,8 @@
+import { memo } from "react";
 import type { ChipSymbol } from "@chipcanvas/core";
 
 /** 绘制应用电路的分立元件符号：电阻、电容、电感、地、端子与节点。 */
-export function SymbolView({
+export const SymbolView = memo(function SymbolView({
   symbol,
   traced,
 }: {
@@ -89,4 +90,4 @@ export function SymbolView({
       )}
     </g>
   );
-}
+});

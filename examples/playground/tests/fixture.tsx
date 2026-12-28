@@ -45,8 +45,29 @@ function Host() {
     </>
   );
 }
+function LargeGraph() {
+  const count = 1000;
+  const graph: ChipDiagram = {
+    title: "Large graph",
+    connections: [],
+    components: Array.from({ length: count }, (_, i) => ({
+      id: "c" + i,
+      label: "Unit " + i,
+      layer: i % 40,
+    })),
+    nets: Array.from({ length: 3000 }, (_, i) => ({
+      id: "wire" + i,
+      source: { componentId: "c" + (i % count) },
+      target: {
+        componentId: "c" + ((i + 1 + 40 * Math.floor(i / count)) % count),
+      },
+    })),
+  };
+  return <ChipCanvas diagram={graph} />;
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Host />
+    {location.search === "?large" ? <LargeGraph /> : <Host />}
   </StrictMode>,
 );

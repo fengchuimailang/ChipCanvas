@@ -14,6 +14,7 @@ import {
   type LayoutOptions,
   type Point,
 } from "@chipcanvas/core";
+import { useHandler } from "./hooks/useHandler.js";
 import { useLayoutHistory } from "./hooks/useLayoutHistory.js";
 import { useCanvasPointer } from "./hooks/useCanvasPointer.js";
 import { useSelection } from "./hooks/useSelection.js";
@@ -117,6 +118,105 @@ function Canvas({
     if (activeNet) result.nets.add(activeNet.id);
     return result;
   }, [selection.direction, selection.ids, activeNet, geometries]);
+
+  const startDrag = useHandler(pointer.beginComponentDrag);
+  const selectNet = useHandler(selection.selectNet);
+  const selectComponent = useHandler(
+    (item: ChipComponent, additive: boolean, keyboard?: boolean) => {
+      if (
+        !keyboard &&
+        pointer.didDrag() &&
+        !scene.view?.placements[item.id]?.locked
+      )
+        return;
+      selection.select(item, additive);
+      onComponentClick?.(item);
+    },
+  );
+  const { ids: selected, netId: selectedNet } = selection;
+  // Pan, zoom, marquee previews and toolbar state only change the surrounding viewport.
+  const artwork = useMemo(
+    () => (
+      <g id={contentId} data-scene="">
+        <Background diagram={scene.diagram} />
+        {geometries.map((geometry) => {
+          const { net } = geometry;
+          const active = trace
+            ? trace.nets.has(net.id)
+            : net.id === selectedNet ||
+              (net.source.componentId !== undefined &&
+                selected.has(net.source.componentId)) ||
+              (net.target.componentId !== undefined &&
+                selected.has(net.target.componentId));
+          return (
+            <NetView
+              key={net.id}
+              geometry={geometry}
+              active={active}
+              arrowId={arrowId}
+              arrows={scene.view?.kind !== "application"}
+              onSelect={selectNet}
+            />
+          );
+        })}
+        {(scene.diagram.symbols ?? []).map((symbol) => (
+          <SymbolView
+            key={symbol.id}
+            symbol={symbol}
+            traced={trace?.symbols.has(symbol.id)}
+          />
+        ))}
+
+        {components.map((component) => (
+          <ComponentView
+            key={component.id}
+            component={component}
+            position={
+              scene.positions[component.id] ??
+              initialLayout.positions[component.id]
+            }
+            traced={trace?.components.has(component.id)}
+            selected={selected.has(component.id)}
+            locked={!!scene.view?.placements[component.id]?.locked}
+            onDrag={startDrag}
+            onSelect={selectComponent}
+          />
+        ))}
+        {geometries.map(
+          (geometry) =>
+            geometry.net.label && (
+              <NetLabel key={geometry.net.id} geometry={geometry} />
+            ),
+        )}
+        {scene.diagram.ports?.map((port) => (
+          <PortView
+            key={port.id}
+            port={port}
+            active={
+              trace?.ports.has(port.id) ||
+              activeNet?.source.portId === port.id ||
+              activeNet?.target.portId === port.id
+            }
+          />
+        ))}
+      </g>
+    ),
+    [
+      contentId,
+      arrowId,
+      scene,
+      geometries,
+      trace,
+      selected,
+      selectedNet,
+      selectNet,
+      components,
+      initialLayout,
+      startDrag,
+      selectComponent,
+      activeNet,
+    ],
+  );
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (
@@ -315,75 +415,7 @@ function Canvas({
         </defs>
         <rect width={viewWidth} height={viewHeight} fill="#f8fafc" />
         <g transform={`translate(${pan.x} ${pan.y}) scale(${zoom})`}>
-          <g id={contentId} data-scene="">
-            <Background diagram={scene.diagram} />
-            {geometries.map((geometry) => {
-              const { net } = geometry;
-              const active = trace
-                ? trace.nets.has(net.id)
-                : net.id === selection.netId ||
-                  (net.source.componentId !== undefined &&
-                    selection.ids.has(net.source.componentId)) ||
-                  (net.target.componentId !== undefined &&
-                    selection.ids.has(net.target.componentId));
-              return (
-                <NetView
-                  key={net.id}
-                  geometry={geometry}
-                  active={active}
-                  arrowId={arrowId}
-                  arrows={view?.kind !== "application"}
-                  onSelect={selection.selectNet}
-                />
-              );
-            })}
-            {(diagram.symbols ?? []).map((symbol) => (
-              <SymbolView
-                key={symbol.id}
-                symbol={symbol}
-                traced={trace?.symbols.has(symbol.id)}
-              />
-            ))}
-
-            {components.map((component) => (
-              <ComponentView
-                key={component.id}
-                component={component}
-                position={
-                  scene.positions[component.id] ??
-                  initialLayout.positions[component.id]
-                }
-                traced={trace?.components.has(component.id)}
-                selected={selection.ids.has(component.id)}
-                locked={!!scene.view?.placements[component.id]?.locked}
-                onDrag={pointer.beginComponentDrag}
-                onSelect={(item, additive, keyboard) => {
-                  if (
-                    !keyboard &&
-                    pointer.didDrag() &&
-                    !scene.view?.placements[item.id]?.locked
-                  )
-                    return;
-                  selection.select(item, additive);
-                  onComponentClick?.(item);
-                }}
-              />
-            ))}
-            {geometries.map((geometry) => (
-              <NetLabel key={geometry.net.id} geometry={geometry} />
-            ))}
-            {diagram.ports?.map((port) => (
-              <PortView
-                key={port.id}
-                port={port}
-                active={
-                  trace?.ports.has(port.id) ||
-                  activeNet?.source.portId === port.id ||
-                  activeNet?.target.portId === port.id
-                }
-              />
-            ))}
-          </g>
+          {artwork}
         </g>
         {pointer.box && (
           <rect
