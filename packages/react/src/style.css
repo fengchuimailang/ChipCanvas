@@ -669,3 +669,7 @@ details.cc-picker {
   .chipcanvas-editor__add { margin-left: auto; }
   .chipcanvas-editor__body { grid-template-columns: 1fr; }
 }
+
+.chipcanvas-editor__draft { color: #117469; font-size: 12px; margin-right: 6px; }
+.chipcanvas-editor__draft[data-warning="true"] { color: #9a520b; }
+.chipcanvas-editor [role="alert"] { padding: 20px; color:#9a3412; background:#fff7ed; }

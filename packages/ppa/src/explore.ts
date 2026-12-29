@@ -118,3 +118,18 @@ export function compareDesigns(
     };
   });
 }
+
+/** Compare names, not just counts. Distinct designs can legitimately partition a module differently. */
+export function compareModuleCoverage(runs: readonly PpaVersion[]) {
+  const [reference, ...others] = runs;
+  if (!reference) return [];
+  const names = new Set(reference.modules.map((m) => m.module));
+  return others.flatMap((run) => {
+    const current = new Set(run.modules.map((m) => m.module));
+    const missing = [...names].filter((name) => !current.has(name));
+    const added = [...current].filter((name) => !names.has(name));
+    return missing.length || added.length
+      ? [{ version: run.version, reference: reference.version, missing, added }]
+      : [];
+  });
+}

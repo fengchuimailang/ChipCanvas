@@ -196,6 +196,7 @@ export { areaTreemap, changePercent, type AreaTile } from "./charts.js";
 export {
   paretoFront,
   compareDesigns,
+  compareModuleCoverage,
   filterDesigns,
   type PpaObjectives,
   type PpaMetric,

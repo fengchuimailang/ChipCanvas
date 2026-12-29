@@ -69,6 +69,7 @@ export function EditorPage() {
         在画布中选择组件，使用右侧属性面板修改标签、描述、颜色和图标。选择“连线”后依次点击源组件和目标组件即可建立新的数据连线。
       </p>
       <DiagramEditor
+        autoSave
         diagram={diagram}
         view={view}
         storageKey="chipcanvas:docs-editor"
@@ -76,7 +77,7 @@ export function EditorPage() {
         onViewChange={setView}
       />
       <p>
-        当前示例把编辑结果保存在页面状态中。应用接入时可以在 <code>onDiagramChange</code> 和 <code>onViewChange</code> 中写入后端或本地存储。
+        草稿自动保存在当前浏览器中。“保存本地”可另存一个恢复点。应用接入时可以在 <code>onDiagramChange</code> 和 <code>onViewChange</code> 中写入后端或本地存储。
       </p>
     </article>
   );

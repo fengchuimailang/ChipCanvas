@@ -1,3 +1,4 @@
+import { ModuleCoverage } from "./ModuleCoverage.js";
 import { useEffect, useRef, useId, useState, type CSSProperties } from "react";
 import {
   areaTreemap,
@@ -396,6 +397,7 @@ export function PpaDashboard({ report, defaultVersion }: PpaDashboardProps) {
   if (!run) return <p>暂无 PPA 数据</p>;
   return (
     <section className="cc-ppa" aria-label="PPA 分析">
+      <ModuleCoverage versions={versions} />
       <div className="cc-ppa__context">
         <strong>{report.design}</strong>
         <span>{report.process}</span>

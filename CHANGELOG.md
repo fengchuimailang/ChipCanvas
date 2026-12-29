@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 (unreleased)
+
+- Validate imported projects and local snapshots before opening them. Contain rendering failures in the editor.
+- Added opt-in editor drafts with automatic recovery, separate from manual saves. Enabled drafts on the site and playground.
+- Report module coverage differences in the PPA overview and explorer.
+
 ## 0.12.0 (unreleased)
 
 - Added `PpaExplorer` and `#/ppa/explore` for interactive Pareto projections, joint PPA analysis and comparisons of up to four designs against a selectable baseline.

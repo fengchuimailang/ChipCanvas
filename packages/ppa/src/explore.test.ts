@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   compareDesigns,
+  compareModuleCoverage,
   createPpaReport,
   filterDesigns,
   importPpaCsv,
@@ -123,4 +124,24 @@ describe("design space", () => {
       "设计参数无效",
     );
   });
+});
+
+it("checks module sets independent of order, including equal-sized substitutions", () => {
+  const make = (version: string, ...modules: string[]) => ({
+    ...run,
+    version,
+    modules: modules.map((module) => ({ ...row, module })),
+  });
+  expect(compareModuleCoverage([])).toEqual([]);
+  expect(
+    compareModuleCoverage([
+      make("A", "CPU", "DSP"),
+      make("B", "DSP", "CPU"),
+      make("C", "GPU", "CPU"),
+      make("D", "CPU"),
+    ]),
+  ).toEqual([
+    { version: "C", reference: "A", missing: ["DSP"], added: ["GPU"] },
+    { version: "D", reference: "A", missing: ["DSP"], added: [] },
+  ]);
 });

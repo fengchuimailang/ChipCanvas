@@ -76,6 +76,7 @@ function App() {
       )}
       {example === "editor" ? (
         <DiagramEditor
+        autoSave
           key={revision}
           diagram={simpleDiagram}
           view={architectureView}

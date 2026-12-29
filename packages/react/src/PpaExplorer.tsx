@@ -1,3 +1,4 @@
+import { ModuleCoverage } from "./ModuleCoverage.js";
 import { useMemo, useState } from "react";
 import {
   compareDesigns,
@@ -409,6 +410,7 @@ export function PpaExplorer({ report, onInspect }: PpaExplorerProps) {
   }
   return (
     <section className="cc-ppa cc-dse" aria-label="设计空间探索">
+      <ModuleCoverage versions={versions} />
       <div className="cc-ppa__context">
         <strong>{report.design}</strong>
         <span>{report.process}</span>

@@ -1018,3 +1018,17 @@
     z-index: 2;
   }
 }
+
+.cc-ppa__warning {
+  border: 1px solid #f0d29d;
+  border-radius: 12px;
+  background: #fffbeb;
+  color: #85420f;
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.cc-ppa__warning strong { margin-right: 12px; }
+.cc-ppa__warning summary { cursor: pointer; font-weight: 600; }
+.cc-ppa__warning ul { padding-left: 18px; margin: 4px 0; }
