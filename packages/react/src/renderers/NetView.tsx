@@ -30,10 +30,10 @@ export const NetView = memo(function NetView({
         fill="none"
         stroke={
           active
-            ? "#2563eb"
+            ? "var(--cc-accent,#2563eb)"
             : net.kind === "clock" || net.kind === "reset"
-              ? "#364152"
-              : "#111827"
+              ? "var(--cc-line,#364152)"
+              : "var(--cc-line,#111827)"
         }
         strokeWidth={net.bus ? 5 : active ? 3 : 2}
         markerEnd={net.bus || !arrow ? undefined : `url(#${arrowId})`}
@@ -57,7 +57,7 @@ export const NetLabel = memo(function NetLabel({
         width={labelWidth}
         height="16"
         rx="3"
-        fill="#f8fafc"
+        fill="var(--cc-paper,#f8fafc)"
         fillOpacity="0.94"
       />
       <text

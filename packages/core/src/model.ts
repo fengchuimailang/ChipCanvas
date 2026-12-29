@@ -8,7 +8,13 @@ export type ChipComponentPin = {
   offset: number;
 };
 
+export type RenderMode = "text" | "icon" | "icon-text" | "detailed";
+
 export type ChipComponent = {
+  /** Registry name or a custom 24 × 24 SVG path. */
+  icon?: string | {path:string};
+  iconPosition?: "left" | "top";
+  renderMode?: RenderMode;
   id: string;
   label: string;
   description?: string;

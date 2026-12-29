@@ -1,3 +1,4 @@
+import { IconsPage } from "./pages/icons";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@chipcanvas/react/style.css";
@@ -10,6 +11,7 @@ const routes = [
   { id: "start", label: "快速开始" },
   { id: "api", label: "API 参考" },
   { id: "gallery", label: "Gallery" },
+  { id: "icons", label: "图标库" },
 ];
 
 function currentRoute() {
@@ -52,6 +54,7 @@ function App() {
         {route === "start" && <StartPage />}
         {route === "api" && <ApiPage />}
         {route === "gallery" && <GalleryPage />}
+        {route === "icons" && <IconsPage />}
       </main>
     </div>
   );

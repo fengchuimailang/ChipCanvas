@@ -1,5 +1,6 @@
 export { ChipCanvas, type ChipCanvasProps } from "./ChipCanvas.js";
 export type {
+  RenderMode,
   ChipBall,
   ChipBallKind,
   ChipBallMap,
@@ -30,3 +31,4 @@ export type {
   LayoutOptions,
   Point,
 } from "@chipcanvas/core";
+export { IconPicker, AppearanceStudio } from "./IconPicker.js";

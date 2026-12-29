@@ -1,3 +1,5 @@
+import { themes, type ThemeName, type ChipTheme } from "@chipcanvas/themes";
+import type { RenderMode } from "@chipcanvas/core";
 import { useMemo, useState, useId, type KeyboardEvent } from "react";
 import {
   autoLayout,
@@ -32,6 +34,8 @@ export type ChipCanvasProps = {
   diagram: ChipDiagram;
   layoutOptions?: LayoutOptions;
   view?: ChipView;
+  theme?: ThemeName | ChipTheme;
+  renderMode?: RenderMode;
   className?: string;
   onComponentClick?: (component: ChipComponent) => void;
   onPositionsChange?: (positions: Record<string, Point>) => void;
@@ -60,10 +64,13 @@ function Canvas({
   layoutOptions,
   view,
   className,
+  theme,
+  renderMode,
   onComponentClick,
   onPositionsChange,
   onViewChange,
 }: ChipCanvasProps) {
+  const palette = typeof theme === "string" ? themes[theme] : theme;
   const initialLayout = useMemo(
     () => layoutDiagram(diagram, layoutOptions, view),
     [diagram, layoutOptions, view],
@@ -170,6 +177,7 @@ function Canvas({
 
         {components.map((component) => (
           <ComponentView
+            mode={renderMode}
             key={component.id}
             component={component}
             position={
@@ -203,6 +211,7 @@ function Canvas({
       </g>
     ),
     [
+      renderMode,
       contentId,
       arrowId,
       scene,
@@ -412,6 +421,17 @@ function Canvas({
       <svg
         ref={svgRef}
         className="chipcanvas__svg"
+        data-themed={palette ? true : undefined}
+        style={
+          palette
+            ? {
+                background: palette.paper,
+                ...Object.fromEntries(
+                  Object.entries(palette).map(([k, v]) => ["--cc-" + k, v]),
+                ),
+              }
+            : undefined
+        }
         viewBox={viewBox}
         tabIndex={0}
         role="group"
@@ -432,10 +452,14 @@ function Canvas({
             markerHeight="7"
             orient="auto-start-reverse"
           >
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#364152" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill={palette?.line ?? "#364152"} />
           </marker>
         </defs>
-        <rect width={viewWidth} height={viewHeight} fill="#f8fafc" />
+        <rect
+          width={viewWidth}
+          height={viewHeight}
+          fill={palette?.paper ?? "#f8fafc"}
+        />
         <g transform={`translate(${pan.x} ${pan.y}) scale(${zoom})`}>
           {artwork}
         </g>

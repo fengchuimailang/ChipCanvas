@@ -2,7 +2,7 @@ import { StrictMode, useState } from "react";
 import { ImportFile } from "./ImportFile";
 import type { ImportResult } from "@chipcanvas/importers";
 import { createRoot } from "react-dom/client";
-import { ChipCanvas } from "@chipcanvas/react";
+import { AppearanceStudio } from "@chipcanvas/react";
 import "@chipcanvas/react/style.css";
 import "./playground.css";
 import {
@@ -67,7 +67,7 @@ function App() {
           <pre>{imported.warnings.join("\n")}</pre>
         </details>
       )}
-      <ChipCanvas
+      <AppearanceStudio
         key={example + revision}
         diagram={
           imported?.diagram ?? (isComplex ? complexDiagram : simpleDiagram)

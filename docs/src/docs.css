@@ -223,3 +223,18 @@ body {
     margin: 20px auto 40px;
   }
 }
+@media (max-width: 610px) {
+  .shell__header {
+    padding: 8px 12px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .shell__nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .shell__nav a {
+    padding: 6px;
+  }
+}
