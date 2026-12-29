@@ -1,6 +1,7 @@
 import {
   autoLayout,
   type ChipDiagram,
+  type ChipSymbolKind,
   type ChipComponentPin,
   type ChipNet,
   type ChipNetEndpoint,
@@ -13,6 +14,7 @@ type Bit = number | string;
 type Cell = {
   type: string;
   hide_name?: number;
+  parameters?: Record<string, number | string>;
   connections: Record<string, Bit[]>;
   port_directions?: Record<string, Direction>;
 };
@@ -27,6 +29,7 @@ type YosysData = { modules: Record<string, ModuleData> };
 export function importYosys(
   input: string | YosysData,
   moduleName?: string,
+  style: "architecture" | "rtl" | "gate-level" = "architecture",
 ): ImportResult {
   const data: YosysData = typeof input === "string" ? JSON.parse(input) : input;
   const modules = data?.modules;
@@ -247,15 +250,92 @@ export function importYosys(
       routes[id] = [{ x: x - 40, y }];
     }
   }
+  if (style !== "architecture") {
+    // Keep original cell placements as the bounding boxes for replacement glyphs.
+    const converted = new Map<string, Record<string, string>>();
+    diagram.symbols = [];
+    diagram.components = diagram.components.filter((component) => {
+      const cell = module.cells?.[component.id.slice(5)];
+      if (!cell || !component.id.startsWith("cell:")) return true;
+      const glyph = cellGlyph(cell);
+      if (
+        !glyph ||
+        component.pins?.some((pin) => !Object.hasOwn(glyph.pins, pin.name))
+      )
+        return true;
+      const point = placements[component.id];
+      diagram.symbols!.push({
+        id: component.id,
+        kind: glyph.kind,
+        label: component.label,
+        position: {
+          x: point.x + component.width! / 2,
+          y: point.y + component.height! / 2,
+        },
+      });
+      converted.set(component.id, glyph.pins);
+      delete placements[component.id];
+      return false;
+    });
+    for (const net of nets) {
+      for (const end of [net.source, net.target]) {
+        const pins = end.componentId && converted.get(end.componentId);
+        if (!pins) continue;
+        end.symbolId = end.componentId;
+        delete end.componentId;
+        end.pin = pins[end.pin!];
+        delete routes[net.id];
+      }
+    }
+  }
   return {
     diagram,
     view: {
       id: "yosys:" + top,
-      kind: "architecture",
+      kind: style,
       placements,
       routes,
       viewport: { width: right + margin, height: bottom },
     },
     warnings: [...new Set(warnings)],
   };
+}
+
+// Only translate cells whose pin semantics are known. Preserve other cells as blocks.
+function cellGlyph({
+  type,
+  parameters,
+}: Cell): { kind: ChipSymbolKind; pins: Record<string, string> } | undefined {
+  if (!type.startsWith("$")) return;
+  const name = type
+    .replace(/^\$_(.+)_$/, "$1")
+    .replace(/^\$/, "")
+    .toLowerCase();
+  const binary = { A: "a", B: "b", Y: "y" };
+  switch (name) {
+    case "and":
+    case "or":
+    case "xor":
+    case "xnor":
+    case "nand":
+    case "nor":
+    case "add":
+      return { kind: name, pins: binary };
+    case "mul":
+      return { kind: "multiply", pins: binary };
+    case "not":
+    case "buf":
+      return {
+        kind: name === "buf" ? "buffer" : "not",
+        pins: { A: "a", Y: "y" },
+      };
+    case "mux":
+      return { kind: "mux", pins: { ...binary, S: "s" } };
+    case "dff":
+      return Number(parameters?.CLK_POLARITY) === 1
+        ? { kind: "dff", pins: { D: "d", Q: "q", CLK: "clk" } }
+        : undefined;
+    case "dff_p":
+      return { kind: "dff", pins: { D: "d", Q: "q", C: "clk" } };
+  }
 }

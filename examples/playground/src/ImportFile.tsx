@@ -8,6 +8,7 @@ export function ImportFile({
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
+  const [schematic, setSchematic] = useState(false);
   const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState("");
   async function open(file: File) {
@@ -18,7 +19,10 @@ export function ImportFile({
         await Promise.all([file.text(), import("@chipcanvas/importers")]);
       const name = filter.trim() || undefined;
       const ext = file.name.split(".").pop()?.toLowerCase();
-      if (ext === "json") onImport(importYosys(text, name));
+      if (ext === "json")
+        onImport(
+          importYosys(text, name, schematic ? "gate-level" : "architecture"),
+        );
       else if (ext === "svd" || ext === "xml") onImport(importSvd(text, name));
       else if (ext === "csv") onImport(importPinCsv(text, file.name));
       else throw new Error("请选择 JSON、SVD、XML 或 CSV 文件");
@@ -47,6 +51,14 @@ export function ImportFile({
           if (file) void open(file);
         }}
       />
+      <label style={{ fontSize: 12, alignSelf: "center" }}>
+        <input
+          type="checkbox"
+          checked={schematic}
+          onChange={(e) => setSchematic(e.target.checked)}
+        />{" "}
+        Yosys 符号图
+      </label>
       <button
         type="button"
         disabled={busy}
