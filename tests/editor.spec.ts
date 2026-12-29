@@ -2,16 +2,16 @@ import { expect, test } from "@playwright/test";
 
 const playground = "http://127.0.0.1:4182";
 
-test.describe("editor MVP", () => {
+test.describe("editor", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(playground);
-    await page.getByRole("button", { name: "编辑器 MVP" }).click();
+    await page.getByRole("button", { name: "编辑器" }).click();
     await expect(page.locator(".chipcanvas-editor")).toBeVisible();
   });
 
   test("is available from the documentation site", async ({ page }) => {
     await page.goto("/#/editor");
-    await expect(page.getByRole("heading", { name: "编辑器 MVP" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "编辑器" })).toBeVisible();
     const editor = page.locator(".chipcanvas-editor");
     await editor.locator('[data-component-id="cpu"]').click();
     await editor.getByLabel("组件标签").fill("Control Core");

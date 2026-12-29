@@ -1,7 +1,9 @@
 import { CodeBlock } from "../code-block";
 
-const installCode = `pnpm install
-pnpm dev`;
+const installCode = `git clone https://github.com/fengchuimailang/ChipCanvas.git
+cd ChipCanvas
+pnpm install --frozen-lockfile
+pnpm dev:docs`;
 
 const workspaceCode = `{
   "dependencies": {
@@ -123,12 +125,11 @@ export function StartPage() {
       <p>在 <a href="#/gallery">Gallery</a> 查看示例和源码，在<a href="#/icons">图标库</a>为组件试用主题或下载 SVG。晶圆分选、热力图和流水线示例使用演示数据。</p>
       <p>在 <a href="#/ppa">PPA 分析</a> 查看各版本的功耗、最高频率和面积，或下载 CSV 与 JSON 示例并导入自己的数据。</p>
       <h2>安装</h2>
-      <p>在仓库根目录运行以下命令即可启动 Playground。开发模式直接加载源码，无需预先构建。</p>
+      <p>使用 Node.js 22 和 pnpm 10.28.2。运行以下命令启动本站，然后打开终端显示的地址。</p>
       <CodeBlock code={installCode} />
-      <p>运行 <code>pnpm dev:docs</code> 可启动文档站。工作区内其他项目使用包入口前，请先运行 <code>pnpm build</code>。</p>
+      <p>运行 <code>pnpm dev</code> 可启动 Playground。工作区内其他项目使用包入口前，请先运行 <code>pnpm build</code>。</p>
       <p>
-        包尚未发布到 npm。在本仓库内以 pnpm workspace
-        源码引用（推荐用于开发）：
+        在工作区应用的 package.json 中添加所需依赖，再从仓库根目录运行 <code>pnpm install</code>。
       </p>
       <CodeBlock code={workspaceCode} />
       <p>
@@ -136,6 +137,18 @@ export function StartPage() {
         React 为 peer dependency（&gt;=18）。
       </p>
 
+      <h2>创建和恢复项目</h2>
+      <p>进入<a href="#/editor">编辑器</a>，选择“新建项目”。可以从空白画布开始，也可以选 SoC、时钟树、Mesh 或 AXI 模板。项目选择框用于切换工程。复制会保留当前图纸和布局，删除会清除该项目在当前浏览器的草稿和手动存档。</p>
+      <p>编辑器自动恢复上次草稿。“保存本地”可创建独立的恢复点。跨设备使用时，请导出 .chipcanvas.json 文件。导入会替换当前图纸，保留两个版本时请先复制项目。</p>
+      <CodeBlock code={`import { DiagramEditor, type ChipDiagram } from "@chipcanvas/react";
+import "@chipcanvas/react/style.css";
+
+export function Workspace({ id, diagram }: { id: string; diagram: ChipDiagram }) {
+  return <DiagramEditor diagram={diagram} autoSave storageKey={\`app:chip:\${id}\`} />;
+}`} />
+      <h2>从 v0.12 / v0.13 升级</h2>
+      <p>原有项目文件可以直接打开。宿主应用可先调用 <code>parseEditorProject(text)</code>，捕获异常后保留当前图纸。请检查重复 ID、缺失的连线端点和无效坐标。嵌入组件默认关闭自动保存，开启时请为每个项目指定独立的 storageKey。旧版默认项目仍使用原来的存储键。</p>
+      <p>在<a href="#/ppa/explore">设计空间</a>中，旧版 CSV 和 JSON 仍然可用。模块名称或数量不同会出现提示。展开“查看模块差异”，确认没有漏报模块后再比较总功耗、面积和前沿。</p>
       <h2>导入工程数据</h2>
       <p>Playground 可在本地读取 Yosys JSON、CMSIS-SVD 和 CSV。可指定模块或外设名。导入失败会保留上一张图。工作区内使用 <code>@chipcanvas/importers</code> 可获得 diagram、view 和 warnings。</p>
       <CodeBlock code={`import { importYosys, importSvd, importPinCsv } from "@chipcanvas/importers";

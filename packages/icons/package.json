@@ -1,6 +1,20 @@
 {
   "name": "@chipcanvas/icons",
-  "version": "0.13.0",
+  "version": "0.14.0",
+  "description": "Chip design SVG icon paths with optional React components.",
+  "license": "MIT",
+  "homepage": "https://fengchuimailang.github.io/ChipCanvas/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fengchuimailang/ChipCanvas.git",
+    "directory": "packages/icons"
+  },
+  "keywords": [
+    "chipcanvas",
+    "semiconductor",
+    "visualization",
+    "icons"
+  ],
   "type": "module",
   "files": [
     "dist",

@@ -1,6 +1,20 @@
 {
   "name": "@chipcanvas/ppa",
-  "version": "0.13.0",
+  "version": "0.14.0",
+  "description": "Chip power, frequency and area aggregation, Pareto analysis and design comparisons.",
+  "license": "MIT",
+  "homepage": "https://fengchuimailang.github.io/ChipCanvas/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fengchuimailang/ChipCanvas.git",
+    "directory": "packages/ppa"
+  },
+  "keywords": [
+    "chipcanvas",
+    "semiconductor",
+    "visualization",
+    "ppa"
+  ],
   "type": "module",
   "sideEffects": false,
   "files": [

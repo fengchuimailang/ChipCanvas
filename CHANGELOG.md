@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.0 (unreleased)
+
+- Added a home page with an interactive SoC overview and links to individual gallery samples.
+- Manage local projects in the docs editor. Start with a blank canvas, RV32 SoC, clock tree, Mesh or AXI template. Copy, rename, switch and delete projects independently.
+- Added workspace installation, migration and recovery guidance, package READMEs and package metadata.
+- Added Firefox and WebKit tests for the editor, home page and PPA views.
+
 ## 0.13.0 (unreleased)
 
 - Validate imported projects and local snapshots before opening them. Contain rendering failures in the editor.

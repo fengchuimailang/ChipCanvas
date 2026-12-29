@@ -49,7 +49,7 @@ function App() {
           className={example === "editor" ? "active" : ""}
           onClick={() => setExample("editor")}
         >
-          编辑器 MVP
+          编辑器
         </button>
         {last && (
           <button

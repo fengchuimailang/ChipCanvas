@@ -1,6 +1,20 @@
 {
   "name": "@chipcanvas/importers",
-  "version": "0.13.0",
+  "version": "0.14.0",
+  "description": "Convert pin CSV, CMSIS-SVD and Yosys JSON to ChipCanvas diagrams.",
+  "license": "MIT",
+  "homepage": "https://fengchuimailang.github.io/ChipCanvas/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fengchuimailang/ChipCanvas.git",
+    "directory": "packages/importers"
+  },
+  "keywords": [
+    "chipcanvas",
+    "semiconductor",
+    "visualization",
+    "importers"
+  ],
   "type": "module",
   "files": [
     "dist"

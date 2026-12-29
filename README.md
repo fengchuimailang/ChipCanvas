@@ -2,11 +2,13 @@
 
 An open-source visualization library for chip design.
 
-ChipCanvas is an early-stage, web-first project for rendering chip architecture diagrams. The playground demonstrates a framework-independent diagram model, predictable initial placement, and an interactive SVG canvas with component dragging, pan, zoom, and layout reset.
+Draw an SoC in the [editor](https://fengchuimailang.github.io/ChipCanvas/#/editor), inspect 27 examples in the [gallery](https://fengchuimailang.github.io/ChipCanvas/#/gallery), or explore measured power, frequency and area in a Pareto plot. ChipCanvas combines framework-independent TypeScript packages with React components and an interactive SVG canvas.
+
+For this checkout, run `pnpm install --frozen-lockfile` and `pnpm dev:docs`. Open the printed URL and choose **编辑器** for local projects or **PPA 分析** for data exploration. The site uses local browser storage for editor drafts. Export a project file before clearing site data or moving to another device.
 
 ## Development
 
-Requirements: Node.js 20+ and pnpm 10+.
+The tested development environment uses Node.js 22 and pnpm 10.28.2.
 
 ```sh
 pnpm install
@@ -29,6 +31,8 @@ pnpm typecheck
 pnpm test:pack
 pnpm exec playwright install chromium
 pnpm test:e2e
+pnpm exec playwright install firefox webkit
+pnpm test:compat
 ```
 
 `pnpm test` runs unit tests for Core, PPA, importers, icons and symbols. `pnpm typecheck` builds all packages and apps once before checking types, including the tests. Use `pnpm build` for a production build alone. Run `pnpm test:pack` after building to check all package tarballs in a temporary consumer project.
@@ -57,7 +61,17 @@ export default function App() {
 }
 ```
 
-The packages are not published to npm yet; consume them through the pnpm workspace. The docs quick start covers installation, pinout diagrams, and layout persistence.
+The v0.14 packages are available from this checkout. Build them with `pnpm build`. In a workspace app's package.json add `"@chipcanvas/react": "workspace:*"` to dependencies and run `pnpm install` at the repository root. Use React 18 or 19. The CSS import is required. For a standalone project, package all seven libraries and install the local tarballs together.
+
+```sh
+# From the repository root, after building
+mkdir -p artifacts
+for name in core icons importers ppa react symbols themes; do
+  pnpm --dir "packages/$name" pack --pack-destination "$PWD/artifacts"
+done
+# In a separate React project, point to the directory above
+npm install /path/to/ChipCanvas/artifacts/chipcanvas-*-0.14.0.tgz
+```
 
 ## PPA dashboard
 
@@ -199,7 +213,7 @@ export function Editor({ diagram }: { diagram: ChipDiagram }) {
     <DiagramEditor
       diagram={diagram}
       storageKey="my-chip-project"
-      onDiagramChange={(next) => localStorage.setItem("my-chip-diagram", JSON.stringify(next))}
+      autoSave
     />
   );
 }
@@ -310,6 +324,10 @@ All diagram generators are available from `@chipcanvas/core`. The [gallery sourc
 
 The examples use synthetic data and schematic geometry. The library visualizes supplied designs and schedules. It does not simulate hardware or verify timing, protocol compliance, thermal behavior or manufacturing rules.
 
-## Status
+## Upgrading from v0.12 and v0.13
 
-This project is an early prototype. The current release direction focuses on 2D architecture visualization. Three-dimensional rendering and external layout engines remain future extensions.
+- The product page is now at `/#/`. Existing links to `/#/start`, `/#/editor` and `/#/ppa/explore` still work. Link to a specific gallery sample with `/#/gallery/wafer`.
+- Open a v0.12 project directly from the editor. The format is still `{diagram, view?}`. Applications can call `parseEditorProject(text)` from `@chipcanvas/react` before replacing a document. Catch parse errors and keep the existing project. Check invalid endpoints, duplicate IDs and malformed coordinates in rejected files.
+- For embedded editors, `autoSave` defaults to false. Enable it with a separate stable `storageKey` per document. Manual saves use that key. Drafts use the same key with a `:draft` suffix. The editor loads the draft first and falls back to a manual save if the draft is absent. Changing the key starts a new editing session. The docs editor keeps the original `chipcanvas:docs-editor` key for the default SoC.
+- Project names and active project selection are local to the browser. Avoid editing the same project in multiple tabs. A file import replaces the current drawing, so duplicate it first to retain both. Export a file if storage is unavailable.
+- Existing PPA data still works. Call `compareModuleCoverage(report.versions)` from `@chipcanvas/ppa` to find module names missing or added relative to the first design. Both analysis views flag differences and show the original totals. Confirm matching coverage before comparing scores. Renaming or splitting a module can also trigger this warning.

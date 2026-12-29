@@ -257,3 +257,11 @@ body {
     font-size: 12px;
   }
 }
+
+.shell__brand {display:flex; align-items:center; gap:8px}
+.shell__brand img {display:block}
+@media (min-width:611px) and (max-width:796px) {
+  .shell__header {gap:6px;padding-inline:12px}
+  .shell__nav {gap:0}
+  .shell__nav a {padding:6px 4px;font-size:12px}
+}

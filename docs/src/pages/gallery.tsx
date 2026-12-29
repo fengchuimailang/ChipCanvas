@@ -3,8 +3,8 @@ import { ChipCanvas } from "@chipcanvas/react";
 import { CodeBlock } from "../code-block";
 import { samples } from "../samples";
 
-export function GalleryPage() {
-  const [selectedId, setSelectedId] = useState(samples[0].id);
+export function GalleryPage({ sampleId }: { sampleId?: string }) {
+  const [selectedId, setSelectedId] = useState(sampleId ?? samples[0].id);
   const [showSource, setShowSource] = useState(false);
   const sample = samples.find((item) => item.id === selectedId) ?? samples[0];
   return (

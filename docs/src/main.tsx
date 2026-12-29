@@ -1,3 +1,4 @@
+import { HomePage } from "./pages/home";
 import { IconsPage } from "./pages/icons";
 import { lazy, Suspense, StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -21,8 +22,8 @@ const routes = [
 
 function currentRoute() {
   const hash = window.location.hash.replace("#/", "");
-  if (hash === "ppa/explore") return hash;
-  return routes.some((route) => route.id === hash) ? hash : "start";
+  if (hash === "ppa/explore" || hash.startsWith("gallery/")) return hash;
+  return routes.some((route) => route.id === hash) ? hash : "home";
 }
 
 function App() {
@@ -32,10 +33,16 @@ function App() {
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
+  useEffect(() => {
+    const label = routes.find((item) => item.id === route.split("/")[0])?.label;
+    document.title = (label ?? "芯片设计可视化") + " · ChipCanvas";
+    window.scrollTo(0, 0);
+  }, [route]);
   return (
     <div className="shell">
       <header className="shell__header">
-        <a className="shell__brand" href="#/start">
+        <a className="shell__brand" href="#/">
+          <img src="./chip.svg" alt="" width={26} height={26} />
           ChipCanvas
         </a>
         <nav className="shell__nav" aria-label="文档导航">
@@ -57,9 +64,12 @@ function App() {
         </a>
       </header>
       <main className="shell__main">
+        {route === "home" && <HomePage />}
         {route === "start" && <StartPage />}
         {route === "api" && <ApiPage />}
-        {route === "gallery" && <GalleryPage />}
+        {route.split("/")[0] === "gallery" && (
+          <GalleryPage key={route} sampleId={route.split("/")[1]} />
+        )}
         {route === "icons" && <IconsPage />}
         {route === "editor" && <EditorPage />}
         {(route === "ppa" || route === "ppa/explore") && (

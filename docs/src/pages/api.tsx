@@ -19,10 +19,12 @@ const editorProps: Row[] = [
   { name: "view", type: "ChipView", description: "可选。用于恢复组件位置和连线路径。" },
   { name: "onDiagramChange", type: "(diagram: ChipDiagram) => void", description: "组件属性、组件增删或建立连线后回调，宿主可以持久化新的设计数据。" },
   { name: "onViewChange", type: "(view: ChipView) => void", description: "拖动组件或画布视图变化时回调。" },
+  { name: "autoSave", type: "boolean", description: "默认关闭。开启后自动写入 storageKey 加 :draft 后缀的键，重新打开时优先恢复草稿。手动存档独立保存。切换 storageKey 会开始新的编辑会话。" },
   { name: "storageKey", type: "string", description: "可选。本地项目保存和恢复使用的 localStorage 键名。" },
 ];
 
 const ppaApi: Row[] = [
+  { name: "compareModuleCoverage", type: "(runs: readonly PpaVersion[]) => { version, reference, missing, added }[]", description: "与首个方案逐一核对模块名，返回有差异的版本、参照版本及缺少和新增的模块。统计范围不同可能影响前沿判定。" },
   { name: "PpaExplorer", type: "{ report: PpaReport, onInspect?: (run: PpaVersion) => void }", description: "按约束和设计参数筛选方案，查看 Pareto 前沿，最多同时对比四个方案。传入 onInspect 后可查看选中方案的明细。" },
   { name: "filterDesigns", type: "(runs: readonly PpaVersion[], constraints?: PpaConstraints) => PpaVersion[]", description: "按 maxPowerMw、minFmaxMHz、maxAreaMm2 和 parameters 筛选，包含边界。导入时用 param. 前缀标记设计参数。" },
   { name: "paretoFront", type: "(runs: readonly PpaVersion[], objectives?: PpaObjectives) => PpaVersion[]", description: "默认 ppa 联合最小化功耗和面积、最大化 Fmax。也支持 power-frequency、area-frequency、area-power，保留并列最优方案和输入顺序。" },
@@ -117,12 +119,13 @@ export function ApiPage() {
     <article className="doc">
       <h1>API 参考</h1>
       <p>
-        <code>@chipcanvas/react</code> 导出画布 ChipCanvas、MVP 编辑器 DiagramEditor、独立选择器 IconPicker 和带外观预览的 AppearanceStudio。数据模型和布局函数见 <code>@chipcanvas/core</code>。
+        <code>@chipcanvas/react</code> 导出画布 ChipCanvas、编辑器 DiagramEditor、独立选择器 IconPicker 和带外观预览的 AppearanceStudio。数据模型和布局函数见 <code>@chipcanvas/core</code>。
       </p>
       <p>
         <code>@chipcanvas/icons</code> 提供 icons、categories 和 findIcon，React 组件位于 <code>@chipcanvas/icons/react</code>。<code>@chipcanvas/themes</code> 提供配色。<code>@chipcanvas/symbols</code> 的 symbols 保存路径和本地引脚坐标，symbolPin(instance, name) 返回变换后的画布坐标。
       </p>
       <ReferenceTable caption="ChipCanvasProps" rows={canvasProps} />
+      <p>导入前可调用 <code>parseEditorProject(text)</code> 解析项目文件。成功时返回 <code>EditorProject</code>，包含 diagram 和可选的 view。解析失败时抛出异常，宿主应保留原有项目并显示错误。</p>
       <ReferenceTable caption="DiagramEditorProps" rows={editorProps} />
       <ReferenceTable caption="PPA 分析（@chipcanvas/ppa 与 @chipcanvas/react）" rows={ppaApi} />
       <ReferenceTable caption="核心类型（@chipcanvas/core）" rows={modelTypes} />

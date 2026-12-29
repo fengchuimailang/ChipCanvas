@@ -1,6 +1,20 @@
 {
   "name": "@chipcanvas/core",
-  "version": "0.13.0",
+  "version": "0.14.0",
+  "description": "Framework-independent chip diagram models, layout and SVG geometry.",
+  "license": "MIT",
+  "homepage": "https://fengchuimailang.github.io/ChipCanvas/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fengchuimailang/ChipCanvas.git",
+    "directory": "packages/core"
+  },
+  "keywords": [
+    "chipcanvas",
+    "semiconductor",
+    "visualization",
+    "core"
+  ],
   "type": "module",
   "files": [
     "dist",

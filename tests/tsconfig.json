@@ -4,6 +4,7 @@
   "include": [
     "./*.ts",
     "../playwright.config.ts",
+    "../playwright.compat.config.ts",
     "../vite.workspace.ts",
     "../packages/*/src/**/*.test.ts",
     "../examples/playground/tests/**/*.tsx"

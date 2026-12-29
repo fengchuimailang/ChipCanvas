@@ -530,11 +530,12 @@ function EditorSession({
     if (!draftKey || loaded.current) return;
     loaded.current = true;
     try {
-      const source = readDraft(draftKey) ?? localStorage.getItem(projectKey);
+      const draft = readDraft(draftKey);
+      const source = draft ?? localStorage.getItem(projectKey);
       if (source) {
         const next = openProject(
           parseEditorProject(source),
-          "已恢复草稿",
+          draft ? "已恢复草稿" : "已打开本地项目",
           true,
         );
         if (localStorage.getItem(projectKey) === source) setSaved(next);
@@ -611,6 +612,7 @@ function EditorSession({
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
+      if (target?.closest("dialog")) return;
       if (
         target?.isContentEditable ||
         target?.matches("input, textarea, select")
