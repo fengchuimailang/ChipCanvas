@@ -11,7 +11,7 @@ export function GalleryPage() {
     <article className="doc gallery">
       <h1>Gallery</h1>
       <p>
-        可渲染图种样例库。每个样例是一份纯 <code>ChipDiagram</code>{" "}
+        共 {samples.length} 个可运行示例。每个示例包含 <code>ChipDiagram</code>{" "}
         数据加可选 <code>ChipView</code>，可直接复制进自己的应用。
       </p>
       <div className="gallery__list" role="group" aria-label="样例选择">

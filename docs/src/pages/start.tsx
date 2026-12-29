@@ -6,7 +6,11 @@ pnpm dev`;
 const workspaceCode = `{
   "dependencies": {
     "@chipcanvas/core": "workspace:*",
-    "@chipcanvas/react": "workspace:*"
+    "@chipcanvas/react": "workspace:*",
+    "@chipcanvas/icons": "workspace:*",
+    "@chipcanvas/themes": "workspace:*",
+    "@chipcanvas/symbols": "workspace:*",
+    "@chipcanvas/importers": "workspace:*"
   }
 }`;
 
@@ -115,6 +119,7 @@ export function StartPage() {
         纯数据，即可渲染架构框图或引脚图。
       </p>
 
+      <p>在 <a href="#/gallery">Gallery</a> 查看示例和源码，在<a href="#/icons">图标库</a>为组件试用主题或下载 SVG。晶圆分选、热力图和流水线示例使用演示数据。</p>
       <h2>安装</h2>
       <p>在仓库根目录运行以下命令即可启动 Playground。开发模式直接加载源码，无需预先构建。</p>
       <CodeBlock code={installCode} />
@@ -134,10 +139,11 @@ export function StartPage() {
       <CodeBlock code={`import { importYosys, importSvd, importPinCsv } from "@chipcanvas/importers";
 
 const netlist = importYosys(jsonText, "top");
+const schematic = importYosys(jsonText, "top", "gate-level");
 const timer = importSvd(xmlText, "TIM1");
 const pins = importPinCsv("pin,label,side\\n1,VIN,left\\n2,GND,right");
 const bga = importPinCsv("row,col,label,kind\\nA,1,GND,ground");`} />
-      <p>JSON 仅展示所选模块的实例与连线。SVD 支持外设别名、寄存器数组与位域，暂不展开寄存器和簇的继承。CSV 的 side 和 kind 可省略。</p>
+      <p>Yosys 默认使用实例框。第三个参数可选 rtl 或 gate-level，将支持的单元换成电路符号，其余保留为实例框。SVD 支持外设别名、寄存器数组与位域，暂不展开寄存器和簇的继承。CSV 的 side 和 kind 可省略。</p>
       <h2>最小架构框图</h2>
       <p>
         组件用 <code>layer</code> 与 <code>order</code>{" "}

@@ -1,6 +1,8 @@
 type Row = { name: string; type: string; description: string };
 
 const canvasProps: Row[] = [
+  { name: "theme", type: "ThemeName | ChipTheme", description: "使用 blueprint、jade、graphite 或传入 paper、node、ink、line、accent、muted 六种颜色。省略时保留原始配色。" },
+  { name: "renderMode", type: "RenderMode", description: "text、icon、icon-text 或 detailed。默认详细模式。组件级配置优先，找不到图标时回退到文字。" },
   { name: "diagram", type: "ChipDiagram", description: "必填。设计数据：组件、连线/网络、分区、引脚。" },
   { name: "layoutOptions", type: "LayoutOptions", description: "自动布局参数：方向、层间距、组件间距、padding。" },
   { name: "view", type: "ChipView", description: "视图状态：placements、routes、viewport，用于恢复布局。" },
@@ -11,26 +13,38 @@ const canvasProps: Row[] = [
 ];
 
 const modelTypes: Row[] = [
-  { name: "ChipDiagram", type: "type", description: "title；components、connections 必填；modules/groups/ports/nets/symbols/registers/ballMaps/timing/stacks/views 可选。" },
-  { name: "ChipComponent", type: "type", description: "id/label/layer 必填；order/position/width/height/group/description/color/moduleId 可选。position 优先于自动布局。pins 在矩形边内印引脚名；labelPlacement: top 时标题置于矩形上方。shape: state 渲染椭圆状态节点（FSM），initial: true 加双圈标记初态。" },
-  { name: "ChipSymbol", type: "type", description: "电路符号：kind 为 resistor/capacitor/inductor/ground/terminal/junction/mux/divider；rotation 0/90/180/270；label/value/labelSide 可选。divider 的 value 印在符号框内。" },
+  { name: "ChipDiagram", type: "type", description: "title；components、connections 必填；modules/groups/ports/nets/symbols/registers/ballMaps/timing/stacks/pipeline/wafer/heatmap/packageSection/views 可选。" },
+  { name: "ChipComponent", type: "type", description: "id/label/layer 必填；icon 可以是图标名称或 { path }，iconPosition 可选 left 或 top。order/position/width/height/group/description/color/moduleId 可选。position 优先于自动布局。pins 在矩形边内印引脚名；labelPlacement: top 时标题置于矩形上方。shape: state 渲染椭圆状态节点（FSM），initial: true 加双圈标记初态。" },
+  { name: "ChipSymbol", type: "type", description: "kind 使用 @chipcanvas/symbols 中的 SymbolKind。先按 mirror 水平或垂直镜像，再按 rotation 顺时针旋转 0、90、180 或 270 度。label、value、labelSide 可选。" },
   { name: "ChipConnection", type: "type", description: "旧版连线：id/source/target（id 引用）；label/kind/bus 可选。" },
   { name: "ChipNet", type: "type", description: "新版网络：source/target 为 ChipNetEndpoint；route 为完整中间折点列表（单点也生效），按序直角连接并吸附目标端点，缺省为中点肘形走线；width、bus、arrow（application 视图默认无箭头）。curve: true 画带标签弧线（FSM），支持自环；route[0] 可作弧线控制点。" },
-  { name: "ChipNetEndpoint", type: "type", description: "componentId / portId / symbolId 三选一；componentId 可加 pin 指定边内引脚名端点。" },
+  { name: "ChipNetEndpoint", type: "type", description: "componentId、portId、symbolId 三选一。组件或符号可用 pin 引用命名引脚。组件也可单独用 side 指定边的中点。" },
   { name: "ChipPort", type: "type", description: "id/label/side/position 必填；pin 编号渲染为引脚框；direction/color/width/componentId/moduleId 可选。" },
   { name: "ChipGroup", type: "type", description: "分区或封装本体：id/label/position/width/height；color/moduleId/parentId/labelSize 可选。parentId 支持嵌套（floorplan），label 支持 \\n 多行。" },
   { name: "ChipRegister / ChipBitField", type: "type", description: "寄存器位域行（memory-map）：label/address/position/width；bits 为 { name, from, to, color? }，from/to 为 MSB/LSB 位号，窄字段名自动竖排。" },
   { name: "ChipBallMap / ChipBall", type: "type", description: "BGA 球栅图（ball-map）：rows/columns/pitch/balls；ball 为 { row, col, label?, kind? }，kind 为 signal/power/ground/nc，缺省位置渲染为 NC，A1 角有 pin1 标记。" },
   { name: "ChipTiming / ChipTimingSignal", type: "type", description: "时序波形（timing）：duration/scale/unit/signals/markers；signal 为 { label, initial, transitions: { at, to, label? } }，电平为 high/low/z/data，data 段画双轨交叉沿。" },
   { name: "ChipStack / ChipStackLayer", type: "type", description: "堆叠侧视（stack-3d）：layers 自底向上，depth/layerGap 控制伪 3D；tsvs: { x, from, to, label? } 画层间 TSV 竖线。" },
+  { name: "ChipPipeline", type: "type", description: "每行对应一条指令，cycles 从第 1 拍开始，null 表示空闲。支持 STALL 和 FLUSH，activeCycle 设定初始选中列。" },
+  { name: "ChipWafer", type: "type", description: "diameter 以裸片间距为单位，原点位于圆心，y 向下。bins 定义 label、color 和 result，dies 引用分档名称。直径为偶数时使用半整数坐标。" },
+  { name: "ChipHeatmap", type: "type", description: "values 是行优先的二维矩阵，缺测用 null。label、unit 必填，range 和 palette 可选。显式范围之外的值使用端点颜色，读数保留原值。" },
+  { name: "PackageSection", type: "type", description: "rows 自上而下排列。parts 的 x 相对剖面起点，vias 相对各块左边缘。joint 可选 microbump、bump、bond 或 ball。wires 用从 0 开始的层号和横坐标指定焊点。" },
   { name: "ChipView", type: "type", description: "id/kind/placements 必填；label/routes/viewport 可选。与设计模型解耦的视图状态。" },
   { name: "ChipPlacement", type: "type", description: "x、y 指定位置，width、height 可覆盖尺寸。locked 禁止拖动与对齐，visible 为 false 时隐藏组件及关联连线。" },
-  { name: "ChipViewKind", type: "union", description: "architecture | clock-domain | power-domain | package-2d | ball-map | floorplan | memory-map | timing | fsm | stack-3d | application。" },
+  { name: "ChipViewKind", type: "union", description: "architecture | clock-domain | power-domain | package-2d | ball-map | floorplan | memory-map | timing | fsm | stack-3d | application | rtl | gate-level | pipeline | noc | axi | ai-dataflow | wafer | heatmap | chiplet | package-section | bonding。" },
   { name: "LayoutOptions", type: "type", description: "direction: right|down；layerGap 默认 110；componentGap 默认 42；padding 默认 48。" },
   { name: "LayoutResult", type: "type", description: "positions: Record<string, Point>；width/height 为画布内容尺寸（含寄存器/球栅/波形/堆叠边界）。" },
 ];
 
 const coreFunctions: Row[] = [
+  { name: "createNoC", type: "(options) => ChipDiagram", description: "mesh 使用 rows 和 columns。ring 和 crossbar 使用 count。网格默认向右、向下传输。" },
+  { name: "createAxiFabric", type: "(options) => ChipDiagram", description: "用 initiators、targets 和 dataWidth 生成五通道连接。目标提供 name、base、size，地址区间不得重叠。" },
+  { name: "createSystolicArray", type: "(options) => ChipDiagram", description: "按 rows、columns 排列计算单元。precision 为显示文字，cycle 从 1 开始，高亮首批数据到达的对角线。" },
+  { name: "createChiplet", type: "(options) => ChipDiagram", description: "interposer 定义边界。dies 的位置与 links 的折点相对中介层左上角，sides 指定两端连线方向。" },
+  { name: "waferDies", type: "(diameter, binAt) => WaferDie[]", description: "遍历完全落入晶圆的裸片。binAt(x, y) 返回分档名称。" },
+  { name: "waferStats", type: "(wafer) => stats", description: "按分档统计数量。yield 为通过数除以测试数，排除 untested。尚未测试时返回 null。" },
+  { name: "heatScale", type: "(heatmap) => scale", description: "生成取色函数、显示范围和峰值坐标。输入需为非空矩形矩阵。" },
+  { name: "sectionGeometry", type: "(section) => geometry", description: "计算剖面各层、接触点和键合线几何。检查层内重叠及焊点位置。" },
   { name: "traceSignals", type: "(nets, seeds, direction) => SignalTrace", description: "传入网络列表和端点数组，方向为 upstream 或 downstream。返回 components、nets、ports、symbols 四个 ID 集合，按组件粒度追踪。" },
   { name: "projectHierarchy", type: "(diagram, positions, view, folds) => { diagram, positions, view }", description: "folds.modules 与 folds.groups 为折叠 ID 集合。保留原始数据，输出折叠后的视图。" },
   { name: "createNetGeometryResolver", type: "(diagram, view?) => (positions) => NetGeometry[]", description: "复用未移动端点的路径。更新位置时替换发生变化的 Point，设计或视图变化时重新创建。" },
@@ -81,9 +95,10 @@ export function ApiPage() {
     <article className="doc">
       <h1>API 参考</h1>
       <p>
-        React 层只暴露一个组件 <code>ChipCanvas</code>；模型与几何全部来自{" "}
-        <code>@chipcanvas/core</code>，类型经 <code>@chipcanvas/react</code>{" "}
-        re-export，可单点导入。
+        <code>@chipcanvas/react</code> 导出画布 ChipCanvas、独立选择器 IconPicker 和带外观预览的 AppearanceStudio。数据模型和布局函数见 <code>@chipcanvas/core</code>。
+      </p>
+      <p>
+        <code>@chipcanvas/icons</code> 提供 icons、categories 和 findIcon，React 组件位于 <code>@chipcanvas/icons/react</code>。<code>@chipcanvas/themes</code> 提供配色。<code>@chipcanvas/symbols</code> 的 symbols 保存路径和本地引脚坐标，symbolPin(instance, name) 返回变换后的画布坐标。
       </p>
       <ReferenceTable caption="ChipCanvasProps" rows={canvasProps} />
       <ReferenceTable caption="核心类型（@chipcanvas/core）" rows={modelTypes} />

@@ -31,9 +31,9 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-`pnpm test` runs the Core and importer unit tests. `pnpm typecheck` builds all packages and apps once before checking types, including the tests. Use `pnpm build` for a production build alone. Run `pnpm test:pack` after building to check all three tarballs in a temporary consumer project.
+`pnpm test` runs unit tests for Core, importers, icons and symbols. `pnpm typecheck` builds all packages and apps once before checking types, including the tests. Use `pnpm build` for a production build alone. Run `pnpm test:pack` after building to check all six package tarballs in a temporary consumer project.
 
-The Playwright suite starts both dev servers on ports 4181 and 4182. It checks interaction, downloads and all 12 Gallery screenshots in Chromium. After an intentional rendering change, review the visual differences before updating the affected baseline with `pnpm exec playwright test gallery -g tps62840 --update-snapshots=all` (replace the sample ID as needed).
+The Playwright suite starts both dev servers on ports 4181 and 4182. It checks interaction, downloads and all 27 Gallery screenshots in Chromium. After an intentional rendering change, review the visual differences before updating the affected baseline with `pnpm exec playwright test gallery -g tps62840 --update-snapshots=all` (replace the sample ID as needed).
 
 ## Usage
 
@@ -62,10 +62,40 @@ The packages are not published to npm yet; consume them through the pnpm workspa
 ## Workspace
 
 - `packages/core` contains the design model and layout geometry without a UI framework dependency.
+- `packages/icons` provides 100 chip icon paths and optional React components.
+- `packages/symbols` provides circuit glyphs and named pin geometry.
+- `packages/themes` exports the blueprint, jade and graphite palettes.
 - `packages/importers` converts local CSV, SVD and Yosys JSON data to diagrams.
 - `packages/react` provides an interactive SVG canvas for React applications.
 - `examples/playground` is the executable architecture diagram example.
 - `docs` is the documentation site: quick start, API reference, and the live sample gallery.
+
+### Icons, themes and symbols
+
+Open `#/icons` in the docs to search the 12 icon families, download an SVG, or assign an icon to a block. Playground also offers these controls. Appearance previews are local to the current design. To keep them, store `icon` in the component data and pass the desired theme and display mode to the canvas.
+
+```tsx
+import { Cpu } from "@chipcanvas/icons/react";
+import { ChipCanvas, type ChipDiagram } from "@chipcanvas/react";
+import "@chipcanvas/react/style.css";
+
+const diagram: ChipDiagram = {
+  title: "Control",
+  components: [{ id: "core", label: "CPU", layer: 0, icon: "cpu", iconPosition: "left" }],
+  connections: [],
+};
+
+export function Preview() {
+  return <>
+    <Cpu size={24} color="#2563eb" />
+    <ChipCanvas diagram={diagram} theme="jade" renderMode="icon-text" />
+  </>;
+}
+```
+
+The four modes are `text`, `icon`, `icon-text` and `detailed`. A component can override the canvas mode. Unknown names fall back to text. Custom icons accept an object containing a single SVG `path` string in a 24 × 24 coordinate system. Use `iconPosition: "top"` for stacked content. The theme controls the paper, block fill, strokes, text and accents. Data palettes and group colors remain independent.
+
+Circuit symbols carry electrical connection points. For instance, a gate-level wire can use `source: { symbolId: "and0", pin: "y" }` and `target: { symbolId: "reg0", pin: "d" }`. Inspect the local pins via `symbols.and.pins` from `@chipcanvas/symbols`, or call `symbolPin(instance, name)` to resolve a position after local reflection and clockwise rotation. Omitting the pin preserves the center connection. Component endpoints also support a `side` in place of a pin.
 
 ### Editing a view
 
@@ -144,7 +174,7 @@ const architecture = importYosys(jsonText, "top");
 
 - **CSV** accepts UTF-8 with a header. Use positive pin numbers and optional left, bottom, right or top sides. Without sides the pins run down the left and up the right. BGA rows follow file order, columns sort numerically and kinds are signal, power, ground or nc. Include all row and column labels that should appear.
 - **CMSIS-SVD** supports peripheral aliases, numeric register and cluster arrays, absolute addresses, and fields using bitRange, lsb/msb or bitOffset/bitWidth. Unused bits are filled with Reserved. Inherited register and cluster definitions are not expanded. For large devices select a peripheral.
-- **Yosys JSON** accepts `write_json` text or a parsed object. The selected module defaults to the top attribute or first module. Instances stay as blocks. Shared bit IDs establish fan-out, endpoints group bus bits, and constants appear as sources. Unknown directions and undriven bits produce warnings. This view does not simulate logic or expand nested instances.
+- **Yosys JSON** accepts `write_json` text or a parsed object. The selected module defaults to the top attribute or first module. The default view keeps instances as blocks. Pass `"rtl"` or `"gate-level"` as the third argument to `importYosys` to substitute recognized gates, arithmetic operators, multiplexers and positive-edge flip-flops. Unsupported instances keep their original pins. Shared bit IDs establish fan-out, endpoints group bus bits, and constants appear as sources. Unknown directions and undriven bits produce warnings. This view does not simulate logic or expand nested instances.
 
 ## Diagram kinds
 
@@ -163,8 +193,19 @@ The gallery in `docs` ships a live sample for every supported kind:
 | `fsm` | State machines with labeled arcs | `components` (`shape: "state"`, `initial`), `nets` (`curve: true`, self-loops) |
 | `stack-3d` | 2.5D/3D stack side views | `stacks` with `layers` and `tsvs` |
 | `application` | Typical application circuits | `symbols`, component `pins`, pin-level net endpoints |
+| `rtl`, `gate-level` | Data paths and logic gates | `symbols` and named pin endpoints |
+| `pipeline` | Cycle-by-cycle CPU schedule | `pipeline.rows` with instruction and cycles, including null, STALL and FLUSH |
+| `noc` | Mesh, ring and crossbar | `createNoC` |
+| `axi` | AW, W, B, AR and R links, address ranges | `createAxiFabric` |
+| `ai-dataflow` | Systolic processing elements and wavefront | `createSystolicArray` |
+| `wafer` | Die bins, counts and tested yield | `wafer`, `waferDies`, `waferStats` |
+| `heatmap` | Temperature, power density or routing usage | `heatmap.values`, `range`, `palette`, `heatScale` |
+| `chiplet` | Die-to-die links on an interposer | `createChiplet` |
+| `package-section`, `bonding` | Package cross sections and wire bonds | `packageSection.rows`, `wires`, `sectionGeometry` |
 
-All kinds stay declarative and 2D-first: no autorouting, ERC, SPICE, or schematic editing.
+All diagram generators are available from `@chipcanvas/core`. The [gallery sources](docs/src/samples) contain complete examples. Use the arrow keys to inspect maps, or click a pipeline column to highlight it. Die positions use a centered coordinate system, with half-integer centers for even diameters. Yield excludes untested dies. Heat maps treat null as missing and preserve zero. Each section row describes the material above its joint. Row indices start at zero.
+
+The examples use synthetic data and schematic geometry. The library visualizes supplied designs and schedules. It does not simulate hardware or verify timing, protocol compliance, thermal behavior or manufacturing rules.
 
 ## Status
 
