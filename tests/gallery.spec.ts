@@ -24,6 +24,11 @@ const ids = [
   "rtl",
   "half-adder",
   "pipeline",
+  "noc-mesh",
+  "noc-ring",
+  "noc-crossbar",
+  "axi",
+  "systolic",
 ];
 
 for (const id of ids) {

@@ -1,3 +1,13 @@
+import * as systolic from "./systolic";
+import systolicSource from "./systolic.ts?raw";
+import * as axi from "./axi";
+import axiSource from "./axi.ts?raw";
+import * as noc_crossbar from "./noc-crossbar";
+import noc_crossbarSource from "./noc-crossbar.ts?raw";
+import * as noc_ring from "./noc-ring";
+import noc_ringSource from "./noc-ring.ts?raw";
+import * as noc_mesh from "./noc-mesh";
+import noc_meshSource from "./noc-mesh.ts?raw";
 import * as pipeline from "./pipeline";
 import pipelineSource from "./pipeline.ts?raw";
 import * as half_adder from "./half-adder";
@@ -188,5 +198,53 @@ export const samples: GallerySample[] = [
     diagram: pipeline.diagram,
     view: pipeline.view,
     source: pipelineSource,
+  },
+  {
+    id: "noc-mesh",
+    name: "NoC 网格",
+    kind: "noc",
+    description:
+      "4 × 3 路由器网格，示意向东与向南的有向链路。可选择路由器并追踪上下游。",
+    diagram: noc_mesh.diagram,
+    view: noc_mesh.view,
+    source: noc_meshSource,
+  },
+  {
+    id: "noc-ring",
+    name: "NoC 环形",
+    kind: "noc",
+    description: "四个路由器形成有向环，底部回程链路接回首节点。",
+    diagram: noc_ring.diagram,
+    view: noc_ring.view,
+    source: noc_ringSource,
+  },
+  {
+    id: "noc-crossbar",
+    name: "NoC 交叉开关",
+    kind: "noc",
+    description: "三组输入和输出端口通过一个共享交叉开关相连。",
+    diagram: noc_crossbar.diagram,
+    view: noc_crossbar.view,
+    source: noc_crossbarSource,
+  },
+  {
+    id: "axi",
+    name: "AXI 互连",
+    kind: "axi",
+    description:
+      "双主设备和双目标的五通道连接。目标块中列出地址范围的首尾地址。",
+    diagram: axi.diagram,
+    view: axi.view,
+    source: axiSource,
+  },
+  {
+    id: "systolic",
+    name: "AI 脉动阵列",
+    kind: "ai-dataflow",
+    description:
+      "矩阵 A 向右传递，B 向下传递。深绿色表示第 3 拍首批数据到达的计算单元。",
+    diagram: systolic.diagram,
+    view: systolic.view,
+    source: systolicSource,
   },
 ];

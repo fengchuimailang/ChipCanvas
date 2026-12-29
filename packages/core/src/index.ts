@@ -14,3 +14,4 @@ export {
   type TraceDirection,
   type SignalTrace,
 } from "./trace.js";
+export * from "./fabric.js";
