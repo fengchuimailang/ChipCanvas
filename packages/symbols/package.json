@@ -1,6 +1,6 @@
 {
   "name": "@chipcanvas/symbols",
-  "version": "0.14.0",
+  "version": "1.0.0",
   "description": "Circuit symbols with SVG paths and named electrical pins.",
   "license": "MIT",
   "homepage": "https://fengchuimailang.github.io/ChipCanvas/",

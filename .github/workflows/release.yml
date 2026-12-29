@@ -6,18 +6,80 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Version tag to publish, for example v0.10.0"
+        description: "Existing stable tag, for example v1.0.0"
         required: true
         type: string
 
 permissions:
   contents: read
 
+concurrency:
+  group: npm-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
 jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    outputs:
+      revision: ${{ steps.check.outputs.revision }}
+      configured: ${{ steps.auth.outputs.configured }}
+    steps:
+      - name: Check stable tag syntax
+        run: '[[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - id: check
+        name: Verify tag ancestry and package versions
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          node --input-type=module <<'JS'
+          import { readFileSync, readdirSync } from "node:fs";
+          const packages = readdirSync("packages").map(dir => "packages/" + dir + "/package.json");
+          for (const file of ["package.json", ...packages]) {
+            const pkg = JSON.parse(readFileSync(file, "utf8"));
+            if ("v" + pkg.version !== process.env.RELEASE_TAG) {
+              throw new Error(file + " version differs from the selected tag");
+            }
+          }
+          JS
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm test:pack
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm test:e2e
+      - run: pnpm test:compat
+      - id: auth
+        name: Check whether npm publishing is configured
+        env:
+          CONFIGURED: ${{ secrets.NPM_TOKEN != '' }}
+        run: |
+          echo "configured=$CONFIGURED" >> "$GITHUB_OUTPUT"
+          if [[ "$CONFIGURED" != true ]]; then
+            echo "::warning::npm publishing skipped. Configure NPM_TOKEN and rerun this workflow for $RELEASE_TAG."
+          fi
+
   publish:
-    runs-on: ubuntu-latest
+    needs: verify
+    if: needs.verify.outputs.configured == 'true'
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.verify.outputs.revision }}
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
@@ -25,8 +87,7 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm test
+      - run: pnpm build
       - run: pnpm publish -r --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

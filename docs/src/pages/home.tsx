@@ -198,7 +198,7 @@ export function HomePage() {
       <div className="home-hero">
         <div className="home-intro">
           <div className="home-eyebrow">
-            <span>v0.14</span> 开源芯片设计可视化工具
+            <span>v1.0.0</span> 开源芯片设计可视化工具
           </div>
           <h1>
             看懂芯片架构，

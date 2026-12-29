@@ -61,7 +61,13 @@ export default function App() {
 }
 ```
 
-The v0.14 packages are available from this checkout. Build them with `pnpm build`. In a workspace app's package.json add `"@chipcanvas/react": "workspace:*"` to dependencies and run `pnpm install` at the repository root. Use React 18 or 19. The CSS import is required. For a standalone project, package all seven libraries and install the local tarballs together.
+For React 18 or 19, download the [v1.0.0 package bundle](https://github.com/fengchuimailang/ChipCanvas/releases/download/v1.0.0/ChipCanvas-1.0.0.zip) from [GitHub Releases](https://github.com/fengchuimailang/ChipCanvas/releases/tag/v1.0.0). Extract it into your app directory and install the local packages together. Keep the tarballs alongside your lockfile when sharing the project.
+
+```sh
+npm install ./ChipCanvas-1.0.0/packages/*.tgz
+```
+
+You can also build the v1.0.0 packages from this checkout. Build them with `pnpm build`. In a workspace app's package.json add `"@chipcanvas/react": "workspace:*"` to dependencies and run `pnpm install` at the repository root. Use React 18 or 19. The CSS import is required. For a standalone project, package all seven libraries and install the local tarballs together.
 
 ```sh
 # From the repository root, after building
@@ -70,7 +76,7 @@ for name in core icons importers ppa react symbols themes; do
   pnpm --dir "packages/$name" pack --pack-destination "$PWD/artifacts"
 done
 # In a separate React project, point to the directory above
-npm install /path/to/ChipCanvas/artifacts/chipcanvas-*-0.14.0.tgz
+npm install /path/to/ChipCanvas/artifacts/chipcanvas-*-1.0.0.tgz
 ```
 
 ## PPA dashboard
@@ -324,7 +330,7 @@ All diagram generators are available from `@chipcanvas/core`. The [gallery sourc
 
 The examples use synthetic data and schematic geometry. The library visualizes supplied designs and schedules. It does not simulate hardware or verify timing, protocol compliance, thermal behavior or manufacturing rules.
 
-## Upgrading from v0.12 and v0.13
+## Upgrading from v0.x
 
 - The product page is now at `/#/`. Existing links to `/#/start`, `/#/editor` and `/#/ppa/explore` still work. Link to a specific gallery sample with `/#/gallery/wafer`.
 - Open a v0.12 project directly from the editor. The format is still `{diagram, view?}`. Applications can call `parseEditorProject(text)` from `@chipcanvas/react` before replacing a document. Catch parse errors and keep the existing project. Check invalid endpoints, duplicate IDs and malformed coordinates in rejected files.

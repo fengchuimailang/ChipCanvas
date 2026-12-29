@@ -1,25 +1,29 @@
 # Changelog
 
-## 0.14.0 (unreleased)
+## 1.0.0 - 2026-12-29
+
+First stable release of the seven ChipCanvas libraries, the browser editor and PPA analysis site. The features developed in the v0.11 through v0.14 milestones ship together in this release. Existing diagram data and editor projects remain supported. Review the [upgrade guide](README.md#upgrading-from-v0x) for project validation, draft storage and module coverage checks.
+
+### v0.14 highlights
 
 - Added a home page with an interactive SoC overview and links to individual gallery samples.
 - Manage local projects in the docs editor. Start with a blank canvas, RV32 SoC, clock tree, Mesh or AXI template. Copy, rename, switch and delete projects independently.
 - Added workspace installation, migration and recovery guidance, package READMEs and package metadata.
 - Added Firefox and WebKit tests for the editor, home page and PPA views.
 
-## 0.13.0 (unreleased)
+### v0.13 highlights
 
 - Validate imported projects and local snapshots before opening them. Contain rendering failures in the editor.
 - Added opt-in editor drafts with automatic recovery, separate from manual saves. Enabled drafts on the site and playground.
 - Report module coverage differences in the PPA overview and explorer.
 
-## 0.12.0 (unreleased)
+### v0.12 highlights
 
 - Added `PpaExplorer` and `#/ppa/explore` for interactive Pareto projections, joint PPA analysis and comparisons of up to four designs against a selectable baseline.
 - Added `filterDesigns`, `paretoFront` and `compareDesigns` to `@chipcanvas/ppa`. Optional `param.*` columns in CSV and JSON describe design choices.
 - Added `defaultVersion` to `PpaDashboard` to open the selected design's module breakdown.
 
-## 0.11.0 (unreleased)
+### v0.11 highlights
 
 - Added `@chipcanvas/ppa` for CSV and JSON import, unit conversion and per-version totals with condition checks.
 - Added `PpaDashboard` to React and a `#/ppa` analysis page with downloadable synthetic data, linked power and area charts, and selectable version trends.

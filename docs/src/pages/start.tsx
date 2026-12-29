@@ -1,6 +1,6 @@
 import { CodeBlock } from "../code-block";
 
-const installCode = `git clone https://github.com/fengchuimailang/ChipCanvas.git
+const installCode = `git clone --branch v1.0.0 --depth 1 https://github.com/fengchuimailang/ChipCanvas.git
 cd ChipCanvas
 pnpm install --frozen-lockfile
 pnpm dev:docs`;
@@ -124,7 +124,10 @@ export function StartPage() {
 
       <p>在 <a href="#/gallery">Gallery</a> 查看示例和源码，在<a href="#/icons">图标库</a>为组件试用主题或下载 SVG。晶圆分选、热力图和流水线示例使用演示数据。</p>
       <p>在 <a href="#/ppa">PPA 分析</a> 查看各版本的功耗、最高频率和面积，或下载 CSV 与 JSON 示例并导入自己的数据。</p>
-      <h2>安装</h2>
+      <h2>安装 v1.0.0</h2>
+      <p>已有 React 18 或 19 项目时，下载<a href="https://github.com/fengchuimailang/ChipCanvas/releases/download/v1.0.0/ChipCanvas-1.0.0.zip">组件包</a>，解压到应用根目录。在支持通配符的终端中运行以下命令，一次安装全部七个本地包。</p>
+      <CodeBlock code="npm install ./ChipCanvas-1.0.0/packages/*.tgz" />
+      <h2>从源码运行</h2>
       <p>使用 Node.js 22 和 pnpm 10.28.2。运行以下命令启动本站，然后打开终端显示的地址。</p>
       <CodeBlock code={installCode} />
       <p>运行 <code>pnpm dev</code> 可启动 Playground。工作区内其他项目使用包入口前，请先运行 <code>pnpm build</code>。</p>
@@ -146,7 +149,7 @@ import "@chipcanvas/react/style.css";
 export function Workspace({ id, diagram }: { id: string; diagram: ChipDiagram }) {
   return <DiagramEditor diagram={diagram} autoSave storageKey={\`app:chip:\${id}\`} />;
 }`} />
-      <h2>从 v0.12 / v0.13 升级</h2>
+      <h2>从 v0.x 升级</h2>
       <p>原有项目文件可以直接打开。宿主应用可先调用 <code>parseEditorProject(text)</code>，捕获异常后保留当前图纸。请检查重复 ID、缺失的连线端点和无效坐标。嵌入组件默认关闭自动保存，开启时请为每个项目指定独立的 storageKey。旧版默认项目仍使用原来的存储键。</p>
       <p>在<a href="#/ppa/explore">设计空间</a>中，旧版 CSV 和 JSON 仍然可用。模块名称或数量不同会出现提示。展开“查看模块差异”，确认没有漏报模块后再比较总功耗、面积和前沿。</p>
       <h2>导入工程数据</h2>
