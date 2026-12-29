@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0 (unreleased)
+
+- Added `PpaExplorer` and `#/ppa/explore` for interactive Pareto projections, joint PPA analysis and comparisons of up to four designs against a selectable baseline.
+- Added `filterDesigns`, `paretoFront` and `compareDesigns` to `@chipcanvas/ppa`. Optional `param.*` columns in CSV and JSON describe design choices.
+- Added `defaultVersion` to `PpaDashboard` to open the selected design's module breakdown.
+
 ## 0.11.0 (unreleased)
 
 - Added `@chipcanvas/ppa` for CSV and JSON import, unit conversion and per-version totals with condition checks.

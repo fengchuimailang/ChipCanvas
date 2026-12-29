@@ -18,6 +18,7 @@ export type PpaModule = {
 
 export type PpaRow = PpaConditions &
   PpaModule & {
+    [key: `param.${string}`]: string | number;
     version: string;
     fmaxMHz: number;
   };
@@ -26,6 +27,7 @@ export type PpaVersion = {
   version: string;
   fmaxMHz: number;
   modules: PpaModule[];
+  parameters?: Record<string, string>;
   dynamicMw: number;
   leakageMw: number;
   powerMw: number;
@@ -34,7 +36,7 @@ export type PpaVersion = {
 
 export type PpaReport = PpaConditions & { versions: PpaVersion[] };
 
-function readRow(value: unknown, index: number): PpaRow {
+function readRow(value: unknown, index: number) {
   const prefix = `第 ${index + 1} 条记录`;
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new Error(prefix + "应为对象");
@@ -68,7 +70,23 @@ function readRow(value: unknown, index: number): PpaRow {
       );
     return result;
   }
+  const entries: [string, string][] = [];
+  for (const [key, raw] of Object.entries(row)) {
+    if (!key.startsWith("param.")) continue;
+    const name = key.slice(6);
+    if (
+      !name ||
+      name.trim() !== name ||
+      !(
+        (typeof raw === "string" && raw.trim()) ||
+        (typeof raw === "number" && Number.isFinite(raw))
+      )
+    )
+      throw new Error(prefix + "的设计参数无效 " + key);
+    entries.push([name, String(raw).trim()]);
+  }
   return {
+    parameters: Object.fromEntries(entries),
     design: text("design"),
     process: text("process"),
     pvt: text("pvt"),
@@ -100,6 +118,7 @@ function parseRows(rows: unknown): PpaReport {
       version,
       fmaxMHz,
       module,
+      parameters,
       areaMm2,
       dynamicMw,
       leakageMw,
@@ -118,6 +137,7 @@ function parseRows(rows: unknown): PpaReport {
         version,
         fmaxMHz,
         modules: [],
+        ...(Object.keys(parameters).length ? { parameters } : {}),
         dynamicMw: 0,
         leakageMw: 0,
         powerMw: 0,
@@ -126,6 +146,12 @@ function parseRows(rows: unknown): PpaReport {
       versions.set(version, run);
       seen.set(version, new Set());
     }
+    if (
+      Object.keys(run.parameters ?? {}).length !==
+        Object.keys(parameters).length ||
+      Object.entries(parameters).some(([k, v]) => run.parameters?.[k] !== v)
+    )
+      throw new Error(version + " 的设计参数不一致");
     if (run.fmaxMHz !== fmaxMHz)
       throw new Error(`${version} 的 fmaxMHz 不一致`);
     const names = seen.get(version)!;
@@ -167,3 +193,11 @@ export function importPpaCsv(text: string): PpaReport {
 }
 
 export { areaTreemap, changePercent, type AreaTile } from "./charts.js";
+export {
+  paretoFront,
+  compareDesigns,
+  filterDesigns,
+  type PpaObjectives,
+  type PpaMetric,
+  type PpaConstraints,
+} from "./explore.js";

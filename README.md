@@ -96,6 +96,40 @@ field names `targetGHz`, `fmaxGHz`, `dynamicUw`, `leakageUw` and `areaUm2`
 convert to MHz, mW and mm². Omit the corresponding default field when using
 an alternate. Files are parsed locally. A failed import keeps the current chart.
 
+### Design space exploration
+
+Open `/#/ppa/explore` or render `<PpaExplorer report={report} />` from
+`@chipcanvas/react` with the same stylesheet as the dashboard. Each distinct
+`version` is one measured candidate. To filter by design choices, add flat
+CSV columns or JSON keys such as `param.Pipeline` and `param.Cache`. Repeat the
+same choices on every module row of a version. Values are stored as trimmed
+strings. The original format still works without parameters.
+
+```ts
+import { filterDesigns, paretoFront, compareDesigns } from "@chipcanvas/ppa";
+
+const feasible = filterDesigns(report.versions, {
+  maxPowerMw: 95, minFmaxMHz: 1200, maxAreaMm2: 1.2,
+  parameters: { Pipeline: "4" },
+});
+const frontier = paretoFront(feasible, "ppa");
+const comparisons = compareDesigns(frontier, report.versions[0]);
+```
+
+The explorer starts with power versus frequency. Select `power-frequency`,
+`area-frequency` or `area-power` to evaluate only the plotted metrics.
+Joint mode (`ppa`, the API default) minimizes power and area and maximizes
+Fmax together. It marks the frontier without drawing a line because points
+can overlap or appear dominated in projection. A candidate leaves the
+frontier only if another feasible design matches or improves every active
+metric and improves at least one. Tied optima remain visible in the table.
+
+Pin up to four designs and select a baseline. Deltas are candidate minus
+baseline. Percentages are unavailable for a zero baseline. Changing filters
+recomputes the frontier and flags pinned designs outside the constraints.
+Use `onInspect` to open a selected run in `PpaDashboard` with its
+`defaultVersion` set to `run.version`.
+
 ## Workspace
 
 - `packages/ppa` validates PPA data, aggregates revisions and computes treemap geometry.

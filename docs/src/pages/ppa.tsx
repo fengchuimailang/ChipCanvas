@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { PpaDashboard } from "@chipcanvas/react";
+import { useEffect, useState } from "react";
+import { PpaDashboard, PpaExplorer } from "@chipcanvas/react";
 import {
   createPpaReport,
   importPpaCsv,
@@ -13,21 +13,21 @@ const modules = ["CPU Core", "SRAM", "DSP", "NoC", "DMA", "GPIO"];
 const samples = [
   [
     1060,
-    [52, 26, 30, 14, 9, 6],
-    [13, 11, 6, 3, 2, 1],
-    [0.35, 0.32, 0.19, 0.1, 0.07, 0.05],
+    [25, 14, 17, 7, 5, 3],
+    [7, 6, 4, 2, 2, 1],
+    [0.22, 0.18, 0.13, 0.08, 0.05, 0.03],
   ],
   [
     1090,
-    [49, 27, 27, 14, 8, 5],
+    [28, 16, 18, 8, 6, 4],
     [12, 11, 6, 3, 2, 1],
-    [0.34, 0.32, 0.18, 0.1, 0.07, 0.05],
+    [0.24, 0.2, 0.13, 0.08, 0.05, 0.04],
   ],
   [
     1150,
-    [45, 23, 27, 13, 7, 5],
+    [29, 15, 16, 8, 6, 3],
     [11, 10, 6, 3, 2, 1],
-    [0.32, 0.3, 0.17, 0.09, 0.07, 0.05],
+    [0.25, 0.27, 0.15, 0.08, 0.06, 0.04],
   ],
   [
     1130,
@@ -36,13 +36,13 @@ const samples = [
     [0.31, 0.31, 0.18, 0.1, 0.07, 0.05],
   ],
   [
-    1210,
+    1420,
     [47, 24, 28, 13, 8, 6],
     [10, 11, 6, 3, 2, 1],
     [0.3, 0.29, 0.17, 0.09, 0.06, 0.05],
   ],
   [
-    1230,
+    1350,
     [43, 23, 24, 11, 7, 4],
     [10, 10, 5, 3, 2, 1],
     [0.29, 0.28, 0.16, 0.09, 0.06, 0.04],
@@ -54,6 +54,15 @@ const samples = [
     [0.28, 0.26, 0.16, 0.08, 0.06, 0.04],
   ],
 ] as const;
+const configurations = [
+  [3, 16],
+  [4, 16],
+  [4, 32],
+  [4, 64],
+  [6, 64],
+  [5, 32],
+  [5, 16],
+] as const;
 const rows: PpaRow[] = samples.flatMap(([fmaxMHz, dynamic, leakage, area], i) =>
   modules.map((module, j) => ({
     design: "Orion RV32",
@@ -64,6 +73,8 @@ const rows: PpaRow[] = samples.flatMap(([fmaxMHz, dynamic, leakage, area], i) =>
     targetMHz: 1200,
     version: "v1." + i,
     fmaxMHz,
+    "param.Pipeline": configurations[i][0],
+    "param.Cache": configurations[i][1] + " KiB",
     module,
     dynamicMw: dynamic[j],
     leakageMw: leakage[j],
@@ -76,7 +87,13 @@ const csv = [
   ...rows.map((row) => Object.values(row).join(",")),
 ].join("\n");
 
-export default function PpaPage() {
+export default function PpaPage({ exploring }: { exploring: boolean }) {
+  const [revision, setRevision] = useState(0);
+  const [visited, setVisited] = useState(exploring);
+  const [inspect, setInspect] = useState<string>();
+  useEffect(() => {
+    if (exploring) setVisited(true);
+  }, [exploring]);
   const [source, setSource] = useState({ report: demo, file: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -88,6 +105,8 @@ export default function PpaPage() {
         ? importPpaCsv(text)
         : importPpaJson(text);
       setSource({ report, file: file.name });
+      setRevision((n) => n + 1);
+      setInspect(undefined);
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "请检查输入文件");
@@ -106,6 +125,8 @@ export default function PpaPage() {
               disabled={busy}
               onClick={() => {
                 setSource({ report: demo, file: "" });
+                setRevision((n) => n + 1);
+                setInspect(undefined);
                 setError("");
               }}
             >
@@ -139,6 +160,14 @@ export default function PpaPage() {
           </label>
         </div>
       </header>
+      <nav aria-label="分析视图">
+        <a href="#/ppa" aria-current={!exploring ? "page" : undefined}>
+          版本总览
+        </a>
+        <a href="#/ppa/explore" aria-current={exploring ? "page" : undefined}>
+          设计空间
+        </a>
+      </nav>
       <details>
         <summary>文件格式与示例下载</summary>
         <p>
@@ -171,9 +200,32 @@ export default function PpaPage() {
           表示面积。也可将字段换成 dynamicUw、leakageUw、areaUm2、targetGHz 或
           fmaxGHz，导入时自动换算。点击趋势图上的点可切换版本。
         </p>
+        <p>
+          设计空间按 version 区分方案。可选列 param.Pipeline、param.Cache 或其他
+          param.
+          开头的字段表示设计变量。同一方案各模块的变量名和值须一致。方案之间保持相同的统计范围。
+        </p>
       </details>
       {error && <p role="alert">导入失败，{error}</p>}
-      <PpaDashboard key={source.file} report={source.report} />
+      {(exploring || visited) && (
+        <div hidden={!exploring}>
+          <PpaExplorer
+            key={revision}
+            report={source.report}
+            onInspect={(run) => {
+              setInspect(run.version);
+              window.location.hash = "/ppa";
+            }}
+          />
+        </div>
+      )}
+      {!exploring && (
+        <PpaDashboard
+          key={revision}
+          report={source.report}
+          defaultVersion={inspect}
+        />
+      )}
     </article>
   );
 }

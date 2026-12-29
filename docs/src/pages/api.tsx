@@ -23,7 +23,11 @@ const editorProps: Row[] = [
 ];
 
 const ppaApi: Row[] = [
-  { name: "PpaDashboard", type: "{ report: PpaReport }", description: "React 组件。按版本展示总功耗、Fmax、总面积和趋势，功耗条和面积树图可按模块联动。" },
+  { name: "PpaExplorer", type: "{ report: PpaReport, onInspect?: (run: PpaVersion) => void }", description: "按约束和设计参数筛选方案，查看 Pareto 前沿，最多同时对比四个方案。传入 onInspect 后可查看选中方案的明细。" },
+  { name: "filterDesigns", type: "(runs: readonly PpaVersion[], constraints?: PpaConstraints) => PpaVersion[]", description: "按 maxPowerMw、minFmaxMHz、maxAreaMm2 和 parameters 筛选，包含边界。导入时用 param. 前缀标记设计参数。" },
+  { name: "paretoFront", type: "(runs: readonly PpaVersion[], objectives?: PpaObjectives) => PpaVersion[]", description: "默认 ppa 联合最小化功耗和面积、最大化 Fmax。也支持 power-frequency、area-frequency、area-power，保留并列最优方案和输入顺序。" },
+  { name: "compareDesigns", type: "(runs: readonly PpaVersion[], baseline: PpaVersion)", description: "逐项返回 value、delta、percent 和 improved。差值为当前值减去基准值，基准为零时不计算百分比。" },
+  { name: "PpaDashboard", type: "{ report: PpaReport, defaultVersion?: string }", description: "React 组件。按版本展示总功耗、Fmax、总面积和趋势，功耗条和面积树图可按模块联动。" },
   { name: "createPpaReport", type: "(rows: readonly PpaRow[]) => PpaReport", description: "每行是一个版本的独立模块。校验测试条件后按版本首次出现的顺序聚合，统一使用 mW、MHz 和 mm²。" },
   { name: "importPpaCsv / importPpaJson", type: "(text: string) => PpaReport", description: "读取带表头的 CSV 或 JSON 对象数组。字段和单位示例见 PPA 分析页。条件冲突、重复模块和无效读数会抛出错误。" },
   { name: "changePercent", type: "(value, previous?) => number | undefined", description: "计算相对变化百分数。缺少前值或前值为零时返回 undefined。" },

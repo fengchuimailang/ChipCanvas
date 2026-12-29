@@ -21,6 +21,7 @@ const routes = [
 
 function currentRoute() {
   const hash = window.location.hash.replace("#/", "");
+  if (hash === "ppa/explore") return hash;
   return routes.some((route) => route.id === hash) ? hash : "start";
 }
 
@@ -42,7 +43,7 @@ function App() {
             <a
               key={item.id}
               href={`#/${item.id}`}
-              className={item.id === route ? "active" : ""}
+              className={item.id === route.split("/")[0] ? "active" : ""}
             >
               {item.label}
             </a>
@@ -61,9 +62,9 @@ function App() {
         {route === "gallery" && <GalleryPage />}
         {route === "icons" && <IconsPage />}
         {route === "editor" && <EditorPage />}
-        {route === "ppa" && (
+        {(route === "ppa" || route === "ppa/explore") && (
           <Suspense fallback={<p>正在加载 PPA 分析…</p>}>
-            <PpaPage />
+            <PpaPage exploring={route === "ppa/explore"} />
           </Suspense>
         )}
       </main>

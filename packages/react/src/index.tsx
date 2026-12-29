@@ -49,3 +49,4 @@ export type {
 export { IconPicker, AppearanceStudio } from "./IconPicker.js";
 
 export { PpaDashboard, type PpaDashboardProps } from "./PpaDashboard.js";
+export { PpaExplorer, type PpaExplorerProps } from "./PpaExplorer.js";

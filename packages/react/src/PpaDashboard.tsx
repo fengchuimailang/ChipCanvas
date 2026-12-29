@@ -385,11 +385,11 @@ function Breakdown({ run }: { run: PpaVersion }) {
   );
 }
 
-export type PpaDashboardProps = { report: PpaReport };
+export type PpaDashboardProps = { report: PpaReport; defaultVersion?: string };
 
-export function PpaDashboard({ report }: PpaDashboardProps) {
+export function PpaDashboard({ report, defaultVersion }: PpaDashboardProps) {
   const { versions } = report;
-  const [selected, setSelected] = useState<string>();
+  const [selected, setSelected] = useState<string>(defaultVersion ?? "");
   const position = versions.findIndex((v) => v.version === selected);
   const index = position < 0 ? versions.length - 1 : position;
   const run = versions[index];

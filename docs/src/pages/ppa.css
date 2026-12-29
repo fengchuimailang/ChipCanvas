@@ -90,3 +90,22 @@
     padding: 7px 9px;
   }
 }
+.ppa-page > nav {
+  display: flex;
+  gap: 5px;
+  margin: 10px 0 14px;
+  border-bottom: 1px solid #d1ddec;
+}
+.ppa-page > nav a {
+  margin: 0;
+  padding: 9px 15px;
+  text-decoration: none;
+  color: #576c88;
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+}
+.ppa-page > nav a[aria-current] {
+  color: #1858ba;
+  font-weight: 650;
+  border-bottom-color: #2366cd;
+}
