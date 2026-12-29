@@ -55,6 +55,7 @@ export type ChipConnection = {
 };
 
 export type ChipNetEndpoint = {
+  side?: "left" | "right" | "top" | "bottom";
   componentId?: string;
   portId?: string;
   symbolId?: string;
@@ -117,6 +118,10 @@ export type ChipViewKind =
   | "timing"
   | "fsm"
   | "stack-3d"
+  | "pipeline"
+  | "noc"
+  | "axi"
+  | "ai-dataflow"
   | "rtl"
   | "gate-level"
   | "application";
@@ -210,6 +215,12 @@ export type ChipStack = {
   tsvs?: ChipStackTsv[];
 };
 
+/** Each row is an instruction. The first entry is cycle 1. Null denotes an idle cycle. */
+export type ChipPipeline = {
+  position?: Point;
+  rows: { instruction: string; cycles: (string | null)[] }[];
+  activeCycle?: number;
+};
 export type ChipPlacement = {
   x: number;
   y: number;
@@ -239,6 +250,7 @@ export type ChipDiagram = {
   nets?: ChipNet[];
   registers?: ChipRegister[];
   ballMaps?: ChipBallMap[];
+  pipeline?: ChipPipeline;
   timing?: ChipTiming;
   stacks?: ChipStack[];
   views?: ChipView[];

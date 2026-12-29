@@ -50,6 +50,8 @@ export function validEndpointShape(endpoint: ChipNetEndpoint) {
     [endpoint.componentId, endpoint.portId, endpoint.symbolId].filter(
       (id) => id !== undefined,
     ).length === 1 &&
+    (endpoint.side === undefined ||
+      (endpoint.componentId !== undefined && endpoint.pin === undefined)) &&
     (endpoint.pin === undefined || endpoint.portId === undefined)
   );
 }

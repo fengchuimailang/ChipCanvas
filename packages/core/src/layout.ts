@@ -7,6 +7,7 @@ import type {
   Point,
   ChipRegister,
   ChipTiming,
+  ChipPipeline,
   ChipStack,
   ChipBallMap,
 } from "./model.js";
@@ -78,6 +79,19 @@ export function stackSize(stack: ChipStack): { width: number; height: number } {
 }
 
 /** 按组件声明的层级与顺序生成可预测的初始布局。 */
+export function pipelineSize(p: ChipPipeline) {
+  const columns = p.rows.reduce((n, r) => Math.max(n, r.cycles.length), 0);
+  const left = Math.max(
+    150,
+    ...p.rows.map((r) => r.instruction.length * 9 + 26),
+  );
+  return {
+    columns,
+    left,
+    width: left + columns * 58,
+    height: p.rows.length * 45 + 56,
+  };
+}
 export function layoutDiagram(
   diagram: ChipDiagram,
   options: LayoutOptions = {},
@@ -167,6 +181,11 @@ export function layoutDiagram(
       right: map.position.x + size.width,
       bottom: map.position.y + size.height,
     });
+  }
+  if (diagram.pipeline) {
+    const { x, y } = diagram.pipeline.position ?? { x: 48, y: 48 };
+    const size = pipelineSize(diagram.pipeline);
+    extraBounds.push({ right: x + size.width, bottom: y + size.height });
   }
   if (diagram.timing) {
     const position = diagram.timing.position ?? { x: 24, y: 24 };

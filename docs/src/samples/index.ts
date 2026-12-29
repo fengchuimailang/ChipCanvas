@@ -1,3 +1,5 @@
+import * as pipeline from "./pipeline";
+import pipelineSource from "./pipeline.ts?raw";
 import * as half_adder from "./half-adder";
 import half_adderSource from "./half-adder.ts?raw";
 import * as rtl from "./rtl";
@@ -176,5 +178,15 @@ export const samples: GallerySample[] = [
     diagram: half_adder.diagram,
     view: half_adder.view,
     source: half_adderSource,
+  },
+  {
+    id: "pipeline",
+    name: "CPU 五级流水线",
+    kind: "pipeline",
+    description:
+      "点击周期列查看同一拍的指令。示例显示 load-use 停顿与分支跳转后的冲刷。",
+    diagram: pipeline.diagram,
+    view: pipeline.view,
+    source: pipelineSource,
   },
 ];

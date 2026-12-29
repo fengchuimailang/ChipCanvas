@@ -23,6 +23,7 @@ const ids = [
   "stack-3d",
   "rtl",
   "half-adder",
+  "pipeline",
 ];
 
 for (const id of ids) {

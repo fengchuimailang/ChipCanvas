@@ -1,3 +1,4 @@
+import { PipelineView } from "./PipelineView.js";
 import { memo } from "react";
 import { orderGroups, type ChipDiagram } from "@chipcanvas/core";
 import { RegisterView } from "./RegisterView.js";
@@ -55,6 +56,7 @@ export const Background = memo(function Background({
       {(diagram.ballMaps ?? []).map((map) => (
         <BallMapView key={map.id} map={map} />
       ))}
+      {diagram.pipeline && <PipelineView pipeline={diagram.pipeline} />}
       {diagram.timing && <TimingView timing={diagram.timing} />}
       {(diagram.stacks ?? []).map((stack) => (
         <StackView key={stack.id} stack={stack} />

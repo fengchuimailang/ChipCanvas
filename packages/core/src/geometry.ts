@@ -69,6 +69,31 @@ export function createNetGeometryResolver(
         ? component.pins?.find((p) => p.name === endpoint.pin)
         : undefined;
     if (endpoint.pin !== undefined && !pin) return;
+    if (endpoint.side && !pin) {
+      const w = component.width ?? 190,
+        h = component.height ?? 92;
+      return {
+        component,
+        position,
+        pinned: true,
+        point: {
+          x:
+            position.x +
+            (endpoint.side === "left"
+              ? 0
+              : endpoint.side === "right"
+                ? w
+                : w / 2),
+          y:
+            position.y +
+            (endpoint.side === "top"
+              ? 0
+              : endpoint.side === "bottom"
+                ? h
+                : h / 2),
+        },
+      };
+    }
     return {
       component,
       position,
