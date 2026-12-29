@@ -15,24 +15,24 @@ const pnpm = (cwd, ...args) =>
     stdio: "inherit",
   });
 try {
-  for (const name of ["core", "react", "importers"]) {
+  for (const name of readdirSync("packages")) {
     pnpm("packages/" + name, "pack", "--pack-destination", tmp);
   }
-  const [core, importers, react] = readdirSync(tmp)
-    .filter((file) => file.endsWith(".tgz"))
-    .sort();
+  const local = Object.fromEntries(
+    readdirSync(tmp)
+      .filter((file) => file.endsWith(".tgz"))
+      .map((file) => ["@chipcanvas/" + file.split("-")[1], "file:./" + file]),
+  );
   writeFileSync(
     join(tmp, "package.json"),
     JSON.stringify({
       private: true,
       dependencies: {
-        "@chipcanvas/core": "file:./" + core,
-        "@chipcanvas/importers": "file:./" + importers,
-        "@chipcanvas/react": "file:./" + react,
+        ...local,
         react: host("react/package.json").version,
         "react-dom": host("react-dom/package.json").version,
       },
-      pnpm: { overrides: { "@chipcanvas/core": "file:./" + core } },
+      pnpm: { overrides: local },
     }),
   );
   pnpm(
@@ -54,6 +54,8 @@ try {
     import {renderToStaticMarkup} from "react-dom/server";
     import {importPinCsv} from "@chipcanvas/importers";
     assert.equal(importPinCsv("pin,label\\n1,GND").diagram.ports[0].label,"GND");
+    import {Cpu} from "@chipcanvas/icons/react";
+    assert.match(renderToStaticMarkup(createElement(Cpu)),/<path/);
     import {ChipCanvas} from "@chipcanvas/react";
     import {layoutDiagram} from "@chipcanvas/core";
     const diagram={title:"Smoke",components:[{id:"cpu",label:"CPU",layer:0}],connections:[]};

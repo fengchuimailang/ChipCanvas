@@ -25,8 +25,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @chipcanvas/core --filter @chipcanvas/react build
-      - run: pnpm --filter @chipcanvas/docs build
+      - run: pnpm --filter @chipcanvas/docs... build
         env:
           DOCS_BASE: /ChipCanvas/
       - uses: actions/configure-pages@v5
