@@ -1,3 +1,4 @@
+import { EditorBridge } from "./bridge.js";
 import { readFileSync } from "node:fs";
 import {
   autoLayout,
@@ -148,6 +149,24 @@ export function createServer(store = new DesignStore()) {
     { capabilities: { tools: {}, resources: {} } },
   );
 
+  const bridge = new EditorBridge(store);
+  server.server.onclose = () => bridge.close();
+  server.registerTool(
+    "chipcanvas_open_editor",
+    {
+      title: "Open a linked ChipCanvas web editor",
+      description:
+        "Start an on-demand loopback web editor. Give the returned private URL to the user on the same machine. It lasts only for this server session.",
+      inputSchema: z.object({ designId: z.string() }),
+    },
+    async ({ designId }) => {
+      try {
+        return jsonResult(await bridge.open(store.get(designId)));
+      } catch (e) {
+        return errorResult(e);
+      }
+    },
+  );
   const guard = {
     designId: z.string(),
     revision: z.number().int().positive(),

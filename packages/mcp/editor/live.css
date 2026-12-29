@@ -1,0 +1,99 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #182d50;
+  background: #eff4fa;
+  font:
+    14px system-ui,
+    sans-serif;
+}
+main {
+  width: min(1340px, 96%);
+  margin: 24px auto;
+}
+main > header,
+.sync {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+main > header b {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+}
+main > header small {
+  color: #156859;
+  background: #dbf5ec;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin-left: auto;
+}
+.sync {
+  justify-content: space-between;
+  margin: 20px 0 14px;
+  background: white;
+  border: 1px solid #d7e3f0;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.sync p {
+  font-size: 13px;
+  color: #566b86;
+  margin: 5px 0 0;
+  max-width: 90vw;
+  overflow-wrap: anywhere;
+}
+.changes {
+  max-height: 140px;
+  overflow: auto;
+}
+.sync button {
+  border: 1px solid #ced9e9;
+  background: white;
+  border-radius: 7px;
+  font: inherit;
+  color: #203f72;
+  padding: 8px 12px;
+  cursor: pointer;
+  margin: 3px;
+}
+.sync .primary {
+  background: #2159cc;
+  color: #fff;
+  border-color: #2159cc;
+}
+.sync button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+main > p[role="alert"] {
+  padding: 14px;
+  border-radius: 8px;
+  color: #8d471b;
+  background: #fff2dc;
+}
+
+.incoming {
+  margin: 0 0 16px;
+}
+.incoming summary {
+  cursor: pointer;
+  color: #2159cc;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+@media (max-width: 700px) {
+  .chipcanvas-editor__toolbar-left {
+    flex-wrap: wrap;
+  }
+  .chipcanvas-editor__tool kbd,
+  .chipcanvas-editor__toolbar-divider {
+    display: none;
+  }
+  .chipcanvas-editor__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

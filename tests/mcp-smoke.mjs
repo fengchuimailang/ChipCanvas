@@ -2,7 +2,12 @@ import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import { createInterface } from "node:readline";
 
-const child = spawn(process.execPath, ["packages/mcp/dist/index.js"], {
+const cliIndex = process.argv.indexOf("--");
+const [cmd, ...args] =
+  cliIndex === -1
+    ? [process.execPath, "packages/mcp/dist/index.js"]
+    : process.argv.slice(cliIndex + 1);
+const child = spawn(cmd, args, {
   stdio: ["pipe", "pipe", "pipe"],
 });
 child.stderr.pipe(process.stderr);
@@ -211,6 +216,70 @@ try {
     ).revision,
     4,
   );
+  const link = await tool("open_editor", { designId: fanout.designId });
+  const address = new URL(link.url);
+  assert.equal(address.hostname, "127.0.0.1");
+  const auth = { authorization: "Bearer " + address.hash.slice(1) };
+  const state = await (
+    await fetch(address.origin + "/project", { headers: auth })
+  ).json();
+  assert.equal(state.project.diagram.title, "Fanout");
+  assert.equal(
+    (
+      await fetch(address.origin + "/project", {
+        method: "POST",
+        headers: { ...auth, "content-type": "application/json" },
+        body: JSON.stringify({ revision: 0, project: state.project }),
+      })
+    ).status,
+    409,
+  );
+  if (process.argv.includes("--browser")) {
+    const { chromium, expect } = await import("@playwright/test");
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      page.setDefaultTimeout(7000);
+      await page.goto(link.url);
+      const label = page.getByLabel("组件标签");
+      const select = () => page.locator('[data-component-id="a"]').click();
+      await select();
+      await label.fill("From browser");
+      await page
+        .getByRole("button", { name: "同步到 Agent", exact: true })
+        .click();
+      await expect(page.getByText(/版本 2/).first()).toBeVisible();
+      const read = async () =>
+        (
+          await tool("inspect", {
+            designId: fanout.designId,
+            scope: "components",
+            id: "a",
+          })
+        ).items[0].label;
+      assert.equal(await read(), "From browser");
+      await page.getByRole("button", { name: "撤销同步" }).click();
+      await expect(page.getByText(/版本 3/)).toBeVisible();
+      assert.equal(await read(), "a");
+      await select();
+      await label.fill("Unsynced");
+      await tool("edit", {
+        designId: fanout.designId,
+        revision: 3,
+        apply: true,
+        operations: [
+          { op: "update_component", id: "a", changes: { label: "From MCP" } },
+        ],
+      });
+      await page.getByText("载入版本 4").click();
+      await expect(label).toHaveValue("Unsynced");
+      await page.getByText("确认替换本地修改").click();
+      await select();
+      await expect(label).toHaveValue("From MCP");
+    } finally {
+      await browser.close();
+    }
+  }
   const exported = await request("tools/call", {
     name: "chipcanvas_export",
     arguments: { designId, format: "chipcanvas-json" },

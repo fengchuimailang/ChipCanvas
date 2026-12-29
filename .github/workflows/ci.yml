@@ -19,9 +19,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
-      - run: node tests/mcp-smoke.mjs
       - run: pnpm test:pack
       - run: pnpm exec playwright install --with-deps chromium
+      - run: node tests/mcp-smoke.mjs --browser
       - run: pnpm test:e2e
       - name: Retain failed screenshot comparisons
         if: failure()

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 (development milestone)
+
+- Added an on-demand local browser editor with two-way MCP synchronization, revision previews and conflict handling.
+
 ## 1.2.0 (development milestone)
 
 - Added atomic MCP design creation and edits, layout changes, revision checks and undo/redo history.

@@ -242,3 +242,11 @@ export function undoRedo(
     );
   return revise(session, revision, next, apply, action);
 }
+
+export function historyStatus(session: DesignSession) {
+  const entries = history(session);
+  return {
+    canUndo: entries.past.length > 0,
+    canRedo: entries.future.length > 0,
+  };
+}
