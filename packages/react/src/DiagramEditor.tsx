@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   ChipComponent,
   ChipConnection,
@@ -157,18 +157,29 @@ export function DiagramEditor({
 }: DiagramEditorProps) {
   const [diagram, setDiagram] = useState(initialDiagram);
   const [view, setView] = useState(initialView);
+  const internalDiagram = useRef(initialDiagram);
+  const internalView = useRef(initialView);
   const [tool, setTool] = useState<EditorTool>("select");
   const [selectedId, setSelectedId] = useState<string>();
   const [connectionSource, setConnectionSource] = useState<string>();
 
   useEffect(() => {
-    setDiagram(initialDiagram);
-    setView(initialView);
-    setSelectedId(undefined);
-    setConnectionSource(undefined);
+    const diagramChanged = initialDiagram !== internalDiagram.current;
+    const viewChanged = initialView !== internalView.current;
+    if (diagramChanged) {
+      setDiagram(initialDiagram);
+      internalDiagram.current = initialDiagram;
+      setSelectedId(undefined);
+      setConnectionSource(undefined);
+    }
+    if (viewChanged) {
+      setView(initialView);
+      internalView.current = initialView;
+    }
   }, [initialDiagram, initialView]);
 
   function commit(next: ChipDiagram) {
+    internalDiagram.current = next;
     setDiagram(next);
     onDiagramChange?.(next);
   }
@@ -257,6 +268,7 @@ export function DiagramEditor({
             view={view}
             onComponentClick={clickComponent}
             onViewChange={(next) => {
+              internalView.current = next;
               setView(next);
               onViewChange?.(next);
             }}

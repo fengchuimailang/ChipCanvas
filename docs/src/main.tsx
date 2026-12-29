@@ -5,6 +5,7 @@ import "@chipcanvas/react/style.css";
 import { ApiPage } from "./pages/api";
 import { GalleryPage } from "./pages/gallery";
 import { StartPage } from "./pages/start";
+import { EditorPage } from "./pages/editor";
 import "./docs.css";
 
 const routes = [
@@ -12,6 +13,7 @@ const routes = [
   { id: "api", label: "API 参考" },
   { id: "gallery", label: "Gallery" },
   { id: "icons", label: "图标库" },
+  { id: "editor", label: "编辑器" },
 ];
 
 function currentRoute() {
@@ -55,6 +57,7 @@ function App() {
         {route === "api" && <ApiPage />}
         {route === "gallery" && <GalleryPage />}
         {route === "icons" && <IconsPage />}
+        {route === "editor" && <EditorPage />}
       </main>
     </div>
   );

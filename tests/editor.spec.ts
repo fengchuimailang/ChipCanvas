@@ -9,6 +9,15 @@ test.describe("editor MVP", () => {
     await expect(page.locator(".chipcanvas-editor")).toBeVisible();
   });
 
+  test("is available from the documentation site", async ({ page }) => {
+    await page.goto("/#/editor");
+    await expect(page.getByRole("heading", { name: "编辑器 MVP" })).toBeVisible();
+    const editor = page.locator(".chipcanvas-editor");
+    await editor.locator('[data-component-id="cpu"]').click();
+    await editor.getByLabel("组件标签").fill("Control Core");
+    await expect(editor.getByLabel("组件标签")).toHaveValue("Control Core");
+  });
+
   test("edits selected component properties", async ({ page }) => {
     const editor = page.locator(".chipcanvas-editor");
     const flash = editor.locator('[data-component-id="flash"]');
