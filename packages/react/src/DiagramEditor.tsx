@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { normalizeNets } from "@chipcanvas/core";
 import type {
   ChipComponent,
   ChipConnection,
@@ -15,6 +16,7 @@ export type DiagramEditorProps = Omit<ChipCanvasProps, "diagram" | "view"> & {
   diagram: ChipDiagram;
   view?: ChipView;
   onDiagramChange?: (diagram: ChipDiagram) => void;
+  storageKey?: string;
 };
 
 function nextComponentId(diagram: ChipDiagram) {
@@ -81,6 +83,39 @@ function removeComponent(diagram: ChipDiagram, id: string): ChipDiagram {
   };
 }
 
+type ConnectionUpdate = Pick<ChipNet, "label" | "kind" | "bus" | "arrow">;
+
+function updateConnection(
+  diagram: ChipDiagram,
+  id: string,
+  update: ConnectionUpdate,
+): ChipDiagram {
+  if (diagram.nets?.length)
+    return {
+      ...diagram,
+      nets: diagram.nets.map((net) =>
+        net.id === id ? { ...net, ...update } : net,
+      ),
+    };
+  return {
+    ...diagram,
+    connections: diagram.connections.map((connection) =>
+      connection.id === id ? { ...connection, ...update } : connection,
+    ),
+  };
+}
+
+function removeConnection(diagram: ChipDiagram, id: string): ChipDiagram {
+  return {
+    ...diagram,
+    connections: diagram.connections.filter((connection) => connection.id !== id),
+    nets: diagram.nets?.filter((net) => net.id !== id),
+  };
+}
+
+type EditorSnapshot = { diagram: ChipDiagram; view?: ChipView };
+type HistoryEntry = { before: EditorSnapshot; after: EditorSnapshot; kind: "diagram" | "view" };
+
 function ToolbarIcon({ name }: { name: "cursor" | "plus" | "link" }) {
   if (name === "cursor")
     return (
@@ -103,20 +138,79 @@ function ToolbarIcon({ name }: { name: "cursor" | "plus" | "link" }) {
 
 function PropertyPanel({
   component,
+  net,
   onChange,
+  onConnectionChange,
   onDelete,
+  onDeleteConnection,
 }: {
   component?: ChipComponent;
+  net?: ChipNet;
   onChange: (update: Partial<ChipComponent>) => void;
+  onConnectionChange: (update: ConnectionUpdate) => void;
   onDelete: () => void;
+  onDeleteConnection: () => void;
 }) {
-  if (!component)
+  if (!component && !net)
     return (
       <aside className="chipcanvas-editor__panel" aria-label="属性面板">
         <h2>属性</h2>
         <p>选择一个组件后可以编辑它的标签、描述和颜色。</p>
       </aside>
     );
+  if (net)
+    return (
+      <aside className="chipcanvas-editor__panel" aria-label="属性面板">
+        <div className="chipcanvas-editor__panel-heading">
+          <h2>连线属性</h2>
+          <span>{net.id}</span>
+        </div>
+        <label>
+          标签
+          <input
+            aria-label="连线标签"
+            value={net.label ?? ""}
+            onChange={(event) => onConnectionChange({ label: event.target.value || undefined })}
+          />
+        </label>
+        <label>
+          类型
+          <select
+            aria-label="连线类型"
+            value={net.kind ?? "data"}
+            onChange={(event) =>
+              onConnectionChange({ kind: event.target.value as ChipNet["kind"] })
+            }
+          >
+            {(["data", "control", "clock", "reset", "power"] as const).map((kind) => (
+              <option key={kind} value={kind}>{kind}</option>
+            ))}
+          </select>
+        </label>
+        <label className="chipcanvas-editor__check">
+          <input
+            aria-label="总线连线"
+            type="checkbox"
+            checked={!!net.bus}
+            onChange={(event) => onConnectionChange({ bus: event.target.checked })}
+          />
+          <span>总线样式</span>
+        </label>
+        <label className="chipcanvas-editor__check">
+          <input
+            aria-label="显示箭头"
+            type="checkbox"
+            checked={net.arrow !== false}
+            onChange={(event) => onConnectionChange({ arrow: event.target.checked })}
+          />
+          <span>显示箭头</span>
+        </label>
+        <button type="button" className="chipcanvas-editor__delete" onClick={onDeleteConnection}>
+          删除连线
+        </button>
+      </aside>
+    );
+  if (!component) return null;
   return (
     <aside className="chipcanvas-editor__panel" aria-label="属性面板">
       <div className="chipcanvas-editor__panel-heading">
@@ -173,14 +267,24 @@ export function DiagramEditor({
   view: initialView,
   onDiagramChange,
   onViewChange,
+  storageKey,
   ...canvasProps
 }: DiagramEditorProps) {
   const [diagram, setDiagram] = useState(initialDiagram);
   const [view, setView] = useState(initialView);
   const internalDiagram = useRef(initialDiagram);
   const internalView = useRef(initialView);
+  const history = useRef<{
+    current: EditorSnapshot;
+    past: HistoryEntry[];
+    future: HistoryEntry[];
+  }>({ current: { diagram: initialDiagram, view: initialView }, past: [], future: [] });
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const [projectMessage, setProjectMessage] = useState("");
+  const projectInput = useRef<HTMLInputElement>(null);
   const [tool, setTool] = useState<EditorTool>("select");
   const [selectedId, setSelectedId] = useState<string>();
+  const [selectedNetId, setSelectedNetId] = useState<string>();
   const [connectionSource, setConnectionSource] = useState<string>();
 
   useEffect(() => {
@@ -190,15 +294,44 @@ export function DiagramEditor({
       setDiagram(initialDiagram);
       internalDiagram.current = initialDiagram;
       setSelectedId(undefined);
+      setSelectedNetId(undefined);
       setConnectionSource(undefined);
+      history.current = {
+        current: { diagram: initialDiagram, view: initialView },
+        past: [],
+        future: [],
+      };
+      setHistoryVersion((value) => value + 1);
     }
     if (viewChanged) {
       setView(initialView);
       internalView.current = initialView;
+      history.current = {
+        current: { diagram: internalDiagram.current, view: initialView },
+        past: [],
+        future: [],
+      };
+      setHistoryVersion((value) => value + 1);
     }
   }, [initialDiagram, initialView]);
 
+  function recordSnapshot(next: EditorSnapshot, kind: HistoryEntry["kind"], coalesce = false) {
+    const state = history.current;
+    if (state.current.diagram === next.diagram && state.current.view === next.view) return;
+    const last = state.past.at(-1);
+    if (coalesce && last?.kind === "view" && last.after.diagram === state.current.diagram) {
+      last.after = next;
+    } else {
+      state.past = [...state.past, { before: state.current, after: next, kind }].slice(-100);
+      state.future = [];
+    }
+    state.current = next;
+    setHistoryVersion((value) => value + 1);
+  }
+
   function commit(next: ChipDiagram) {
+    if (next === diagram) return;
+    recordSnapshot({ diagram: next, view }, "diagram");
     internalDiagram.current = next;
     setDiagram(next);
     onDiagramChange?.(next);
@@ -206,6 +339,7 @@ export function DiagramEditor({
 
   function clickComponent(component: ChipComponent) {
     setSelectedId(component.id);
+    setSelectedNetId(undefined);
     canvasProps.onComponentClick?.(component);
     if (tool !== "connect") return;
     if (!connectionSource) {
@@ -215,6 +349,12 @@ export function DiagramEditor({
     if (connectionSource !== component.id)
       commit(addConnection(diagram, connectionSource, component.id));
     setConnectionSource(undefined);
+  }
+
+  function clickNet(net: ChipNet) {
+    setSelectedId(undefined);
+    setSelectedNetId(net.id);
+    canvasProps.onNetClick?.(net);
   }
 
   function addBlock() {
@@ -237,17 +377,126 @@ export function DiagramEditor({
     setTool("select");
   }
 
+  const selected = useMemo(
+    () => diagram.components.find((component) => component.id === selectedId),
+    [diagram.components, selectedId],
+  );
+  const selectedNet = useMemo(
+    () => normalizeNets(diagram).find((net) => net.id === selectedNetId),
+    [diagram, selectedNetId],
+  );
+
+  function applySnapshot(snapshot: EditorSnapshot) {
+    history.current.current = snapshot;
+    internalDiagram.current = snapshot.diagram;
+    internalView.current = snapshot.view;
+    setDiagram(snapshot.diagram);
+    setView(snapshot.view);
+    onDiagramChange?.(snapshot.diagram);
+    if (snapshot.view) onViewChange?.(snapshot.view);
+  }
+
+  function undo() {
+    const entry = history.current.past.at(-1);
+    if (!entry) return;
+    history.current.past = history.current.past.slice(0, -1);
+    history.current.future = [entry, ...history.current.future];
+    applySnapshot(entry.before);
+    setHistoryVersion((value) => value + 1);
+  }
+
+  function redo() {
+    const entry = history.current.future[0];
+    if (!entry) return;
+    history.current.future = history.current.future.slice(1);
+    history.current.past = [...history.current.past, entry];
+    applySnapshot(entry.after);
+    setHistoryVersion((value) => value + 1);
+  }
+
+  const projectKey = storageKey ?? `chipcanvas:project:${diagram.title}`;
+  function projectSnapshot(value: unknown): value is EditorSnapshot {
+    if (!value || typeof value !== "object") return false;
+    const candidate = value as { diagram?: ChipDiagram };
+    return !!candidate.diagram && Array.isArray(candidate.diagram.components) && Array.isArray(candidate.diagram.connections);
+  }
+
+  function saveProject() {
+    try {
+      localStorage.setItem(projectKey, JSON.stringify({ diagram, view }));
+      setProjectMessage("已保存到本地");
+    } catch {
+      setProjectMessage("本地保存失败");
+    }
+  }
+
+  function restoreProject() {
+    try {
+      const saved = localStorage.getItem(projectKey);
+      if (!saved) {
+        setProjectMessage("没有找到本地项目");
+        return;
+      }
+      const parsed = JSON.parse(saved) as unknown;
+      if (!projectSnapshot(parsed)) throw new Error("invalid project");
+      recordSnapshot(parsed, "diagram");
+      internalDiagram.current = parsed.diagram;
+      internalView.current = parsed.view;
+      setDiagram(parsed.diagram);
+      setView(parsed.view);
+      onDiagramChange?.(parsed.diagram);
+      if (parsed.view) onViewChange?.(parsed.view);
+      setProjectMessage("已恢复本地项目");
+    } catch {
+      setProjectMessage("本地项目格式无效");
+    }
+  }
+
+  function exportProject() {
+    const blob = new Blob([JSON.stringify({ diagram, view }, null, 2)], {
+      type: "application/json",
+    });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `${diagram.title || "chipcanvas-project"}.chipcanvas.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+    setProjectMessage("项目文件已导出");
+  }
+
+  async function importProject(file: File) {
+    try {
+      const parsed = JSON.parse(await file.text()) as unknown;
+      if (!projectSnapshot(parsed)) throw new Error("invalid project");
+      recordSnapshot(parsed, "diagram");
+      internalDiagram.current = parsed.diagram;
+      internalView.current = parsed.view;
+      setDiagram(parsed.diagram);
+      setView(parsed.view);
+      setSelectedId(undefined);
+      setSelectedNetId(undefined);
+      onDiagramChange?.(parsed.diagram);
+      if (parsed.view) onViewChange?.(parsed.view);
+      setProjectMessage("项目文件已导入");
+    } catch {
+      setProjectMessage("项目文件格式无效");
+    }
+  }
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
-      if (
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey ||
-        target?.isContentEditable ||
-        target?.matches("input, textarea, select")
-      )
+      if (target?.isContentEditable || target?.matches("input, textarea, select")) return;
+      if ((event.metaKey || event.ctrlKey) && !event.altKey) {
+        const key = event.key.toLowerCase();
+        if (key === "z" || key === "y") {
+          event.preventDefault();
+          if (key === "y" || event.shiftKey) redo();
+          else undo();
+        }
         return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
       const key = event.key.toLowerCase();
       if (key === "v") {
         event.preventDefault();
@@ -264,12 +513,7 @@ export function DiagramEditor({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [diagram]);
-
-  const selected = useMemo(
-    () => diagram.components.find((component) => component.id === selectedId),
-    [diagram.components, selectedId],
-  );
+  }, [diagram, historyVersion]);
 
   return (
     <section className="chipcanvas-editor" aria-label="ChipCanvas 编辑器">
@@ -320,6 +564,25 @@ export function DiagramEditor({
             <ToolbarIcon name="plus" />
             <span>添加组件</span>
           </button>
+          <span className="chipcanvas-editor__toolbar-divider" aria-hidden="true" />
+          <button
+            type="button"
+            className="chipcanvas-editor__secondary"
+            onClick={undo}
+            disabled={!history.current.past.length}
+            title="撤销 · Ctrl/⌘ Z"
+          >
+            撤销
+          </button>
+          <button
+            type="button"
+            className="chipcanvas-editor__secondary"
+            onClick={redo}
+            disabled={!history.current.future.length}
+            title="重做 · Ctrl/⌘ Shift Z"
+          >
+            重做
+          </button>
         </div>
         <div className="chipcanvas-editor__toolbar-right">
           <span
@@ -333,9 +596,31 @@ export function DiagramEditor({
                 : "依次点击源组件和目标组件"
               : selected
                 ? `已选择 ${selected.label}`
+                : selectedNet
+                  ? `已选择连线 ${selectedNet.id}`
                 : "选择一个组件开始编辑"}
           </span>
         </div>
+      </div>
+      <div className="chipcanvas-editor__projectbar" aria-label="项目文件操作">
+        <span>项目</span>
+        <button type="button" onClick={saveProject}>保存本地</button>
+        <button type="button" onClick={restoreProject}>恢复本地</button>
+        <button type="button" onClick={exportProject}>导出文件</button>
+        <button type="button" onClick={() => projectInput.current?.click()}>导入文件</button>
+        <input
+          ref={projectInput}
+          type="file"
+          accept="application/json,.json,.chipcanvas"
+          aria-label="导入项目文件"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void importProject(file);
+            event.target.value = "";
+          }}
+        />
+        {projectMessage && <span role="status">{projectMessage}</span>}
       </div>
       <div className="chipcanvas-editor__body">
         <div className="chipcanvas-editor__canvas">
@@ -343,8 +628,11 @@ export function DiagramEditor({
             {...canvasProps}
             diagram={diagram}
             view={view}
+            historyMode="external"
             onComponentClick={clickComponent}
+            onNetClick={clickNet}
             onViewChange={(next) => {
+              recordSnapshot({ diagram, view: next }, "view", true);
               internalView.current = next;
               setView(next);
               onViewChange?.(next);
@@ -353,12 +641,19 @@ export function DiagramEditor({
         </div>
         <PropertyPanel
           component={selected}
+          net={selectedNet}
           onChange={(update) => {
             if (selected) commit(updateComponent(diagram, selected.id, update));
+          }}
+          onConnectionChange={(update) => {
+            if (selectedNet) commit(updateConnection(diagram, selectedNet.id, update));
           }}
           onDelete={() => {
             if (selected) commit(removeComponent(diagram, selected.id));
             setSelectedId(undefined);
+          }}
+          onDeleteConnection={() => {
+            if (selectedNet) commit(removeConnection(diagram, selectedNet.id));
           }}
         />
       </div>

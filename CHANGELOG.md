@@ -1,0 +1,22 @@
+# Changelog
+
+## 0.10.0 - 2026-12-29
+
+### Added
+
+- Added the `DiagramEditor` React component with a grouped toolbar, keyboard shortcuts, and a property panel.
+- Added component creation, component deletion, and component property editing.
+- Added connection creation by selecting a source component and a target component.
+- Added connection selection, labels, types, bus and arrow settings, and connection deletion.
+- Added a unified editor history for diagram changes and canvas layout changes with undo and redo shortcuts.
+- Added local project save and restore through `localStorage`.
+- Added `.chipcanvas.json` project import and export.
+- Added the documentation editor page at `#/editor`.
+- Added an npm release workflow triggered by `v*` tags.
+
+### Verification
+
+- TypeScript build and type checks pass.
+- Package smoke tests pass.
+- The browser suite covers the editor and the existing gallery and interaction scenarios.
+

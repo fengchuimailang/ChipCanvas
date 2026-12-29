@@ -31,5 +31,8 @@
     "@chipcanvas/icons": "workspace:*",
     "@chipcanvas/themes": "workspace:*",
     "@chipcanvas/symbols": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

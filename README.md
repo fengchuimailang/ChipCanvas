@@ -109,6 +109,35 @@ A placement can override `width` and `height`. Set `locked: true` to keep a comp
 
 The initial layout uses explicit semantic layers and ordering. Restoring layout is an explicit user action. A `ChipView` can persist component placements and explicit net routes independently from the design model. The React canvas also exposes component selection, net highlighting, alignment, and undo/redo for layout edits.
 
+### Editing a diagram
+
+`DiagramEditor` adds an editor toolbar and a property panel on top of `ChipCanvas`.
+Select a component to edit its label, description, color or icon. Select the link
+tool and click two components to create a directed connection. Clicking a wire
+opens its properties so its label, type, bus style and arrow can be changed or
+the wire can be deleted. Component, wire and layout edits share the editor undo
+stack with Ctrl or Command plus Z and the matching redo shortcut.
+
+```tsx
+import { DiagramEditor, type ChipDiagram } from "@chipcanvas/react";
+import "@chipcanvas/react/style.css";
+
+export function Editor({ diagram }: { diagram: ChipDiagram }) {
+  return (
+    <DiagramEditor
+      diagram={diagram}
+      storageKey="my-chip-project"
+      onDiagramChange={(next) => localStorage.setItem("my-chip-diagram", JSON.stringify(next))}
+    />
+  );
+}
+```
+
+The editor toolbar can save and restore a project in local storage and export or
+import a `.chipcanvas.json` project file. Applications that need server
+persistence can store the `onDiagramChange` and `onViewChange` values in their
+own project service.
+
 ```ts
 const view = {
   id: "architecture",

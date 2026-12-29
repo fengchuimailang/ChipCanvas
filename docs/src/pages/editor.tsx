@@ -71,6 +71,7 @@ export function EditorPage() {
       <DiagramEditor
         diagram={diagram}
         view={view}
+        storageKey="chipcanvas:docs-editor"
         onDiagramChange={setDiagram}
         onViewChange={setView}
       />

@@ -65,9 +65,18 @@ export const NetView = memo(function NetView({
     <g
       data-net-id={net.id}
       className="chipcanvas__interactive"
+      role="button"
+      tabIndex={0}
+      aria-label={`连线 ${net.id}`}
       onClick={(event) => {
         event.stopPropagation();
         onSelect(net.id);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onSelect(net.id);
+        }
       }}
     >
       <path d={path} fill="none" stroke="transparent" strokeWidth="14" />

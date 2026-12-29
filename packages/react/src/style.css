@@ -562,6 +562,24 @@ details.cc-picker {
   border-color: #1d4f9b;
   background: #275da9;
 }
+.chipcanvas-editor__secondary {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid #dbe3ed;
+  border-radius: 7px;
+  color: #52647b;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+}
+.chipcanvas-editor__secondary:hover:not(:disabled) {
+  color: #174ea6;
+  border-color: #b8cff2;
+  background: #f5f9ff;
+}
+.chipcanvas-editor__secondary:disabled { cursor: default; opacity: .45; }
 .chipcanvas-editor__status-dot {
   width: 7px;
   height: 7px;
@@ -591,6 +609,27 @@ details.cc-picker {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.chipcanvas-editor__projectbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 4px;
+  color: #64748b;
+  font-size: 11px;
+}
+.chipcanvas-editor__projectbar button {
+  padding: 4px 7px;
+  border: 1px solid #dbe3ed;
+  border-radius: 6px;
+  color: #52647b;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+.chipcanvas-editor__projectbar button:hover { color: #174ea6; border-color: #b8cff2; }
+.chipcanvas-editor__projectbar [role="status"] { margin-left: 4px; color: #2f67bb; }
 .chipcanvas-editor__body {
   display: grid;
   min-width: 0;
@@ -599,6 +638,7 @@ details.cc-picker {
   align-items: start;
 }
 .chipcanvas-editor__canvas { min-width: 0; }
+.chipcanvas__interactive:focus-visible { outline: 2px solid #2f67bb; outline-offset: 4px; }
 .chipcanvas-editor__panel {
   display: grid;
   gap: 10px;
@@ -615,6 +655,9 @@ details.cc-picker {
 .chipcanvas-editor__panel-heading span { color:#94a3b8; font-family:ui-monospace,monospace; font-size:10px; }
 .chipcanvas-editor__panel label { display:grid; gap:4px; color:#475569; font-weight:650; }
 .chipcanvas-editor__panel :is(input,textarea) { width:100%; border:1px solid #dbe3ed; border-radius:6px; padding:7px; background:#fff; color:#172033; font:inherit; font-weight:400; }
+.chipcanvas-editor__panel select { width:100%; border:1px solid #dbe3ed; border-radius:6px; padding:7px; background:#fff; color:#172033; font:inherit; font-weight:400; }
+.chipcanvas-editor__panel .chipcanvas-editor__check { display:flex; grid-template-columns:none; align-items:center; gap:7px; font-weight:500; }
+.chipcanvas-editor__panel .chipcanvas-editor__check input { width:auto; }
 .chipcanvas-editor__panel input[type="color"] { height:32px; padding:3px; }
 .chipcanvas-editor__delete { border-color:#f3b5b5; color:#b91c1c; }
 @media (max-width: 760px) {

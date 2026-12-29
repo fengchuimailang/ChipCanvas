@@ -12,6 +12,7 @@ import {
   viewComponents,
   type ChipDiagram,
   type ChipComponent,
+  type ChipNet,
   type ChipView,
   type LayoutOptions,
   type Point,
@@ -38,8 +39,10 @@ export type ChipCanvasProps = {
   renderMode?: RenderMode;
   className?: string;
   onComponentClick?: (component: ChipComponent) => void;
+  onNetClick?: (net: ChipNet) => void;
   onPositionsChange?: (positions: Record<string, Point>) => void;
   onViewChange?: (view: ChipView) => void;
+  historyMode?: "internal" | "external";
 };
 
 const defaultView: ChipView = {
@@ -67,8 +70,10 @@ function Canvas({
   theme,
   renderMode,
   onComponentClick,
+  onNetClick,
   onPositionsChange,
   onViewChange,
+  historyMode = "internal",
 }: ChipCanvasProps) {
   const palette = typeof theme === "string" ? themes[theme] : theme;
   const initialLayout = useMemo(
@@ -128,7 +133,11 @@ function Canvas({
   }, [selection.direction, selection.ids, activeNet, geometries]);
 
   const startDrag = useHandler(pointer.beginComponentDrag);
-  const selectNet = useHandler(selection.selectNet);
+  const selectNet = useHandler((id: string) => {
+    selection.selectNet(id);
+    const net = geometries.find((geometry) => geometry.net.id === id)?.net;
+    if (net) onNetClick?.(net);
+  });
   const selectComponent = useHandler(
     (item: ChipComponent, additive: boolean, keyboard?: boolean) => {
       if (
@@ -231,6 +240,7 @@ function Canvas({
   );
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (historyMode === "external") return;
     if (
       event.defaultPrevented ||
       pointer.isDragging() ||
@@ -407,12 +417,16 @@ function Canvas({
           >
             水平分布
           </button>
-          <button type="button" disabled={!canUndo} onClick={undo}>
-            撤销
-          </button>
-          <button type="button" disabled={!canRedo} onClick={redo}>
-            重做
-          </button>
+          {historyMode === "internal" && (
+            <>
+              <button type="button" disabled={!canUndo} onClick={undo}>
+                撤销
+              </button>
+              <button type="button" disabled={!canRedo} onClick={redo}>
+                重做
+              </button>
+            </>
+          )}
           <button type="button" onClick={restoreLayout}>
             恢复初始布局
           </button>

@@ -8,8 +8,10 @@ const canvasProps: Row[] = [
   { name: "view", type: "ChipView", description: "视图状态：placements、routes、viewport，用于恢复布局。" },
   { name: "className", type: "string", description: "附加到画布根节点的 class。" },
   { name: "onComponentClick", type: "(component: ChipComponent) => void", description: "点击组件回调（含 Shift 多选时）。" },
+  { name: "onNetClick", type: "(net: ChipNet) => void", description: "点击或键盘选择连线时回调。" },
   { name: "onPositionsChange", type: "(positions: Record<string, Point>) => void", description: "拖动/对齐/撤销等位置变化回调。" },
   { name: "onViewChange", type: "(view: ChipView) => void", description: "位置变化同步出的完整视图，供持久化。" },
+  { name: "historyMode", type: '"internal" | "external"', description: "撤销重做入口。DiagramEditor 使用 external 将组件、连线和画布位置纳入同一历史。" },
 ];
 
 const editorProps: Row[] = [
@@ -17,6 +19,7 @@ const editorProps: Row[] = [
   { name: "view", type: "ChipView", description: "可选。用于恢复组件位置和连线路径。" },
   { name: "onDiagramChange", type: "(diagram: ChipDiagram) => void", description: "组件属性、组件增删或建立连线后回调，宿主可以持久化新的设计数据。" },
   { name: "onViewChange", type: "(view: ChipView) => void", description: "拖动组件或画布视图变化时回调。" },
+  { name: "storageKey", type: "string", description: "可选。本地项目保存和恢复使用的 localStorage 键名。" },
 ];
 
 const modelTypes: Row[] = [
