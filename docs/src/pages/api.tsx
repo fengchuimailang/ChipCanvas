@@ -22,6 +22,14 @@ const editorProps: Row[] = [
   { name: "storageKey", type: "string", description: "可选。本地项目保存和恢复使用的 localStorage 键名。" },
 ];
 
+const ppaApi: Row[] = [
+  { name: "PpaDashboard", type: "{ report: PpaReport }", description: "React 组件。按版本展示总功耗、Fmax、总面积和趋势，功耗条和面积树图可按模块联动。" },
+  { name: "createPpaReport", type: "(rows: readonly PpaRow[]) => PpaReport", description: "每行是一个版本的独立模块。校验测试条件后按版本首次出现的顺序聚合，统一使用 mW、MHz 和 mm²。" },
+  { name: "importPpaCsv / importPpaJson", type: "(text: string) => PpaReport", description: "读取带表头的 CSV 或 JSON 对象数组。字段和单位示例见 PPA 分析页。条件冲突、重复模块和无效读数会抛出错误。" },
+  { name: "changePercent", type: "(value, previous?) => number | undefined", description: "计算相对变化百分数。缺少前值或前值为零时返回 undefined。" },
+  { name: "areaTreemap", type: "(run: PpaVersion, aspectRatio?) => AreaTile[]", description: "按面积分配矩形，坐标和宽高以百分数表示，跳过面积为零的模块。" },
+];
+
 const modelTypes: Row[] = [
   { name: "ChipDiagram", type: "type", description: "title；components、connections 必填；modules/groups/ports/nets/symbols/registers/ballMaps/timing/stacks/pipeline/wafer/heatmap/packageSection/views 可选。" },
   { name: "ChipComponent", type: "type", description: "id/label/layer 必填；icon 可以是图标名称或 { path }，iconPosition 可选 left 或 top。order/position/width/height/group/description/color/moduleId 可选。position 优先于自动布局。pins 在矩形边内印引脚名；labelPlacement: top 时标题置于矩形上方。shape: state 渲染椭圆状态节点（FSM），initial: true 加双圈标记初态。" },
@@ -112,6 +120,7 @@ export function ApiPage() {
       </p>
       <ReferenceTable caption="ChipCanvasProps" rows={canvasProps} />
       <ReferenceTable caption="DiagramEditorProps" rows={editorProps} />
+      <ReferenceTable caption="PPA 分析（@chipcanvas/ppa 与 @chipcanvas/react）" rows={ppaApi} />
       <ReferenceTable caption="核心类型（@chipcanvas/core）" rows={modelTypes} />
       <ReferenceTable caption="纯函数（@chipcanvas/core）" rows={coreFunctions} />
       <h2>数据流</h2>

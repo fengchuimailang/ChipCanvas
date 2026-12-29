@@ -6,6 +6,7 @@ pnpm dev`;
 const workspaceCode = `{
   "dependencies": {
     "@chipcanvas/core": "workspace:*",
+    "@chipcanvas/ppa": "workspace:*",
     "@chipcanvas/react": "workspace:*",
     "@chipcanvas/icons": "workspace:*",
     "@chipcanvas/themes": "workspace:*",
@@ -120,6 +121,7 @@ export function StartPage() {
       </p>
 
       <p>在 <a href="#/gallery">Gallery</a> 查看示例和源码，在<a href="#/icons">图标库</a>为组件试用主题或下载 SVG。晶圆分选、热力图和流水线示例使用演示数据。</p>
+      <p>在 <a href="#/ppa">PPA 分析</a> 查看各版本的功耗、最高频率和面积，或下载 CSV 与 JSON 示例并导入自己的数据。</p>
       <h2>安装</h2>
       <p>在仓库根目录运行以下命令即可启动 Playground。开发模式直接加载源码，无需预先构建。</p>
       <CodeBlock code={installCode} />

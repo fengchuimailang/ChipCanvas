@@ -56,7 +56,11 @@ try {
     assert.equal(importPinCsv("pin,label\\n1,GND").diagram.ports[0].label,"GND");
     import {Cpu} from "@chipcanvas/icons/react";
     assert.match(renderToStaticMarkup(createElement(Cpu)),/<path/);
-    import {ChipCanvas} from "@chipcanvas/react";
+    import {ChipCanvas, PpaDashboard} from "@chipcanvas/react";
+    import {createPpaReport} from "@chipcanvas/ppa";
+    const report=createPpaReport([{design:"Smoke",process:"28 nm",pvt:"TT",stage:"route",workload:"test",targetMHz:100,version:"v1",fmaxMHz:110,module:"DMA",dynamicMw:2,leakageMw:1,areaMm2:.1}]);
+    assert.match(renderToStaticMarkup(createElement(PpaDashboard,{report})),/DMA/);
+    assert.match(readFileSync(new URL("./ppa.css",import.meta.resolve("@chipcanvas/react/style.css")),"utf8"),/cc-ppa__tree/);
     import {layoutDiagram} from "@chipcanvas/core";
     const diagram={title:"Smoke",components:[{id:"cpu",label:"CPU",layer:0}],connections:[]};
     assert.ok(layoutDiagram(diagram).positions.cpu);

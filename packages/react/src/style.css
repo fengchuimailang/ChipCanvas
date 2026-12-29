@@ -1,3 +1,4 @@
+@import "./ppa.css";
 .chipcanvas {
   container-type: inline-size;
   display: flex;

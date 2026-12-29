@@ -31,7 +31,7 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-`pnpm test` runs unit tests for Core, importers, icons and symbols. `pnpm typecheck` builds all packages and apps once before checking types, including the tests. Use `pnpm build` for a production build alone. Run `pnpm test:pack` after building to check all six package tarballs in a temporary consumer project.
+`pnpm test` runs unit tests for Core, PPA, importers, icons and symbols. `pnpm typecheck` builds all packages and apps once before checking types, including the tests. Use `pnpm build` for a production build alone. Run `pnpm test:pack` after building to check all package tarballs in a temporary consumer project.
 
 The Playwright suite starts both dev servers on ports 4181 and 4182. It checks interaction, downloads and all 27 Gallery screenshots in Chromium. After an intentional rendering change, review the visual differences before updating the affected baseline with `pnpm exec playwright test gallery -g tps62840 --update-snapshots=all` (replace the sample ID as needed).
 
@@ -59,8 +59,46 @@ export default function App() {
 
 The packages are not published to npm yet; consume them through the pnpm workspace. The docs quick start covers installation, pinout diagrams, and layout persistence.
 
+## PPA dashboard
+
+Run `pnpm dev:docs` and open `/#/ppa`. The demo has seven synthetic design
+revisions. Select a revision or click a trend point to see totals, changes
+from the previous revision, and module shares. Select an area tile or a power
+bar to inspect that module's dynamic and leakage power. The three summary
+cards always refer to the whole design.
+
+```tsx
+import { importPpaCsv } from "@chipcanvas/ppa";
+import { PpaDashboard } from "@chipcanvas/react";
+import "@chipcanvas/react/style.css";
+
+export function Analysis({ csv }: { csv: string }) {
+  return <PpaDashboard report={importPpaCsv(csv)} />;
+}
+```
+
+Download a CSV or JSON example from the dashboard. Use a CSV header or a JSON
+array of objects with the same fields. Each row represents one disjoint module
+in one revision. Exclude subtotal rows and keep coverage consistent across
+revisions. The dashboard sums supplied module values and uses reported Fmax
+as its performance metric. It does not simulate hardware.
+
+```csv
+design,process,pvt,stage,workload,targetMHz,version,fmaxMHz,module,dynamicMw,leakageMw,areaMm2
+Orion,28 nm,TT/0.9V/25C,route,benchmark,1200,v1,1230,CPU,43,10,0.29
+Orion,28 nm,TT/0.9V/25C,route,benchmark,1200,v2,1280,CPU,38,9,0.28
+```
+
+Use `createPpaReport(rows)`, `importPpaJson(text)` or `importPpaCsv(text)`.
+The first six fields must match across rows, and each revision needs a single
+Fmax. The first occurrence of each version determines the trend order. Alternate
+field names `targetGHz`, `fmaxGHz`, `dynamicUw`, `leakageUw` and `areaUm2`
+convert to MHz, mW and mm². Omit the corresponding default field when using
+an alternate. Files are parsed locally. A failed import keeps the current chart.
+
 ## Workspace
 
+- `packages/ppa` validates PPA data, aggregates revisions and computes treemap geometry.
 - `packages/core` contains the design model and layout geometry without a UI framework dependency.
 - `packages/icons` provides 100 chip icon paths and optional React components.
 - `packages/symbols` provides circuit glyphs and named pin geometry.

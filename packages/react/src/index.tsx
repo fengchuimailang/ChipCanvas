@@ -47,3 +47,5 @@ export type {
   Point,
 } from "@chipcanvas/core";
 export { IconPicker, AppearanceStudio } from "./IconPicker.js";
+
+export { PpaDashboard, type PpaDashboardProps } from "./PpaDashboard.js";

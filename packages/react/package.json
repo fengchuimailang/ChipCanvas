@@ -1,10 +1,11 @@
 {
   "name": "@chipcanvas/react",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "type": "module",
   "files": [
     "dist",
-    "src/style.css"
+    "src/style.css",
+    "src/ppa.css"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -28,6 +29,7 @@
   },
   "dependencies": {
     "@chipcanvas/core": "workspace:*",
+    "@chipcanvas/ppa": "workspace:*",
     "@chipcanvas/icons": "workspace:*",
     "@chipcanvas/themes": "workspace:*",
     "@chipcanvas/symbols": "workspace:*"

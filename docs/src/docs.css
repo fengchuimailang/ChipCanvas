@@ -31,6 +31,7 @@ body {
   gap: 4px;
 }
 .shell__nav a {
+  white-space: nowrap;
   border-radius: 7px;
   color: #64748b;
   font-size: 13px;
@@ -243,5 +244,16 @@ body {
     max-height: 190px;
     overflow-y: auto;
     align-content: start;
+  }
+}
+@media (max-width: 440px) {
+  .shell__nav {
+    gap: 0;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .shell__nav a {
+    padding: 6px 4px;
+    font-size: 12px;
   }
 }

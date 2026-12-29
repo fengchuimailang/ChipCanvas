@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0 (unreleased)
+
+- Added `@chipcanvas/ppa` for CSV and JSON import, unit conversion and per-version totals with condition checks.
+- Added `PpaDashboard` to React and a `#/ppa` analysis page with downloadable synthetic data, linked power and area charts, and selectable version trends.
+
 ## 0.10.0 - 2026-12-29
 
 ### Added

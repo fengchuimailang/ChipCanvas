@@ -4,6 +4,10 @@ import { fileURLToPath } from "node:url";
 // entry points, and subpaths such as @chipcanvas/react/style.css stay intact.
 export const workspaceAliases = [
   {
+    find: /^@chipcanvas\/ppa$/,
+    replacement: fileURLToPath(new URL("./packages/ppa/src/index.ts", import.meta.url)),
+  },
+  {
     find: /^@chipcanvas\/symbols$/,
     replacement: fileURLToPath(
       new URL("./packages/symbols/src/index.ts", import.meta.url),

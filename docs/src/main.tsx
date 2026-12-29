@@ -1,5 +1,5 @@
 import { IconsPage } from "./pages/icons";
-import { StrictMode, useEffect, useState } from "react";
+import { lazy, Suspense, StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@chipcanvas/react/style.css";
 import { ApiPage } from "./pages/api";
@@ -8,12 +8,15 @@ import { StartPage } from "./pages/start";
 import { EditorPage } from "./pages/editor";
 import "./docs.css";
 
+const PpaPage = lazy(() => import("./pages/ppa"));
+
 const routes = [
   { id: "start", label: "快速开始" },
   { id: "api", label: "API 参考" },
   { id: "gallery", label: "Gallery" },
   { id: "icons", label: "图标库" },
   { id: "editor", label: "编辑器" },
+  { id: "ppa", label: "PPA 分析" },
 ];
 
 function currentRoute() {
@@ -58,6 +61,11 @@ function App() {
         {route === "gallery" && <GalleryPage />}
         {route === "icons" && <IconsPage />}
         {route === "editor" && <EditorPage />}
+        {route === "ppa" && (
+          <Suspense fallback={<p>正在加载 PPA 分析…</p>}>
+            <PpaPage />
+          </Suspense>
+        )}
       </main>
     </div>
   );

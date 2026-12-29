@@ -32,6 +32,9 @@ importers:
       '@chipcanvas/core':
         specifier: workspace:*
         version: link:../packages/core
+      '@chipcanvas/ppa':
+        specifier: workspace:*
+        version: link:../packages/ppa
       '@chipcanvas/react':
         specifier: workspace:*
         version: link:../packages/react
@@ -113,6 +116,12 @@ importers:
         specifier: ^5.12.2
         version: 5.12.2
 
+  packages/ppa:
+    dependencies:
+      csv-parse:
+        specifier: ^6.2.1
+        version: 6.2.1
+
   packages/react:
     dependencies:
       '@chipcanvas/core':
@@ -121,6 +130,9 @@ importers:
       '@chipcanvas/icons':
         specifier: workspace:*
         version: link:../icons
+      '@chipcanvas/ppa':
+        specifier: workspace:*
+        version: link:../ppa
       '@chipcanvas/symbols':
         specifier: workspace:*
         version: link:../symbols
