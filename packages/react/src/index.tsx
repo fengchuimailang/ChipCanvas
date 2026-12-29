@@ -1,5 +1,9 @@
 export { ChipCanvas, type ChipCanvasProps } from "./ChipCanvas.js";
 export type {
+  ChipWafer,
+  WaferDie,
+  WaferBin,
+  ChipHeatmap,
   ChipPipeline,
   RenderMode,
   ChipBall,

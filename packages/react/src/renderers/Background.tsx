@@ -1,3 +1,4 @@
+import { WaferView, HeatmapView } from "./Maps.js";
 import { PipelineView } from "./PipelineView.js";
 import { memo } from "react";
 import { orderGroups, type ChipDiagram } from "@chipcanvas/core";
@@ -56,6 +57,8 @@ export const Background = memo(function Background({
       {(diagram.ballMaps ?? []).map((map) => (
         <BallMapView key={map.id} map={map} />
       ))}
+      {diagram.wafer && <WaferView data={diagram.wafer} />}
+      {diagram.heatmap && <HeatmapView data={diagram.heatmap} />}
       {diagram.pipeline && <PipelineView pipeline={diagram.pipeline} />}
       {diagram.timing && <TimingView timing={diagram.timing} />}
       {(diagram.stacks ?? []).map((stack) => (

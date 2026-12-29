@@ -1,3 +1,11 @@
+import * as congestion from "./congestion";
+import congestionSource from "./congestion.ts?raw";
+import * as power_density from "./power-density";
+import power_densitySource from "./power-density.ts?raw";
+import * as thermal from "./thermal";
+import thermalSource from "./thermal.ts?raw";
+import * as wafer from "./wafer";
+import waferSource from "./wafer.ts?raw";
 import * as systolic from "./systolic";
 import systolicSource from "./systolic.ts?raw";
 import * as axi from "./axi";
@@ -246,5 +254,45 @@ export const samples: GallerySample[] = [
     diagram: systolic.diagram,
     view: systolic.view,
     source: systolicSource,
+  },
+  {
+    id: "wafer",
+    name: "晶圆分选图",
+    kind: "wafer",
+    description:
+      "合成分选结果。仅统计完整裸片，良率排除未测项。悬停或聚焦后用左右方向键查看坐标和分档。",
+    diagram: wafer.diagram,
+    view: wafer.view,
+    source: waferSource,
+  },
+  {
+    id: "thermal",
+    name: "芯片温度",
+    kind: "heatmap",
+    description:
+      "用合成数据展示两个热点。悬停查看读数，也可以聚焦网格后用方向键移动。",
+    diagram: thermal.diagram,
+    view: thermal.view,
+    source: thermalSource,
+  },
+  {
+    id: "power-density",
+    name: "功率密度",
+    kind: "heatmap",
+    description:
+      "用合成数据展示三个计算簇。悬停查看读数，也可以聚焦网格后用方向键移动。",
+    diagram: power_density.diagram,
+    view: power_density.view,
+    source: power_densitySource,
+  },
+  {
+    id: "congestion",
+    name: "布线拥塞",
+    kind: "heatmap",
+    description:
+      "用合成数据展示布线资源使用率和缺失采样区。悬停查看读数，也可以聚焦网格后用方向键移动。",
+    diagram: congestion.diagram,
+    view: congestion.view,
+    source: congestionSource,
   },
 ];

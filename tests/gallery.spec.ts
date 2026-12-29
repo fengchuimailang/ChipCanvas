@@ -29,6 +29,10 @@ const ids = [
   "noc-crossbar",
   "axi",
   "systolic",
+  "wafer",
+  "thermal",
+  "power-density",
+  "congestion",
 ];
 
 for (const id of ids) {

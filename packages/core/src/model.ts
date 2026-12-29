@@ -118,6 +118,8 @@ export type ChipViewKind =
   | "timing"
   | "fsm"
   | "stack-3d"
+  | "wafer"
+  | "heatmap"
   | "pipeline"
   | "noc"
   | "axi"
@@ -250,6 +252,8 @@ export type ChipDiagram = {
   nets?: ChipNet[];
   registers?: ChipRegister[];
   ballMaps?: ChipBallMap[];
+  wafer?: import("./maps.js").ChipWafer;
+  heatmap?: import("./maps.js").ChipHeatmap;
   pipeline?: ChipPipeline;
   timing?: ChipTiming;
   stacks?: ChipStack[];

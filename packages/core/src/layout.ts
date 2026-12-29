@@ -1,3 +1,4 @@
+import { mapOrigin, mapSize } from "./maps.js";
 import type {
   ChipDiagram,
   ChipComponent,
@@ -181,6 +182,12 @@ export function layoutDiagram(
       right: map.position.x + size.width,
       bottom: map.position.y + size.height,
     });
+  }
+  for (const map of [diagram.wafer, diagram.heatmap]) {
+    if (!map) continue;
+    const { x, y } = map.position ?? mapOrigin;
+    const { width, height } = mapSize(map);
+    extraBounds.push({ right: x + width, bottom: y + height });
   }
   if (diagram.pipeline) {
     const { x, y } = diagram.pipeline.position ?? { x: 48, y: 48 };

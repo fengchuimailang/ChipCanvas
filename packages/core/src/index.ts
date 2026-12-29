@@ -15,3 +15,4 @@ export {
   type SignalTrace,
 } from "./trace.js";
 export * from "./fabric.js";
+export * from "./maps.js";

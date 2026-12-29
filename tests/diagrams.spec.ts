@@ -9,3 +9,19 @@ test("pipeline column selection works with a keyboard", async ({ page }) => {
     page.getByRole("button", { name: "周期 4", exact: true }),
   ).toHaveAttribute("aria-pressed", "false");
 });
+test("inspect simulated wafer bins and missing heat samples", async ({
+  page,
+}) => {
+  await page.goto("/#/gallery");
+  await page.locator('[data-sample-id="wafer"]').click();
+  await expect(page.getByText("92.8%")).toBeVisible();
+  const probe = page.locator("[data-probe]");
+  await page.locator('[data-die="254"]').hover();
+  await expect(probe).toContainText("X 0 Y 0");
+  await page.locator('[data-sample-id="congestion"]').click();
+  await page.locator('[data-cell="288"]').hover();
+  await expect(probe).toContainText("No data");
+  await page.locator('[aria-label="Routing usage"]').press("ArrowUp");
+  await expect(probe).toContainText("X 0 Y 11");
+  await expect(probe).not.toContainText("No data");
+});
