@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="990" viewBox="0 0 1400 990" font-family="system-ui, Noto Sans CJK SC, sans-serif">
+<title>OpenTitan Earl Grey 模块避让对比</title><desc>连接 n111 从 lc_ctrl 到 rram_macro，两图使用同一布局，只显示这条线。虚线标识原路径被模块遮盖的部分。</desc>
+<rect width="1400" height="990" fill="#f3f7fb"/>
+<text x="46" y="46" font-size="30" fill="#162d48" font-weight="700" text-anchor="start" >OpenTitan Earl Grey   /   走线避让</text>
+<text x="46" y="85" font-size="20" fill="#506582" font-weight="500" text-anchor="start" font-family="monospace">lc_ctrl  →  rram_macro     ·     lc_nvm_debug_en</text>
+<text x="1354" y="47" font-size="22" fill="#007768" font-weight="700" text-anchor="end" >全图穿越组合    184 → 0</text>
+<text x="1354" y="84" font-size="18" fill="#506582" font-weight="500" text-anchor="end" >48 个模块    /    169 条连线</text>
+<rect x="32" y="108" width="1336" height="398" rx="15" fill="#ffffff" stroke="#d4dfe9"/>
+<text x="59" y="145" font-size="23" fill="#bd431c" font-weight="700" text-anchor="start" >优化前   穿过 4 个模块</text>
+<text x="1338" y="144" font-size="19" fill="#506582" font-weight="500" text-anchor="end" >2 个折点    /    长度 2,014</text>
+<svg x="51" y="161" width="1298" height="326" viewBox="310 168 2360 586" overflow="hidden">
+<path d="M 538 524 L 1493 524 L 1493 420 L 2448 420" stroke="#bd431c" stroke-linejoin="round" fill="none" stroke-width="7"/>
+<rect x="348" y="182" width="190" height="556" rx="5" fill="#d6e8ff" stroke="#356298" stroke-width="2.5"/>
+<text x="443" y="214" font-size="22" fill="#162d48" font-weight="700" text-anchor="middle" font-family="monospace">lc_ctrl</text>
+<rect x="1548" y="48" width="190" height="270" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+
+<rect x="1848" y="48" width="190" height="160" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+
+<rect x="1848" y="386" width="190" height="248" rx="5" fill="#ffe6d6" stroke="#d2734b" stroke-width="2.5"/>
+<text x="1943" y="466" font-size="22" fill="#bd431c" font-weight="700" text-anchor="middle" font-family="monospace">clkmgr</text>
+<rect x="1848" y="250" width="190" height="94" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1943" y="282" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">aon_timer</text>
+<rect x="2148" y="294" width="190" height="402" rx="5" fill="#ffe6d6" stroke="#d2734b" stroke-width="2.5"/>
+<text x="2243" y="367" font-size="22" fill="#bd431c" font-weight="700" text-anchor="middle" font-family="monospace">ast</text>
+<rect x="2448" y="206" width="190" height="116" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="2543" y="238" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">sensor_ctrl</text>
+<rect x="648" y="500" width="190" height="94" rx="5" fill="#ffe6d6" stroke="#d2734b" stroke-width="2.5"/>
+<text x="743" y="570" font-size="18" fill="#bd431c" font-weight="700" text-anchor="middle" font-family="monospace">sram_ctrl_ret</text>
+<rect x="1848" y="676" width="190" height="292" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1943" y="708" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">rram_ctrl</text>
+<rect x="2448" y="364" width="190" height="160" rx="5" fill="#d6e8ff" stroke="#356298" stroke-width="2.5"/>
+<text x="2543" y="396" font-size="22" fill="#162d48" font-weight="700" text-anchor="middle" font-family="monospace">rram_macro</text>
+<rect x="2148" y="48" width="190" height="204" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+
+<rect x="1248" y="206" width="190" height="116" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1343" y="238" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">aes</text>
+<rect x="1248" y="364" width="190" height="116" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1343" y="396" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">kmac</text>
+<rect x="1548" y="496" width="190" height="226" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1643" y="528" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">otbn</text>
+<rect x="2148" y="738" width="190" height="358" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+
+<rect x="948" y="182" width="190" height="92" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1043" y="214" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">edn1</text>
+<rect x="648" y="184" width="190" height="116" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="743" y="216" font-size="18" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">sram_ctrl_main</text>
+<rect x="648" y="342" width="190" height="116" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="743" y="374" font-size="18" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">sram_ctrl_sec</text>
+<rect x="1548" y="360" width="190" height="94" rx="5" fill="#ffe6d6" stroke="#d2734b" stroke-width="2.5"/>
+<text x="1643" y="392" font-size="22" fill="#bd431c" font-weight="700" text-anchor="middle" font-family="monospace">rom_ctrl</text>
+<rect x="2448" y="566" width="190" height="292" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="2543" y="598" font-size="18" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">rv_core_ibex</text>
+<path d="M 538 524 L 1493 524 L 1493 420 L 2448 420" stroke="#bd431c" stroke-linejoin="round" fill="none" stroke-width="7" stroke-dasharray="9 9" opacity=".7"/>
+<circle cx="538" cy="524" r="10" fill="#bd431c" stroke="white" stroke-width="3"/><circle cx="2448" cy="420" r="10" fill="#bd431c" stroke="white" stroke-width="3"/>
+</svg>
+<rect x="32" y="524" width="1336" height="398" rx="15" fill="#ffffff" stroke="#d4dfe9"/>
+<text x="59" y="561" font-size="23" fill="#007768" font-weight="700" text-anchor="start" >优化后   避开全部模块</text>
+<text x="1338" y="560" font-size="19" fill="#506582" font-weight="500" text-anchor="end" >12 个折点    /    长度 2,346</text>
+<svg x="51" y="577" width="1298" height="326" viewBox="310 168 2360 586" overflow="hidden">
+<path d="M 538 524 L 628 524 L 628 480 L 1228 480 L 1228 500 L 1528 500 L 1528 474 L 1828 474 L 1828 364 L 2128 364 L 2128 274 L 2358 274 L 2358 420 L 2448 420" stroke="#007768" stroke-linejoin="round" fill="none" stroke-width="7"/>
+<rect x="348" y="182" width="190" height="556" rx="5" fill="#d6e8ff" stroke="#356298" stroke-width="2.5"/>
+<text x="443" y="214" font-size="22" fill="#162d48" font-weight="700" text-anchor="middle" font-family="monospace">lc_ctrl</text>
+<rect x="1548" y="48" width="190" height="270" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+
+<rect x="1848" y="48" width="190" height="160" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+
+<rect x="1848" y="386" width="190" height="248" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1943" y="466" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">clkmgr</text>
+<rect x="1848" y="250" width="190" height="94" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1943" y="282" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">aon_timer</text>
+<rect x="2148" y="294" width="190" height="402" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="2243" y="367" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">ast</text>
+<rect x="2448" y="206" width="190" height="116" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="2543" y="238" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">sensor_ctrl</text>
+<rect x="648" y="500" width="190" height="94" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="743" y="570" font-size="18" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">sram_ctrl_ret</text>
+<rect x="1848" y="676" width="190" height="292" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1943" y="708" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">rram_ctrl</text>
+<rect x="2448" y="364" width="190" height="160" rx="5" fill="#d6e8ff" stroke="#356298" stroke-width="2.5"/>
+<text x="2543" y="396" font-size="22" fill="#162d48" font-weight="700" text-anchor="middle" font-family="monospace">rram_macro</text>
+<rect x="2148" y="48" width="190" height="204" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+
+<rect x="1248" y="206" width="190" height="116" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1343" y="238" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">aes</text>
+<rect x="1248" y="364" width="190" height="116" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1343" y="396" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">kmac</text>
+<rect x="1548" y="496" width="190" height="226" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1643" y="528" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">otbn</text>
+<rect x="2148" y="738" width="190" height="358" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+
+<rect x="948" y="182" width="190" height="92" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1043" y="214" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">edn1</text>
+<rect x="648" y="184" width="190" height="116" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="743" y="216" font-size="18" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">sram_ctrl_main</text>
+<rect x="648" y="342" width="190" height="116" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="743" y="374" font-size="18" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">sram_ctrl_sec</text>
+<rect x="1548" y="360" width="190" height="94" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="1643" y="392" font-size="22" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">rom_ctrl</text>
+<rect x="2448" y="566" width="190" height="292" rx="5" fill="#eff3f8" stroke="#b7c6d8" stroke-width="2.5"/>
+<text x="2543" y="598" font-size="18" fill="#506582" font-weight="500" text-anchor="middle" font-family="monospace">rv_core_ibex</text>
+
+<circle cx="538" cy="524" r="10" fill="#007768" stroke="white" stroke-width="3"/><circle cx="2448" cy="420" r="10" fill="#007768" stroke="white" stroke-width="3"/>
+</svg>
+<text x="47" y="962" font-size="18" fill="#506582" font-weight="500" text-anchor="start" >选取绕行增加长度最多的连线 n111。虚线表示原先被模块遮住的部分。两图的模块位置、引脚和比例相同，其余连线已隐藏。</text>
+</svg>

@@ -176,6 +176,21 @@ test("standalone exports preserve pin geometry and PNG dimensions", async ({
   }
 });
 
+test("pin search locates a package pin", async ({ page }) => {
+  await page.goto("/#/gallery");
+  await page.locator("[data-sample-id=pinout-8]").click();
+  const search = page.getByLabel("查找引脚");
+  await search.fill("GND");
+  await search.press("Enter");
+  await expect(search.locator("xpath=.."), "search result count").toContainText(
+    "1/1",
+  );
+  await expect(page.locator(".chipcanvas__svg > g")).toHaveAttribute(
+    "transform",
+    /scale\(1\.8\)/,
+  );
+});
+
 test("Shift marquee selects a set and grid-snapped group movement undoes together", async ({
   page,
 }) => {

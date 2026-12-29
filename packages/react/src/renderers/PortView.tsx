@@ -9,6 +9,23 @@ export const PortView = memo(function PortView({
   port: ChipPort;
   active: boolean;
 }) {
+  const kindColor =
+    port.kind === "power"
+      ? "#b7791f"
+      : port.kind === "ground"
+        ? "#4b5563"
+        : port.kind === "nc"
+          ? "#94a3b8"
+          : "#111827";
+  const color = port.color ?? kindColor;
+  const description = [
+    port.label,
+    port.kind,
+    port.direction,
+    port.functions?.length ? port.functions.join(", ") : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const left = port.side === "left";
   const right = port.side === "right";
   const top = port.side === "top";
@@ -39,8 +56,16 @@ export const PortView = memo(function PortView({
           width={width}
           height={height}
           rx="5"
-          fill="#ffffff"
-          stroke={port.color ?? "#111827"}
+          fill={
+            port.kind === "power"
+              ? "#fff7df"
+              : port.kind === "ground"
+                ? "#eef1f5"
+                : port.kind === "nc"
+                  ? "#f8fafc"
+                  : "#ffffff"
+          }
+          stroke={color}
           strokeWidth={active ? 4 : 2}
         />
         <text
@@ -59,6 +84,7 @@ export const PortView = memo(function PortView({
         >
           {port.label}
         </text>
+        <title>{description}</title>
       </g>
     );
   }
@@ -70,9 +96,10 @@ export const PortView = memo(function PortView({
           y1={top ? y - 25 : y}
           x2={x}
           y2={bottom ? y + 25 : y}
-          stroke={port.color ?? "#111827"}
+          stroke={color}
           strokeWidth={active ? 4 : 2}
         />
+        <title>{description}</title>
       </g>
     );
   }
@@ -85,7 +112,7 @@ export const PortView = memo(function PortView({
         y1={y}
         x2={lineEnd}
         y2={y}
-        stroke={port.color ?? "#111827"}
+        stroke={color}
         strokeWidth={active ? 4 : 2}
       />
       <text
@@ -96,6 +123,7 @@ export const PortView = memo(function PortView({
       >
         {port.label}
       </text>
+      <title>{description}</title>
     </g>
   );
 });

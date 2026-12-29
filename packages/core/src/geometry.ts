@@ -10,6 +10,7 @@ import type {
 import { viewComponents } from "./layout.js";
 import { normalizeNets, routePoints, polylinePath } from "./routing.js";
 import { validEndpointShape } from "./validation.js";
+import { createObstacleRouter } from "./obstacles.js";
 
 type Geometry = { path: string; labelPoint: Point };
 export type NetGeometry = Geometry & { net: ChipNet };
@@ -115,10 +116,15 @@ export function createNetGeometryResolver(
   }
 
   const nets = normalizeNets(diagram);
+  const router =
+    (!view || view.kind === "architecture") && nets.length
+      ? createObstacleRouter(components)
+      : undefined;
   const cached: (NetGeometry | undefined)[] = new Array(nets.length);
   let previous: Record<string, Point> | undefined;
   return (positions: Record<string, Point>): NetGeometry[] => {
     const result: NetGeometry[] = [];
+    router?.update(positions, previous);
     for (let i = 0; i < nets.length; i++) {
       const net = nets[i];
       const a = net.source.componentId,
@@ -126,7 +132,8 @@ export function createNetGeometryResolver(
       if (
         previous &&
         (a === undefined || previous[a] === positions[a]) &&
-        (b === undefined || previous[b] === positions[b])
+        (b === undefined || previous[b] === positions[b]) &&
+        !router?.dirty(i)
       ) {
         const geometry = cached[i];
         if (geometry) result.push(geometry);
@@ -150,16 +157,20 @@ export function createNetGeometryResolver(
           ),
         };
       } else {
-        const points =
-          !view || view.kind === "architecture"
-            ? architecturePoints(source, target, route)
-            : routePoints(source.point, route, target.point);
+        let points = router
+          ? architecturePoints(source, target, route)
+          : routePoints(source.point, route, target.point);
+        if (router && !route?.length && points.length > 1)
+          points = router.route(i, points, net);
         geometry = {
           net,
           path: polylinePath(points),
           labelPoint: netLabelPosition(points),
         };
       }
+      // A nearby block can move without actually changing the path.
+      const existing = cached[i];
+      if (existing?.path === geometry.path) geometry = existing;
       cached[i] = geometry;
       result.push(geometry);
     }

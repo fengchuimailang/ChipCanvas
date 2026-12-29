@@ -22,8 +22,10 @@ import { useLayoutHistory } from "./hooks/useLayoutHistory.js";
 import { useCanvasPointer } from "./hooks/useCanvasPointer.js";
 import { useSelection } from "./hooks/useSelection.js";
 import { exportSvgFile, exportPngFile } from "./export.js";
+import type { ExportOptions } from "./export.js";
 import { MiniMap } from "./renderers/MiniMap.js";
 import { ComponentSearch } from "./renderers/ComponentSearch.js";
+import { PortSearch } from "./renderers/PortSearch.js";
 import { Hierarchy } from "./renderers/Hierarchy.js";
 import { Background } from "./renderers/Background.js";
 import { SymbolView } from "./renderers/SymbolView.js";
@@ -43,6 +45,7 @@ export type ChipCanvasProps = {
   onPositionsChange?: (positions: Record<string, Point>) => void;
   onViewChange?: (view: ChipView) => void;
   historyMode?: "internal" | "external";
+  exportOptions?: ExportOptions;
 };
 
 const defaultView: ChipView = {
@@ -74,6 +77,7 @@ function Canvas({
   onPositionsChange,
   onViewChange,
   historyMode = "internal",
+  exportOptions,
 }: ChipCanvasProps) {
   const palette = typeof theme === "string" ? themes[theme] : theme;
   const initialLayout = useMemo(
@@ -329,6 +333,12 @@ function Canvas({
             }}
           />
         )}
+        {(scene.diagram.ports?.length ?? 0) > 0 && (
+          <PortSearch
+            ports={scene.diagram.ports ?? []}
+            locate={(port) => pointer.center(port.position, 1.8)}
+          />
+        )}
         <div className="chipcanvas__actions">
           {geometries.length > 0 && (
             <>
@@ -432,13 +442,17 @@ function Canvas({
           </button>
           <button
             type="button"
-            onClick={() => exportSvgFile(svgRef.current, diagram.title)}
+            onClick={() =>
+              exportSvgFile(svgRef.current, diagram.title, exportOptions)
+            }
           >
             导出 SVG
           </button>
           <button
             type="button"
-            onClick={() => exportPngFile(svgRef.current, diagram.title)}
+            onClick={() =>
+              exportPngFile(svgRef.current, diagram.title, exportOptions)
+            }
           >
             导出 PNG
           </button>

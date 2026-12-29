@@ -102,11 +102,17 @@ export type ChipPort = {
   pin?: number;
   position: Point;
   color?: string;
+  /** Electrical role used by pinout renderers and importers. */
+  kind?: ChipPortKind;
+  /** Alternate functions advertised by the package data source. */
+  functions?: string[];
   direction?: "in" | "out" | "inout";
   width?: number;
   componentId?: string;
   moduleId?: string;
 };
+
+export type ChipPortKind = "signal" | "power" | "ground" | "nc";
 
 export type ChipViewKind =
   | "architecture"
@@ -138,7 +144,27 @@ export type ChipBitField = {
   to: number;
   color?: string;
   description?: string;
+  access?: ChipAccess;
+  modifiedWriteValues?: ChipModifiedWriteValues;
 };
+
+export type ChipAccess =
+  | "read-only"
+  | "write-only"
+  | "read-write"
+  | "writeOnce"
+  | "read-writeOnce";
+
+export type ChipModifiedWriteValues =
+  | "oneToClear"
+  | "oneToSet"
+  | "oneToToggle"
+  | "zeroToClear"
+  | "zeroToSet"
+  | "zeroToToggle"
+  | "clear"
+  | "set"
+  | "modify";
 
 export type ChipRegister = {
   id: string;
@@ -147,6 +173,7 @@ export type ChipRegister = {
   position: Point;
   width?: number;
   bits: ChipBitField[];
+  access?: ChipAccess;
 };
 
 export type ChipBallKind = "signal" | "power" | "ground" | "nc";

@@ -25,7 +25,7 @@ importers:
         version: 7.3.8(@types/node@22.20.8)
       vitest:
         specifier: ^4.0.8
-        version: 4.1.12(@types/node@22.20.8)(vite@7.3.8(@types/node@22.20.8))
+        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(vite@7.3.8(@types/node@22.20.8))
 
   docs:
     dependencies:
@@ -116,6 +116,40 @@ importers:
         specifier: ^5.12.2
         version: 5.12.2
 
+  packages/mcp:
+    dependencies:
+      '@chipcanvas/core':
+        specifier: workspace:*
+        version: link:../core
+      '@chipcanvas/importers':
+        specifier: workspace:*
+        version: link:../importers
+      '@chipcanvas/react':
+        specifier: workspace:*
+        version: link:../react
+      '@modelcontextprotocol/server':
+        specifier: ^2.6.0
+        version: 2.6.0
+      react:
+        specifier: ^19.2.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.2.0
+        version: 19.3.1(react@19.3.1)
+      zod:
+        specifier: ^4.1.12
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.0.8
+        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(vite@7.3.8(@types/node@22.20.8))
+
   packages/ppa:
     dependencies:
       csv-parse:
@@ -143,9 +177,15 @@ importers:
       '@types/react':
         specifier: ^19.2.0
         version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.4)
       react:
         specifier: ^19.2.0
         version: 19.3.1
+      react-dom:
+        specifier: ^19.2.0
+        version: 19.3.1(react@19.3.1)
 
   packages/symbols: {}
 
@@ -411,8 +451,20 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
+  '@modelcontextprotocol/core@2.6.0':
+    resolution: {integrity: sha512-FQ6rdYfD52Nn+wQCUYi+QpHNvFfiBobEcWyUYsWCo4gbmwHoaDwaTTjRQccRW7d4MtfQgdG1JlNlkGh5OzR5bA==}
+    engines: {node: '>=20'}
+
+  '@modelcontextprotocol/server@2.6.0':
+    resolution: {integrity: sha512-pNAHpwuJ7EhB70XxG3EQOiRSe7/LMA70OaHzK38xnoUaSl/tVxTlqE2OR3fHDcwJsPyS6wNqLMlT4pvWiG7iFg==}
+    engines: {node: '>=20'}
+
   '@nodable/entities@3.1.0':
     resolution: {integrity: sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ==}
+
+  '@opentelemetry/api@1.9.1':
+    resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
+    engines: {node: '>=8.0.0'}
 
   '@playwright/test@1.60.0':
     resolution: {integrity: sha512-O71yZIbAh/PxDMNGns37GHBIfrVkEVyn+AXyIa5dOTfb4/xNvRWV+Vv/NMbNCtODB/pO7vLlF2OTmMVLhmr7Ag==}
@@ -958,6 +1010,9 @@ packages:
   yallist@3.1.1:
     resolution: {integrity: sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==}
 
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
 snapshots:
 
   '@babel/code-frame@7.29.20':
@@ -1171,7 +1226,19 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
+  '@modelcontextprotocol/core@2.6.0':
+    dependencies:
+      zod: 4.6.7
+
+  '@modelcontextprotocol/server@2.6.0':
+    dependencies:
+      '@modelcontextprotocol/core': 2.6.0
+      '@opentelemetry/api': 1.9.1
+      zod: 4.6.7
+
   '@nodable/entities@3.1.0': {}
+
+  '@opentelemetry/api@1.9.1': {}
 
   '@playwright/test@1.60.0':
     dependencies:
@@ -1585,7 +1652,7 @@ snapshots:
       '@types/node': 22.20.8
       fsevents: 2.3.3
 
-  vitest@4.1.12(@types/node@22.20.8)(vite@7.3.8(@types/node@22.20.8)):
+  vitest@4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(vite@7.3.8(@types/node@22.20.8)):
     dependencies:
       '@vitest/expect': 4.1.12
       '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@22.20.8))
@@ -1608,6 +1675,7 @@ snapshots:
       vite: 7.3.8(@types/node@22.20.8)
       why-is-node-running: 2.3.0
     optionalDependencies:
+      '@opentelemetry/api': 1.9.1
       '@types/node': 22.20.8
     transitivePeerDependencies:
       - msw
@@ -1620,3 +1688,5 @@ snapshots:
   xml-naming@0.3.1: {}
 
   yallist@3.1.1: {}
+
+  zod@4.6.7: {}

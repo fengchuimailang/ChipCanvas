@@ -1,6 +1,14 @@
+export type ExportOptions = {
+  /** Raster multiplier for PNG export. Defaults to 2. */
+  scale?: number;
+  /** Override the paper color. Use null for a transparent raster background. */
+  background?: string | null;
+};
+
 function exportMarkup(
   svg: SVGSVGElement | null,
-): { markup: string; width: number; height: number } | undefined {
+  options: ExportOptions = {},
+): { markup: string; width: number; height: number; background: string | null } | undefined {
   if (!svg) return undefined;
   const parts = (svg.getAttribute("viewBox") ?? "0 0 900 480")
     .split(/\s+/)
@@ -13,22 +21,44 @@ function exportMarkup(
   clone.setAttribute("width", String(width));
   clone.setAttribute("height", String(height));
   clone.removeAttribute("class");
-  const background = clone.querySelector("rect");
+  const background = Array.from(clone.children).find(
+    (element) => element.tagName.toLowerCase() === "rect",
+  ) as SVGRectElement | undefined;
+  const sourceBackground = Array.from(svg.children).find(
+    (element) => element.tagName.toLowerCase() === "rect",
+  ) as SVGRectElement | undefined;
+  const backgroundColor =
+    options.background === undefined
+      ? sourceBackground?.getAttribute("fill") ??
+        (sourceBackground
+          ? window.getComputedStyle(sourceBackground).fill
+          : null)
+      : options.background;
   if (background) {
     background.setAttribute("x", String(parts[0] || 0));
     background.setAttribute("y", String(parts[1] || 0));
     background.setAttribute("width", String(width));
     background.setAttribute("height", String(height));
+    if (options.background !== undefined) {
+      const fill = backgroundColor ?? "none";
+      background.setAttribute("fill", fill);
+      background.style.setProperty("fill", fill);
+    }
   }
   return {
     markup: new XMLSerializer().serializeToString(clone),
     width,
     height,
+    background: backgroundColor === "none" ? null : backgroundColor,
   };
 }
 
-export function exportSvgFile(svg: SVGSVGElement | null, title: string) {
-  const exported = exportMarkup(svg);
+export function exportSvgFile(
+  svg: SVGSVGElement | null,
+  title: string,
+  options?: ExportOptions,
+) {
+  const exported = exportMarkup(svg, options);
   if (!exported) return;
   downloadBlob(
     new Blob([exported.markup], { type: "image/svg+xml" }),
@@ -36,8 +66,12 @@ export function exportSvgFile(svg: SVGSVGElement | null, title: string) {
   );
 }
 
-export function exportPngFile(svg: SVGSVGElement | null, title: string) {
-  const exported = exportMarkup(svg);
+export function exportPngFile(
+  svg: SVGSVGElement | null,
+  title: string,
+  options: ExportOptions = {},
+) {
+  const exported = exportMarkup(svg, options);
   if (!exported) return;
   const url = URL.createObjectURL(
     new Blob([exported.markup], { type: "image/svg+xml" }),
@@ -45,12 +79,17 @@ export function exportPngFile(svg: SVGSVGElement | null, title: string) {
   const image = new Image();
   image.onload = () => {
     const canvas = document.createElement("canvas");
-    canvas.width = exported.width * 2;
-    canvas.height = exported.height * 2;
+    const scale = Number.isFinite(options.scale)
+      ? Math.min(8, Math.max(0.25, options.scale!))
+      : 2;
+    canvas.width = Math.round(exported.width * scale);
+    canvas.height = Math.round(exported.height * scale);
     const context = canvas.getContext("2d");
     if (context) {
-      context.fillStyle = "#f8fafc";
-      context.fillRect(0, 0, canvas.width, canvas.height);
+      if (exported.background) {
+        context.fillStyle = exported.background;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+      }
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       canvas.toBlob((blob) => {
         if (blob) downloadBlob(blob, `${title.replace(/\s+/g, "-")}.png`);

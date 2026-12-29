@@ -1,0 +1,166 @@
+import { spawn } from "node:child_process";
+import assert from "node:assert/strict";
+import { createInterface } from "node:readline";
+
+const child = spawn(process.execPath, ["packages/mcp/dist/index.js"], {
+  stdio: ["pipe", "pipe", "pipe"],
+});
+child.stderr.pipe(process.stderr);
+const lines = createInterface({ input: child.stdout });
+let nextId = 1;
+const pending = new Map();
+lines.on("line", (line) => {
+  if (!line.trim()) return;
+  const message = JSON.parse(line);
+  if (message.id !== undefined) pending.get(message.id)?.(message);
+});
+const request = (method, params = {}) => {
+  const id = nextId++;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error("No reply for " + method)),
+      15000,
+    );
+    pending.set(id, (message) => {
+      clearTimeout(timer);
+      pending.delete(id);
+      if (message.error) reject(new Error(JSON.stringify(message.error)));
+      else resolve(message.result);
+    });
+    child.stdin.write(
+      `${JSON.stringify({ jsonrpc: "2.0", id, method, params })}\n`,
+    );
+  });
+};
+
+try {
+  const initialize = await request("initialize", {
+    protocolVersion: "2025-11-25",
+    capabilities: {},
+    clientInfo: { name: "chipcanvas-smoke", version: "1" },
+  });
+  assert.equal(initialize.serverInfo.name, "chipcanvas");
+  child.stdin.write(
+    '{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}\n',
+  );
+
+  const tools = await request("tools/list");
+  assert.ok(tools.tools.some((tool) => tool.name === "chipcanvas_import"));
+  assert.ok(tools.tools.some((tool) => tool.name === "chipcanvas_render"));
+
+  const call = async (name, args) =>
+    request("tools/call", { name: "chipcanvas_" + name, arguments: args });
+  const tool = async (name, args) => {
+    const result = await call(name, args);
+    assert.ok(!result.isError, result.content[0].text);
+    return JSON.parse(result.content[0].text);
+  };
+  const split = {
+    title: "Fanout",
+    components: ["a", "b", "c"].map((id, layer) => ({ id, label: id, layer })),
+    connections: [
+      { id: "ab", source: "a", target: "b" },
+      { id: "ac", source: "a", target: "c" },
+    ],
+  };
+  const load = (diagram) =>
+    tool("import", {
+      format: "auto",
+      sources: [{ filename: "chip.json", content: JSON.stringify(diagram) }],
+    });
+  const fanout = await load(split);
+  const trace = { designId: fanout.designId, direction: "downstream" };
+  const path = await tool("trace", { ...trace, seed: { netId: "ab" } });
+  assert.deepEqual(path.nets, ["ab"]);
+  assert.ok(!path.components.includes("c"));
+  assert.equal(
+    (await call("trace", { ...trace, seed: { componentId: "absent" } }))
+      .isError,
+    true,
+  );
+  const mixed = await load({
+    ...split,
+    nets: [
+      { id: "ac", source: { componentId: "a" }, target: { componentId: "c" } },
+    ],
+  });
+  assert.equal(mixed.nets, 1);
+  assert.equal(
+    (await tool("inspect", { designId: mixed.designId, scope: "nets" })).total,
+    1,
+  );
+  const imported = await request("tools/call", {
+    name: "chipcanvas_import",
+    arguments: {
+      format: "chipcanvas-json",
+      sources: [
+        {
+          filename: "smoke.json",
+          content: JSON.stringify({
+            title: "MCP smoke",
+            components: [
+              { id: "source", label: "Source", layer: 0 },
+              { id: "sink", label: "Sink", layer: 1 },
+            ],
+            connections: [
+              { id: "link", source: "source", target: "sink", label: "data" },
+            ],
+          }),
+        },
+      ],
+    },
+  });
+  const summary = JSON.parse(imported.content[0].text);
+  assert.equal(summary.title, "MCP smoke");
+  const designId = summary.designId;
+
+  const inspected = await request("tools/call", {
+    name: "chipcanvas_inspect",
+    arguments: { designId, scope: "components", id: "source" },
+  });
+  const componentPage = JSON.parse(inspected.content[0].text);
+  assert.equal(componentPage.total, 1);
+  assert.equal(componentPage.items[0].id, "source");
+
+  const found = await request("tools/call", {
+    name: "chipcanvas_find",
+    arguments: { designId, query: "sink", types: ["component"] },
+  });
+  assert.equal(JSON.parse(found.content[0].text).total, 1);
+
+  const checked = await request("tools/call", {
+    name: "chipcanvas_check",
+    arguments: { designId },
+  });
+  assert.deepEqual(JSON.parse(checked.content[0].text).issues, []);
+
+  const layout = await request("tools/call", {
+    name: "chipcanvas_layout_preview",
+    arguments: { designId, direction: "right" },
+  });
+  assert.ok(JSON.parse(layout.content[0].text).positions.source);
+
+  const rendered = await request("tools/call", {
+    name: "chipcanvas_render",
+    arguments: { designId, renderMode: "text" },
+  });
+  assert.equal(rendered.content[1].resource.mimeType, "image/svg+xml");
+  assert.match(rendered.content[1].resource.text, /<svg/);
+
+  const reread = await request("resources/read", {
+    uri: rendered.content[1].resource.uri,
+  });
+  assert.equal(reread.contents[0].mimeType, "image/svg+xml");
+  assert.equal(reread.contents[0].text, rendered.content[1].resource.text);
+
+  const exported = await request("tools/call", {
+    name: "chipcanvas_export",
+    arguments: { designId, format: "chipcanvas-json" },
+  });
+  assert.match(exported.content[0].text, /MCP smoke/);
+} finally {
+  child.stdin.end();
+  lines.close();
+  if (child.exitCode === null)
+    await new Promise((resolve) => child.once("close", resolve));
+}

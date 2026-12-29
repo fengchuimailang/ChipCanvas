@@ -29,6 +29,9 @@ export type {
   ChipNet,
   ChipNetEndpoint,
   ChipPort,
+  ChipPortKind,
+  ChipAccess,
+  ChipModifiedWriteValues,
   ChipPlacement,
   ChipRegister,
   ChipStack,
@@ -47,6 +50,7 @@ export type {
   Point,
 } from "@chipcanvas/core";
 export { IconPicker, AppearanceStudio } from "./IconPicker.js";
+export type { ExportOptions } from "./export.js";
 
 export { PpaDashboard, type PpaDashboardProps } from "./PpaDashboard.js";
 export { PpaExplorer, type PpaExplorerProps } from "./PpaExplorer.js";

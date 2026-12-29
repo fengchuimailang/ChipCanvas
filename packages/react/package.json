@@ -1,6 +1,6 @@
 {
   "name": "@chipcanvas/react",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Interactive SVG chip diagrams, project editor and PPA dashboards for React.",
   "license": "MIT",
   "homepage": "https://fengchuimailang.github.io/ChipCanvas/",
@@ -28,18 +28,25 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./style.css": "./src/style.css"
+    "./style.css": "./src/style.css",
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "peerDependencies": {
-    "react": ">=18"
+    "react": ">=18",
+    "react-dom": ">=18"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",
-    "react": "^19.2.0"
+    "@types/react-dom": "^19.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "dependencies": {
     "@chipcanvas/core": "workspace:*",

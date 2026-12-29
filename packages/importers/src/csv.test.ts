@@ -20,9 +20,30 @@ test("BGA rows keep file order, columns sort numerically", () => {
     columns: [2, 10],
   });
 });
+test("pin CSV preserves electrical semantics and alternate functions", () => {
+  const { diagram } = importPinCsv(
+    "pin,label,side,kind,direction,functions\n1,VDD,left,power,inout,ADC1;GPIO\n2,PA0,right,signal,in,UART_TX|PWM",
+  );
+  expect(diagram.ports).toMatchObject([
+    {
+      label: "VDD",
+      kind: "power",
+      direction: "inout",
+      functions: ["ADC1", "GPIO"],
+    },
+    {
+      label: "PA0",
+      kind: "signal",
+      direction: "in",
+      functions: ["UART_TX", "PWM"],
+    },
+  ]);
+});
 test.each([
   "pin,label\n1,X\n1,Y",
   "pin,label,side\n1,V,up",
+  "pin,label,kind\n1,V,clock",
+  "pin,label,direction\n1,V,sideways",
   "row,col,label\nA,0,X",
   "",
   "pin,label\n1,",

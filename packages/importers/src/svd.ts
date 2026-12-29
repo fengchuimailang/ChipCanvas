@@ -1,5 +1,10 @@
 import { XMLParser, XMLValidator } from "fast-xml-parser";
-import type { ChipRegister, ChipBitField } from "@chipcanvas/core";
+import type {
+  ChipAccess,
+  ChipBitField,
+  ChipModifiedWriteValues,
+  ChipRegister,
+} from "@chipcanvas/core";
 import type { ImportResult } from "./index.js";
 
 type Field = {
@@ -10,6 +15,9 @@ type Field = {
   bitRange?: string;
   bitOffset?: string;
   bitWidth?: string;
+  derivedFrom?: string;
+  access?: ChipAccess;
+  modifiedWriteValues?: ChipModifiedWriteValues;
 };
 type Block = {
   name: string;
@@ -19,6 +27,8 @@ type Block = {
   dimIncrement?: string;
   dimIndex?: string;
   derivedFrom?: string;
+  access?: ChipAccess;
+  modifiedWriteValues?: ChipModifiedWriteValues;
   fields?: { field?: Field[] };
   register?: Block[];
   cluster?: Block[];
@@ -58,7 +68,9 @@ function fields(block: Block, size: number): ChipBitField[] {
         description: field.description,
         from,
         to,
-        color: "#dbeafe",
+        access: field.access ?? block.access,
+        modifiedWriteValues:
+          field.modifiedWriteValues ?? block.modifiedWriteValues,
       };
     })
     .sort((a, b) => b.from - a.from);
@@ -102,18 +114,117 @@ export function importSvd(xml: string, peripheralName?: string): ImportResult {
   if (peripheralName && !byName.has(peripheralName))
     throw new Error(`未知外设：${peripheralName}`);
   let remaining = 50000;
+  const globalBlocks = new Map<string, Block>();
+  const blockParents = new WeakMap<Block, Block | undefined>();
+  const blockPaths = new WeakMap<Block, string>();
+  const childNames = new WeakMap<Block, Map<string, Block>>();
+  function indexBlocks(parent: Block, path: string) {
+    const children = [...(parent.register ?? []), ...(parent.cluster ?? [])];
+    const names = new Map<string, Block>();
+    childNames.set(parent, names);
+    for (const child of children) {
+      names.set(child.name, child);
+      const childPath = `${path}.${child.name}`;
+      globalBlocks.set(childPath, child);
+      blockParents.set(child, parent);
+      blockPaths.set(child, childPath);
+      indexBlocks(child, childPath);
+    }
+  }
+  for (const peripheral of peripherals) {
+    if (peripheral.registers) indexBlocks(peripheral.registers, peripheral.name);
+  }
+  const warnedDerived = new Set<string>();
+  function warnDerived(path: string, reference: string) {
+    const key = `${path}:${reference}`;
+    if (warnedDerived.has(key)) return;
+    warnedDerived.add(key);
+    warnings.push(`${path} 无法展开 derivedFrom=${reference}`);
+  }
+  function mergeFields(base: Field[], own: Field[]) {
+    const byName = new Map(base.map((field) => [field.name, field]));
+    const merged = base.map((field) => ({ ...field }));
+    for (const field of own) {
+      const reference = field.derivedFrom?.split(".").pop();
+      const inherited = reference ? byName.get(reference) : undefined;
+      const result = inherited ? { ...inherited, ...field } : field;
+      delete result.derivedFrom;
+      const index = merged.findIndex((candidate) => candidate.name === field.name);
+      if (index >= 0) merged[index] = result;
+      else merged.push(result);
+    }
+    return merged;
+  }
+  function mergeBlocks(base: Block, own: Block): Block {
+    const merged: Block = { ...base, ...own };
+    delete merged.derivedFrom;
+    const baseRegisters = base.register ?? [];
+    const ownRegisters = own.register ?? [];
+    if (baseRegisters.length || ownRegisters.length) {
+      const byName = new Map(baseRegisters.map((item) => [item.name, item]));
+      merged.register = ownRegisters.map((item) => {
+        const inherited = byName.get(item.name);
+        return inherited ? mergeBlocks(inherited, item) : item;
+      });
+      for (const item of baseRegisters)
+        if (!ownRegisters.some((candidate) => candidate.name === item.name))
+          merged.register.push(item);
+    }
+    const baseClusters = base.cluster ?? [];
+    const ownClusters = own.cluster ?? [];
+    if (baseClusters.length || ownClusters.length) {
+      const byName = new Map(baseClusters.map((item) => [item.name, item]));
+      merged.cluster = ownClusters.map((item) => {
+        const inherited = byName.get(item.name);
+        return inherited ? mergeBlocks(inherited, item) : item;
+      });
+      for (const item of baseClusters)
+        if (!ownClusters.some((candidate) => candidate.name === item.name))
+          merged.cluster.push(item);
+    }
+    const baseFields = base.fields?.field ?? [];
+    const ownFields = own.fields?.field ?? [];
+    if (baseFields.length || ownFields.length)
+      merged.fields = { field: mergeFields(baseFields, ownFields) };
+    return merged;
+  }
+  function resolveBlock(
+    item: Block,
+    parent: Block,
+    path: string,
+    seen = new Set<Block>(),
+  ): Block {
+    if (!item.derivedFrom || seen.has(item)) return item;
+    seen.add(item);
+    const reference = item.derivedFrom;
+    const local = childNames.get(parent)?.get(reference);
+    const base =
+      local ??
+      globalBlocks.get(reference) ??
+      globalBlocks.get(`${path}.${reference}`) ??
+      globalBlocks.get(`${path.split(".")[0]}.${reference}`);
+    if (!base) {
+      warnDerived(path + "." + item.name, reference);
+      return item;
+    }
+    const baseParent = blockParents.get(base);
+    const basePath = blockPaths.get(base) ?? path;
+    return mergeBlocks(
+      resolveBlock(base, baseParent ?? parent, basePath, seen),
+      item,
+    );
+  }
   function visit(
     parent: Block,
     prefix: string,
     base: number,
     inheritedSize: string,
   ) {
-    for (const item of [
+    for (const original of [
       ...(parent.register ?? []),
       ...(parent.cluster ?? []),
     ]) {
-      if (item.derivedFrom)
-        warnings.push(`${prefix}.${item.name} 未展开寄存器或簇继承`);
+      const item = resolveBlock(original, parent, prefix);
       const count = integer(item.dim ?? "1");
       const step = count > 1 ? integer(item.dimIncrement) : 0;
       const indices = item.dimIndex?.split(",");
@@ -142,6 +253,7 @@ export function importSvd(xml: string, peripheralName?: string): ImportResult {
             bits: fields(item, integer(size)),
             width: Math.max(680, integer(size) * 24),
             position: { x: 50, y: 70 + registers.length * 106 },
+            access: item.access,
           });
       }
     }

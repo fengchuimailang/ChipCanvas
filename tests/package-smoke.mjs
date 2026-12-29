@@ -62,10 +62,11 @@ try {
     assert.match(renderToStaticMarkup(createElement(PpaDashboard,{report})),/DMA/);
     assert.match(renderToStaticMarkup(createElement(PpaExplorer,{report})),/Pareto/);
     assert.match(readFileSync(new URL("./ppa.css",import.meta.resolve("@chipcanvas/react/style.css")),"utf8"),/cc-ppa__tree/);
+    import {createServer} from "@chipcanvas/mcp";
     import {layoutDiagram} from "@chipcanvas/core";
     const diagram={title:"Smoke",components:[{id:"cpu",label:"CPU",layer:0}],connections:[]};
     assert.deepEqual(parseEditorProject(JSON.stringify({diagram})).diagram,diagram);
-    for (const name of ["core","icons","importers","ppa","react","symbols","themes"]) {
+    for (const name of ["core","icons","importers","ppa","react","symbols","themes","mcp"]) {
       const root = "./node_modules/@chipcanvas/" + name + "/";
       const metadata = JSON.parse(readFileSync(root+"package.json","utf8"));
       assert.equal(metadata.license, "MIT");
@@ -75,6 +76,7 @@ try {
     assert.ok(layoutDiagram(diagram).positions.cpu);
     assert.match(readFileSync(new URL(import.meta.resolve("@chipcanvas/react/style.css")),"utf8"),/chipcanvas__svg/);
     assert.match(renderToStaticMarkup(createElement(ChipCanvas,{diagram})),/CPU/);
+    assert.ok(createServer());
   `,
     ],
     { cwd: tmp, stdio: "inherit" },

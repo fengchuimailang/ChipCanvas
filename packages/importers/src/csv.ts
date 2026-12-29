@@ -1,9 +1,16 @@
 import { parse } from "csv-parse/browser/esm/sync";
-import type { ChipBall, ChipBallKind, ChipPort } from "@chipcanvas/core";
+import type {
+  ChipBall,
+  ChipBallKind,
+  ChipPort,
+  ChipPortKind,
+} from "@chipcanvas/core";
 import type { ImportResult } from "./index.js";
 
 const sides = ["left", "bottom", "right", "top"] as const;
 const kinds: ChipBallKind[] = ["signal", "power", "ground", "nc"];
+const portKinds: ChipPortKind[] = ["signal", "power", "ground", "nc"];
+const directions = ["in", "out", "inout"] as const;
 
 function positive(text: string, field: string) {
   const n = Number(text);
@@ -67,7 +74,23 @@ export function importPinCsv(text: string, title = "Package"): ImportResult {
       const side = line.side?.toLowerCase() as ChipPort["side"];
       if (side && !sides.includes(side))
         throw new Error(`未知引脚方向：${side}`);
-      return { pin, label, side };
+      const kind = (line.kind?.toLowerCase() || "signal") as ChipPortKind;
+      if (!portKinds.includes(kind)) throw new Error(`未知引脚类型：${kind}`);
+      const direction = line.direction?.toLowerCase() as ChipPort["direction"];
+      if (direction && !directions.includes(direction))
+        throw new Error(`未知引脚电气方向：${direction}`);
+      const functions = (line.functions ?? line.function ?? line.alternate ?? "")
+        .split(/[;,|]/)
+        .map((value) => value.trim())
+        .filter(Boolean);
+      return {
+        pin,
+        label,
+        side,
+        kind,
+        direction,
+        functions: [...new Set(functions)],
+      };
     })
     .sort((a, b) => a.pin - b.pin);
   const edges = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -82,13 +105,24 @@ export function importPinCsv(text: string, title = "Package"): ImportResult {
   const width = Math.max(200, (Math.max(edges.top, edges.bottom) + 1) * 60);
   const height = Math.max(140, (Math.max(edges.left, edges.right) + 1) * 40);
   const cursor = { left: 0, right: 0, top: 0, bottom: 0 };
-  const ports = pins.map(({ pin, label, side }): ChipPort => {
+  const ports = pins.map(
+    ({ pin, label, side, kind, direction, functions }): ChipPort => {
     const t = ++cursor[side] / (edges[side] + 1);
     const x =
       margin + width * { left: 0, right: 1, top: 1 - t, bottom: t }[side];
     const y = 80 + height * { left: t, right: 1 - t, top: 0, bottom: 1 }[side];
-    return { id: String(pin), label, pin, side, position: { x, y } };
-  });
+      return {
+        id: String(pin),
+        label,
+        pin,
+        side,
+        position: { x, y },
+        kind,
+        direction,
+        ...(functions.length ? { functions } : {}),
+      };
+    },
+  );
   const body = {
     id: "package",
     label: "",

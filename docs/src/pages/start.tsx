@@ -161,7 +161,7 @@ const schematic = importYosys(jsonText, "top", "gate-level");
 const timer = importSvd(xmlText, "TIM1");
 const pins = importPinCsv("pin,label,side\\n1,VIN,left\\n2,GND,right");
 const bga = importPinCsv("row,col,label,kind\\nA,1,GND,ground");`} />
-      <p>Yosys 默认使用实例框。第三个参数可选 rtl 或 gate-level，将支持的单元换成电路符号，其余保留为实例框。SVD 支持外设别名、寄存器数组与位域，暂不展开寄存器和簇的继承。CSV 的 side 和 kind 可省略。</p>
+      <p>Yosys 默认使用实例框。第三个参数可选 rtl 或 gate-level，将支持的单元换成电路符号，其余保留为实例框。SVD 支持外设别名、寄存器和簇数组、位域以及 derivedFrom 继承，并保留访问属性。CSV 可填写 side、kind、direction 和复用功能，side 与 kind 可省略。</p>
       <h2>最小架构框图</h2>
       <p>
         组件用 <code>layer</code> 与 <code>order</code>{" "}

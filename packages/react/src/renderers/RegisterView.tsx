@@ -8,11 +8,20 @@ export function RegisterView({ register }: { register: ChipRegister }) {
   const totalBits =
     Math.max(...register.bits.map((field) => field.from), 0) + 1;
   const bitWidth = width / totalBits;
+  const fillFor = (access?: string) =>
+    access === "read-only"
+      ? "#dbeafe"
+      : access === "write-only"
+        ? "#fee2e2"
+        : access === "read-write" || access === "read-writeOnce"
+          ? "#dcfce7"
+          : "#dbeafe";
   return (
     <g className="chipcanvas__register">
       <text x={x} y={y - 26} className="chipcanvas__register-label">
         {register.label}
         {register.address ? ` @ ${register.address}` : ""}
+        {register.access ? ` · ${register.access}` : ""}
       </text>
       {register.bits.map((field) => {
         const left = x + (totalBits - 1 - field.from) * bitWidth;
@@ -26,7 +35,7 @@ export function RegisterView({ register }: { register: ChipRegister }) {
               y={y}
               width={cellWidth}
               height={40}
-              fill={field.color ?? "#eef2f7"}
+              fill={field.color ?? fillFor(field.access)}
             />
             <text
               x={centerX}
@@ -39,6 +48,11 @@ export function RegisterView({ register }: { register: ChipRegister }) {
             >
               {field.name}
             </text>
+            <title>
+              {[field.name, field.access, field.modifiedWriteValues]
+                .filter(Boolean)
+                .join(" · ")}
+            </title>
             {field.from === field.to ? (
               <text
                 x={left + cellWidth / 2}

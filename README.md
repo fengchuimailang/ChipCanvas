@@ -159,6 +159,8 @@ Use `onInspect` to open a selected run in `PpaDashboard` with its
 - `packages/themes` exports the blueprint, jade and graphite palettes.
 - `packages/importers` converts local CSV, SVD and Yosys JSON data to diagrams.
 - `packages/react` provides an interactive SVG canvas for React applications.
+- `packages/mcp` provides a local stdio MCP server for importing and inspecting
+  designs from AI clients without writing source files.
 - `examples/playground` is the executable architecture diagram example.
 - `docs` is the documentation site: quick start, API reference, and the live sample gallery.
 
@@ -185,7 +187,7 @@ export function Preview() {
 }
 ```
 
-The four modes are `text`, `icon`, `icon-text` and `detailed`. A component can override the canvas mode. Unknown names fall back to text. Custom icons accept an object containing a single SVG `path` string in a 24 × 24 coordinate system. Use `iconPosition: "top"` for stacked content. The theme controls the paper, block fill, strokes, text and accents. Data palettes and group colors remain independent.
+The four modes are `text`, `icon`, `icon-text` and `detailed`. A component can override the canvas mode. Unknown names fall back to text. Custom icons accept an object containing a single SVG `path` string in a 24 × 24 coordinate system. Use `iconPosition: "top"` for stacked content. The theme controls the paper, block fill, strokes, text and accents. Data palettes and group colors remain independent. Toolbar exports use the current SVG dimensions. Pass `exportOptions={{ scale: 3, background: "#101827" }}` to change PNG resolution and the paper color, or use `background: null` for a transparent PNG.
 
 Circuit symbols carry electrical connection points. For instance, a gate-level wire can use `source: { symbolId: "and0", pin: "y" }` and `target: { symbolId: "reg0", pin: "d" }`. Inspect the local pins via `symbols.and.pins` from `@chipcanvas/symbols`, or call `symbolPin(instance, name)` to resolve a position after local reflection and clockwise rotation. Omitting the pin preserves the center connection. Component endpoints also support a `side` in place of a pin.
 
@@ -245,9 +247,11 @@ const view = {
 };
 ```
 
-The legacy `connections` format remains supported. New designs can use `nets` with explicit component or port endpoint references and optional route points. A `route` is the full list of intermediate waypoints (a single point works): they are connected orthogonally in order and the path ends at the target endpoint; without a route the canvas draws a midpoint elbow.
+The legacy `connections` format remains supported. New designs can use `nets` with explicit component or port endpoint references and optional route points. A `route` lists intermediate waypoints. Even a single point works. Orthogonal wires visit each waypoint in order before reaching the target.
 
 Architecture links attach to facing block edges. Explicit pins and sides take precedence. A directed bus uses the same arrowhead size as a signal, including when selected. Set `arrow: false` on a connection or net to show an undirected bus.
+
+In the default and `architecture` views, automatic orthogonal wires keep their original path when it is clear. When the path crosses a visible component, the router tries to go around its bounding rectangle. Moving a block can reroute nearby wires even when neither endpoint moves. Explicit waypoints and curves retain their existing behavior. If space or the search budget runs out, the original path is kept. Wires can still cross other wires and labels. See the [OpenTitan routing comparison](docs/real-data-validation.md#架构图).
 
 Pinout (pin configuration) diagrams use the `package-2d` view kind: a group draws the package body and ports with a `pin` number render as numbered pin stubs on the body edge, with signal names outside.
 
@@ -267,7 +271,7 @@ const { positions } = layoutDiagram(diagram, {}, view);
 const wires = netGeometries(diagram, positions, view);
 ```
 
-`validateDiagram` reports duplicate IDs within collections, missing parents, cycles in groups or modules, invalid endpoints and unknown pin names. Each issue has a `code`, `path` and `id`. Validation is optional. Rendering skips wires with invalid endpoints, including misspelled pins. A wire without an explicit pin still uses the source's right midpoint and the target's left midpoint for orthogonal routes. Named pins work on both ends. `netGeometries` returns each visible wire's `net`, SVG `path` and `labelPoint`.
+`validateDiagram` reports duplicate IDs within collections, missing parents, cycles in groups or modules, invalid endpoints and unknown pin names. Each issue has a `code`, `path` and `id`. Validation is optional. Rendering skips wires with invalid endpoints, including misspelled pins. Named pins work on both ends. `netGeometries` returns each visible wire's `net`, SVG `path` and `labelPoint`.
 
 ## Navigating large diagrams
 
@@ -289,15 +293,27 @@ In the Playground, choose a local file. An optional module or peripheral name re
 ```ts
 import { importPinCsv, importSvd, importYosys } from "@chipcanvas/importers";
 
-const pins = importPinCsv("pin,label,side\n1,VIN,left\n2,VOUT,right");
+const pins = importPinCsv("pin,label,side,kind,direction,functions\n1,VIN,left,power,inout,VIN;ADC\n2,VOUT,right,signal,out,UART_TX");
 const bga = importPinCsv("row,col,label,kind\nA,1,GND,ground\nA,2,D0,signal");
 const timer = importSvd(xmlText, "TIM1");
 const architecture = importYosys(jsonText, "top");
 ```
 
-- **CSV** accepts UTF-8 with a header. Use positive pin numbers and optional left, bottom, right or top sides. Without sides the pins run down the left and up the right. BGA rows follow file order, columns sort numerically and kinds are signal, power, ground or nc. Include all row and column labels that should appear.
-- **CMSIS-SVD** supports peripheral aliases, numeric register and cluster arrays, absolute addresses, and fields using bitRange, lsb/msb or bitOffset/bitWidth. Unused bits are filled with Reserved. Inherited register and cluster definitions are not expanded. For large devices select a peripheral.
+- **CSV** accepts UTF-8 with a header. Use positive pin numbers and optional left, bottom, right or top sides. Package rows also accept `kind` (`signal`, `power`, `ground` or `nc`), `direction` (`in`, `out` or `inout`) and `functions`, separated by semicolons or pipes. Without sides the pins run down the left and up the right. BGA rows follow file order, columns sort numerically and kinds are signal, power, ground or nc. Include all row and column labels that should appear.
+- **CMSIS-SVD** supports peripheral aliases, numeric register and cluster arrays, absolute addresses, and fields using bitRange, lsb/msb or bitOffset/bitWidth. Register and cluster `derivedFrom` definitions are expanded, and access plus modified-write metadata is retained on the register and field model. Unused bits are filled with Reserved. For large devices select a peripheral.
 - **Yosys JSON** accepts `write_json` text or a parsed object. The selected module defaults to the top attribute or first module. The default view keeps instances as blocks. Pass `"rtl"` or `"gate-level"` as the third argument to `importYosys` to substitute recognized gates, arithmetic operators, multiplexers and positive-edge flip-flops. Unsupported instances keep their original pins. Shared bit IDs establish fan-out, endpoints group bus bits, and constants appear as sources. Unknown directions and undriven bits produce warnings. This view does not simulate logic or expand nested instances.
+
+### MCP server
+
+Run `pnpm test:mcp` to build and exercise the local MCP server. A client can
+start it with `node packages/mcp/dist/index.js`. See the [MCP setup guide](packages/mcp/README.md). The server keeps up to eight designs in
+memory per process and exposes import, inspect, search, structural trace,
+validation, layout preview, SVG rendering and JSON/SVG export tools. Supported
+inputs are ChipCanvas JSON, pin CSV, CMSIS-SVD, Yosys JSON, Verilog and SPICE.
+Verilog uses the local `CHIPCANVAS_YOSYS` executable and SPICE can optionally
+request a structural-only `CHIPCANVAS_NGSPICE` syntax check. The MCP server does
+not simulate, synthesize, run timing analysis or perform electrical-rule checks.
+Source paths are restricted to `CHIPCANVAS_MCP_ROOT`.
 
 ## Diagram kinds
 

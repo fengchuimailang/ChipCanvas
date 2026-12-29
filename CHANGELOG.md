@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 (development milestone)
+
+### Improved
+
+- Expanded CMSIS-SVD register and cluster `derivedFrom` definitions and retained access metadata for register fields.
+- Preserved pin kind, direction and alternate functions from package CSV imports, with pin search and semantic pin colors in the React canvas.
+- Added configurable PNG export scale and background handling through `exportOptions`.
+- Added a large-canvas browser performance attachment and coverage for pin search and imported metadata.
+- Added the local stdio `@chipcanvas/mcp` server with in-memory design sessions,
+  structural import for Verilog and SPICE, inspection and tracing tools, layout
+  previews, and standalone SVG/JSON export.
+
 ## 1.0.0 - 2026-12-29
 
 First stable release of the seven ChipCanvas libraries, the browser editor and PPA analysis site. The features developed in the v0.11 through v0.14 milestones ship together in this release. Existing diagram data and editor projects remain supported. Review the [upgrade guide](README.md#upgrading-from-v0x) for project validation, draft storage and module coverage checks.

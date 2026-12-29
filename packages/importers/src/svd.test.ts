@@ -31,6 +31,31 @@ test("SVD filters peripheral aliases and expands cluster arrays", () => {
     address: "0x4000101A",
   });
 });
+test("SVD expands register and cluster inheritance and keeps access metadata", () => {
+  const input = `<device><name>Derived</name><peripherals>
+    <peripheral><name>GPIO</name><baseAddress>0x40000000</baseAddress><registers>
+      <register access="read-write"><name>CTRL</name><addressOffset>0</addressOffset><fields>
+        <field access="read-only"><name>READY</name><bitOffset>0</bitOffset><bitWidth>1</bitWidth></field>
+      </fields></register>
+      <register derivedFrom="CTRL"><name>CTRL2</name><addressOffset>4</addressOffset></register>
+      <cluster><name>PORT%s</name><dim>1</dim><addressOffset>0x20</addressOffset>
+        <register><name>DATA</name><addressOffset>0</addressOffset></register>
+      </cluster>
+      <cluster derivedFrom="PORT%s"><name>PORTB</name><addressOffset>0x40</addressOffset></cluster>
+    </registers></peripheral></peripherals></device>`;
+  const { diagram, warnings } = importSvd(input);
+  expect(warnings).toEqual([]);
+  expect(diagram.registers).toMatchObject([
+    { label: "GPIO.CTRL", access: "read-write" },
+    { label: "GPIO.CTRL2", access: "read-write" },
+    { label: "GPIO.PORT0.DATA" },
+    { label: "GPIO.PORTB.DATA" },
+  ]);
+  expect(diagram.registers?.[1].bits.at(-1)).toMatchObject({
+    name: "READY",
+    access: "read-only",
+  });
+});
 test.each([
   "<x>",
   "<device/>",
