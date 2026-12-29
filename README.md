@@ -126,6 +126,8 @@ const view = {
 
 The legacy `connections` format remains supported. New designs can use `nets` with explicit component or port endpoint references and optional route points. A `route` is the full list of intermediate waypoints (a single point works): they are connected orthogonally in order and the path ends at the target endpoint; without a route the canvas draws a midpoint elbow.
 
+Architecture links attach to facing block edges. Explicit pins and sides take precedence. A directed bus uses the same arrowhead size as a signal, including when selected. Set `arrow: false` on a connection or net to show an undirected bus.
+
 Pinout (pin configuration) diagrams use the `package-2d` view kind: a group draws the package body and ports with a `pin` number render as numbered pin stubs on the body edge, with signal names outside.
 
 ```ts

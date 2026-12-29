@@ -27,7 +27,7 @@ import { Hierarchy } from "./renderers/Hierarchy.js";
 import { Background } from "./renderers/Background.js";
 import { SymbolView } from "./renderers/SymbolView.js";
 import { PortView } from "./renderers/PortView.js";
-import { NetView, NetLabel } from "./renderers/NetView.js";
+import { NetView, NetLabel, ArchitectureMarkers } from "./renderers/NetView.js";
 import { ComponentView } from "./renderers/ComponentView.js";
 
 export type ChipCanvasProps = {
@@ -163,7 +163,7 @@ function Canvas({
               geometry={geometry}
               active={active}
               arrowId={arrowId}
-              arrows={scene.view?.kind !== "application"}
+              kind={scene.view?.kind ?? "architecture"}
               onSelect={selectNet}
             />
           );
@@ -273,9 +273,19 @@ function Canvas({
     initialLayout.height + (view?.kind === "application" ? 48 : 96),
     480,
   );
-  const viewBox = diagram.groups?.length
-    ? `-140 0 ${viewWidth + 140} ${viewHeight}`
-    : `0 0 ${viewWidth} ${viewHeight}`;
+  // Architecture ports extend beyond their anchor by a lead and an external label.
+  let left = diagram.groups?.length ? -140 : 0;
+  let right = viewWidth;
+  if ((view?.kind ?? "architecture") === "architecture") {
+    for (const port of diagram.ports ?? []) {
+      const margin =
+        (port.pin === undefined ? 100 : 20) + port.label.length * 9;
+      if (port.side === "left") left = Math.min(left, port.position.x - margin);
+      if (port.side === "right")
+        right = Math.max(right, port.position.x + margin);
+    }
+  }
+  const viewBox = `${left} 0 ${right - left} ${viewHeight}`;
 
   return (
     <section
@@ -445,20 +455,28 @@ function Canvas({
         onLostPointerCapture={endPointer}
       >
         <defs>
-          <marker
-            id={arrowId}
-            viewBox="0 0 10 10"
-            refX="9"
-            refY="5"
-            markerWidth="7"
-            markerHeight="7"
-            orient="auto-start-reverse"
-          >
-            <path d="M 0 0 L 10 5 L 0 10 z" fill={palette?.line ?? "#364152"} />
-          </marker>
+          {(scene.view?.kind ?? "architecture") === "architecture" ? (
+            <ArchitectureMarkers id={arrowId} theme={palette} />
+          ) : (
+            <marker
+              id={arrowId}
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path
+                d="M 0 0 L 10 5 L 0 10 z"
+                fill={palette?.line ?? "#364152"}
+              />
+            </marker>
+          )}
         </defs>
         <rect
-          width={viewWidth}
+          x={left}
+          width={right - left}
           height={viewHeight}
           fill={palette?.paper ?? "#f8fafc"}
         />

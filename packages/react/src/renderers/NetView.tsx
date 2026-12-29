@@ -1,23 +1,66 @@
 import type { ChipTheme } from "@chipcanvas/themes";
 import { memo } from "react";
-import type { NetGeometry } from "@chipcanvas/core";
+import type { NetGeometry, ChipViewKind } from "@chipcanvas/core";
+
+const tones = ["data", "control", "active"] as const;
+function lineColor(tone: (typeof tones)[number], theme?: ChipTheme) {
+  if (tone === "active") return theme?.accent ?? "#2563eb";
+  return theme?.line ?? (tone === "control" ? "#364152" : "#111827");
+}
+
+// A marker in user units stays the same size on thick buses and traced nets.
+export function ArchitectureMarkers({
+  id,
+  theme,
+}: {
+  id: string;
+  theme?: ChipTheme;
+}) {
+  return (
+    <>
+      {tones.map((tone) => (
+        <marker
+          key={tone}
+          id={id + "-" + tone}
+          markerUnits="userSpaceOnUse"
+          markerWidth={12}
+          markerHeight={12}
+          viewBox="0 0 12 12"
+          refX={12}
+          refY={6}
+          orient="auto"
+        >
+          <path d="M0 0L12 6L0 12Z" fill={lineColor(tone, theme)} />
+        </marker>
+      ))}
+    </>
+  );
+}
 
 export const NetView = memo(function NetView({
   geometry: { net, path },
   active,
   arrowId,
-  arrows,
+  kind,
   theme,
   onSelect,
 }: {
   geometry: NetGeometry;
   active: boolean;
   arrowId: string;
-  arrows: boolean;
+  kind: ChipViewKind;
   theme?: ChipTheme;
   onSelect: (id: string) => void;
 }) {
-  const arrow = net.arrow ?? arrows;
+  const architecture = kind === "architecture";
+  const arrow =
+    net.arrow ?? (kind !== "application" && (architecture || !net.bus));
+  const tone = active
+    ? "active"
+    : net.kind === "clock" || net.kind === "reset"
+      ? "control"
+      : "data";
+  const marker = architecture ? arrowId + "-" + tone : arrowId;
   return (
     <g
       data-net-id={net.id}
@@ -31,15 +74,9 @@ export const NetView = memo(function NetView({
       <path
         d={path}
         fill="none"
-        stroke={
-          active
-            ? (theme?.accent ?? "#2563eb")
-            : net.kind === "clock" || net.kind === "reset"
-              ? (theme?.line ?? "#364152")
-              : (theme?.line ?? "#111827")
-        }
+        stroke={lineColor(tone, theme)}
         strokeWidth={net.bus ? 5 : active ? 3 : 2}
-        markerEnd={net.bus || !arrow ? undefined : `url(#${arrowId})`}
+        markerEnd={arrow ? `url(#${marker})` : undefined}
       />
     </g>
   );
