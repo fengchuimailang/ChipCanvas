@@ -80,7 +80,6 @@ export function stackSize(stack: ChipStack): { width: number; height: number } {
   };
 }
 
-/** 按组件声明的层级与顺序生成可预测的初始布局。 */
 export function pipelineSize(p: ChipPipeline) {
   const columns = p.rows.reduce((n, r) => Math.max(n, r.cycles.length), 0);
   const left = Math.max(
@@ -94,6 +93,7 @@ export function pipelineSize(p: ChipPipeline) {
     height: p.rows.length * 45 + 56,
   };
 }
+/** 按组件声明的层级与顺序生成可预测的初始布局。 */
 export function layoutDiagram(
   diagram: ChipDiagram,
   options: LayoutOptions = {},

@@ -105,6 +105,7 @@ export function WaferView({ data }: { data: ChipWafer }) {
       <g
         tabIndex={0}
         role="group"
+        className="chipcanvas__interactive"
         aria-label="Wafer dies"
         onKeyDown={(e) => keys(e, index, data.dies.length, set)}
       >
@@ -218,6 +219,7 @@ export function HeatmapView({ data }: { data: ChipHeatmap }) {
       <g
         tabIndex={0}
         role="group"
+        className="chipcanvas__interactive"
         aria-label={data.label}
         onKeyDown={(e) => {
           if (e.key === "ArrowUp" || e.key === "ArrowDown") {

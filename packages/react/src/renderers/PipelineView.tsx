@@ -48,7 +48,7 @@ export function PipelineView({ pipeline }: { pipeline: ChipPipeline }) {
             aria-label={`周期 ${i + 1}`}
             aria-pressed={active}
             tabIndex={0}
-            style={{ cursor: "pointer" }}
+            className="chipcanvas__interactive"
             onClick={() => select(i + 1)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
