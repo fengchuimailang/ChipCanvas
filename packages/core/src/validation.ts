@@ -1,3 +1,4 @@
+import { symbolPin } from "@chipcanvas/symbols";
 import type { ChipDiagram, ChipGroup, ChipNetEndpoint } from "./model.js";
 import { normalizeNets } from "./routing.js";
 
@@ -49,7 +50,7 @@ export function validEndpointShape(endpoint: ChipNetEndpoint) {
     [endpoint.componentId, endpoint.portId, endpoint.symbolId].filter(
       (id) => id !== undefined,
     ).length === 1 &&
-    (endpoint.pin === undefined || endpoint.componentId !== undefined)
+    (endpoint.pin === undefined || endpoint.portId === undefined)
   );
 }
 
@@ -80,7 +81,7 @@ export function validateDiagram(diagram: ChipDiagram): DiagramIssue[] {
   depths(diagram.modules ?? [], issues, "modules");
   const components = new Map(diagram.components.map((c) => [c.id, c]));
   const ports = new Set(diagram.ports?.map((p) => p.id));
-  const symbols = new Set(diagram.symbols?.map((s) => s.id));
+  const symbols = new Map(diagram.symbols?.map((s) => [s.id, s]));
   for (const net of nets) {
     for (const side of ["source", "target"] as const) {
       const endpoint = net[side];
@@ -96,7 +97,9 @@ export function validateDiagram(diagram: ChipDiagram): DiagramIssue[] {
         issues.push({ code: "invalid-endpoint", path, id });
       } else if (
         pin !== undefined &&
-        !components.get(id)?.pins?.some((p) => p.name === pin)
+        (symbolId !== undefined
+          ? !symbolPin(symbols.get(id)!, pin)
+          : !components.get(id)?.pins?.some((p) => p.name === pin))
       ) {
         issues.push({ code: "unknown-pin", path, id: pin });
       }

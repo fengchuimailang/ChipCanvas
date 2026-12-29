@@ -86,7 +86,11 @@ importers:
         specifier: ^7.2.2
         version: 7.3.8(@types/node@22.20.8)
 
-  packages/core: {}
+  packages/core:
+    dependencies:
+      '@chipcanvas/symbols':
+        specifier: workspace:*
+        version: link:../symbols
 
   packages/icons:
     devDependencies:
@@ -117,6 +121,9 @@ importers:
       '@chipcanvas/icons':
         specifier: workspace:*
         version: link:../icons
+      '@chipcanvas/symbols':
+        specifier: workspace:*
+        version: link:../symbols
       '@chipcanvas/themes':
         specifier: workspace:*
         version: link:../themes
@@ -127,6 +134,8 @@ importers:
       react:
         specifier: ^19.2.0
         version: 19.3.1
+
+  packages/symbols: {}
 
   packages/themes: {}
 

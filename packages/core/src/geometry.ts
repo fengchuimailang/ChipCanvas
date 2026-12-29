@@ -1,3 +1,4 @@
+import { symbolPin } from "@chipcanvas/symbols";
 import type {
   ChipDiagram,
   ChipView,
@@ -39,7 +40,7 @@ export function createNetGeometryResolver(
     viewComponents(diagram, view).map((c) => [c.id, c]),
   );
   const ports = new Map(diagram.ports?.map((p) => [p.id, p.position]));
-  const symbols = new Map(diagram.symbols?.map((s) => [s.id, s.position]));
+  const symbols = new Map(diagram.symbols?.map((s) => [s.id, s]));
 
   function resolve(
     endpoint: ChipNetEndpoint,
@@ -48,10 +49,16 @@ export function createNetGeometryResolver(
   ): ResolvedEndpoint | undefined {
     if (!validEndpointShape(endpoint)) return;
     if (endpoint.componentId === undefined) {
+      const symbol =
+        endpoint.symbolId !== undefined
+          ? symbols.get(endpoint.symbolId)
+          : undefined;
       const point =
         endpoint.portId !== undefined
           ? ports.get(endpoint.portId)
-          : symbols.get(endpoint.symbolId!);
+          : symbol && endpoint.pin !== undefined
+            ? symbolPin(symbol, endpoint.pin)
+            : symbol?.position;
       return point && { point, position: point };
     }
     const component = components.get(endpoint.componentId);

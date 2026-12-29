@@ -12,7 +12,7 @@ export type RenderMode = "text" | "icon" | "icon-text" | "detailed";
 
 export type ChipComponent = {
   /** Registry name or a custom 24 × 24 SVG path. */
-  icon?: string | {path:string};
+  icon?: string | { path: string };
   iconPosition?: "left" | "top";
   renderMode?: RenderMode;
   id: string;
@@ -32,20 +32,13 @@ export type ChipComponent = {
   initial?: boolean;
 };
 
-export type ChipSymbolKind =
-  | "resistor"
-  | "capacitor"
-  | "inductor"
-  | "ground"
-  | "terminal"
-  | "junction"
-  | "mux"
-  | "divider";
+export type ChipSymbolKind = import("@chipcanvas/symbols").SymbolKind;
 
 export type ChipSymbol = {
   id: string;
   kind: ChipSymbolKind;
   position: Point;
+  mirror?: "horizontal" | "vertical";
   rotation?: 0 | 90 | 180 | 270;
   label?: string;
   value?: string;
@@ -124,6 +117,8 @@ export type ChipViewKind =
   | "timing"
   | "fsm"
   | "stack-3d"
+  | "rtl"
+  | "gate-level"
   | "application";
 
 export type ChipBitField = {

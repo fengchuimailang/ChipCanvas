@@ -29,6 +29,7 @@
   "dependencies": {
     "@chipcanvas/core": "workspace:*",
     "@chipcanvas/icons": "workspace:*",
-    "@chipcanvas/themes": "workspace:*"
+    "@chipcanvas/themes": "workspace:*",
+    "@chipcanvas/symbols": "workspace:*"
   }
 }

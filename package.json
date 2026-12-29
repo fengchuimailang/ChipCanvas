@@ -9,7 +9,7 @@
     "dev": "pnpm --filter @chipcanvas/playground dev --host 0.0.0.0",
     "dev:docs": "pnpm --filter @chipcanvas/docs dev --host 0.0.0.0",
     "test": "pnpm -r test",
-    "benchmark": "pnpm --filter @chipcanvas/core build && node tests/benchmark.mjs",
+    "benchmark": "pnpm --filter @chipcanvas/core... build && node tests/benchmark.mjs",
     "test:pack": "node tests/package-smoke.mjs",
     "test:e2e": "playwright test",
     "typecheck": "pnpm build && pnpm -r typecheck && tsc -p tests/tsconfig.json"

@@ -1,3 +1,4 @@
+import { symbols, type SymbolDefinition } from "@chipcanvas/symbols";
 import { memo } from "react";
 import type { ChipSymbol } from "@chipcanvas/core";
 
@@ -9,6 +10,17 @@ export const SymbolView = memo(function SymbolView({
   symbol: ChipSymbol;
   traced?: boolean;
 }) {
+  const definition: SymbolDefinition = symbols[symbol.kind];
+  const extended = ![
+    "divider",
+    "mux",
+    "terminal",
+    "junction",
+    "ground",
+    "resistor",
+    "capacitor",
+    "inductor",
+  ].includes(symbol.kind);
   const rotation = symbol.rotation ?? 0;
   const side = symbol.labelSide ?? (rotation % 180 === 0 ? "top" : "right");
   const anchor =
@@ -18,31 +30,34 @@ export const SymbolView = memo(function SymbolView({
   const valueY = side === "top" ? -14 : side === "bottom" ? 42 : 12;
   return (
     <g
+      data-symbol-id={symbol.id}
       data-traced={traced || undefined}
       transform={`translate(${symbol.position.x} ${symbol.position.y})`}
     >
-      <g transform={`rotate(${rotation})`} className="chipcanvas__symbol">
+      <g
+        transform={`rotate(${rotation}) scale(${symbol.mirror === "horizontal" ? -1 : 1} ${symbol.mirror === "vertical" ? -1 : 1})`}
+        className="chipcanvas__symbol"
+      >
+        {extended && <path d={definition.path} />}
         {symbol.kind === "resistor" && (
           <>
             <rect x={-16} y={-8} width={32} height={16} fill="#f8fafc" />
-            <path d="M -24 0 H -16 M 16 0 H 24 M -16 0 L -12 -6 L -6 6 L 0 -6 L 6 6 L 12 -6 L 16 0" />
+            <path d={definition.path} />
           </>
         )}
         {symbol.kind === "capacitor" && (
           <>
             <rect x={-4} y={-9} width={8} height={18} fill="#f8fafc" />
-            <path d="M -24 0 H -3 M 3 0 H 24 M -3 -8 V 8 M 3 -8 V 8" />
+            <path d={definition.path} />
           </>
         )}
         {symbol.kind === "inductor" && (
           <>
             <rect x={-16} y={-9} width={32} height={10} fill="#f8fafc" />
-            <path d="M -24 0 H -16 M 16 0 H 24 M -16 0 A 4 4 0 0 1 -8 0 A 4 4 0 0 1 0 0 A 4 4 0 0 1 8 0 A 4 4 0 0 1 16 0" />
+            <path d={definition.path} />
           </>
         )}
-        {symbol.kind === "ground" && (
-          <path d="M 0 -14 V 0 M -10 0 H 10 M -6 6 H 6 M -2 12 H 2" />
-        )}
+        {symbol.kind === "ground" && <path d={definition.path} />}
         {symbol.kind === "terminal" && <circle r={5} fill="#ffffff" />}
         {symbol.kind === "junction" && (
           <circle r={3.5} className="chipcanvas__junction" />
@@ -50,13 +65,13 @@ export const SymbolView = memo(function SymbolView({
         {symbol.kind === "mux" && (
           <>
             <polygon points="-14,-20 14,-12 14,12 -14,20" fill="#f8fafc" />
-            <path d="M -14 -20 L 14 -12 L 14 12 L -14 20 Z" />
+            <path d={definition.path} />
           </>
         )}
         {symbol.kind === "divider" && (
           <>
             <rect x={-20} y={-14} width={40} height={28} fill="#f8fafc" />
-            <path d="M -20 -14 H 20 V 14 H -20 Z" />
+            <path d={definition.path} />
             <text
               x={0}
               y={5}
@@ -68,10 +83,15 @@ export const SymbolView = memo(function SymbolView({
           </>
         )}
       </g>
+      {definition.mark && (
+        <text y="4" fontSize="11" fontWeight="700" textAnchor="middle">
+          {definition.mark}
+        </text>
+      )}
       {symbol.label && (
         <text
-          x={labelX}
-          y={labelY}
+          x={extended ? labelX * 2.7 : labelX}
+          y={extended ? labelY * 1.4 : labelY}
           textAnchor={anchor}
           className="chipcanvas__symbol-label"
         >
@@ -80,8 +100,8 @@ export const SymbolView = memo(function SymbolView({
       )}
       {symbol.value && symbol.kind !== "divider" && (
         <text
-          x={labelX}
-          y={valueY}
+          x={extended ? labelX * 2.7 : labelX}
+          y={extended ? valueY * 1.65 : valueY}
           textAnchor={anchor}
           className="chipcanvas__symbol-label"
         >
