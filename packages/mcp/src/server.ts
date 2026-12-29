@@ -10,6 +10,13 @@ import { renderSvgMarkup } from "@chipcanvas/react/server";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { DesignStore } from "./store.js";
+import {
+  editProject,
+  operations,
+  checkRevision,
+  revise,
+  undoRedo,
+} from "./edit.js";
 import { summaryOf } from "./types.js";
 
 function jsonResult(value: unknown) {
@@ -139,6 +146,83 @@ export function createServer(store = new DesignStore()) {
       ).version,
     },
     { capabilities: { tools: {}, resources: {} } },
+  );
+
+  const guard = {
+    designId: z.string(),
+    revision: z.number().int().positive(),
+    apply: z
+      .boolean()
+      .optional()
+      .describe("Defaults to false for a preview. Set true to commit."),
+  };
+  server.registerTool(
+    "chipcanvas_create",
+    {
+      title: "Create a diagram",
+      description:
+        "Create a new isolated design, optionally with a batch of components, nets and layout. Returns designId and revision.",
+      inputSchema: z.object({
+        title: z.string().trim().min(1),
+        operations: operations.optional(),
+      }),
+    },
+    async ({ title, operations: batch }) => {
+      try {
+        const blank = { diagram: { title, connections: [], components: [] } };
+        const project = batch ? editProject(blank, batch) : blank;
+        const session = await store.import({
+          format: "chipcanvas-json",
+          sources: [{ content: JSON.stringify(project) }],
+        });
+        return jsonResult(summaryOf(session));
+      } catch (e) {
+        return errorResult(e);
+      }
+    },
+  );
+  server.registerTool(
+    "chipcanvas_edit",
+    {
+      title: "Preview or apply project changes",
+      description:
+        "Validate a batch atomically. First preview with apply=false. Repeat the same operations with the same revision and apply=true to commit. Removing a component also removes its wires.",
+      inputSchema: z.object({ ...guard, operations }),
+    },
+    async ({ designId, revision, operations: batch, apply = false }) => {
+      try {
+        const session = store.get(designId);
+        checkRevision(session, revision);
+        const project = editProject(session, batch);
+        const result = revise(session, revision, project, apply);
+        return jsonResult({
+          ...result,
+          placements: batch.some((op) => op.op === "layout")
+            ? project.view?.placements
+            : undefined,
+        });
+      } catch (e) {
+        return errorResult(e);
+      }
+    },
+  );
+  server.registerTool(
+    "chipcanvas_history",
+    {
+      title: "Undo or redo one revision",
+      description:
+        "Preview a step or apply it with apply=true. Revisions always increase, including undo and redo.",
+      inputSchema: z.object({ ...guard, action: z.enum(["undo", "redo"]) }),
+    },
+    async ({ designId, revision, action, apply = false }) => {
+      try {
+        return jsonResult(
+          undoRedo(store.get(designId), revision, action, apply),
+        );
+      } catch (e) {
+        return errorResult(e);
+      }
+    },
   );
 
   server.registerTool(

@@ -153,6 +153,64 @@ try {
   assert.equal(reread.contents[0].mimeType, "image/svg+xml");
   assert.equal(reread.contents[0].text, rendered.content[1].resource.text);
 
+  const created = await tool("create", {
+    title: "RV32",
+    operations: [
+      { op: "add_component", id: "cpu", label: "CPU", layer: 0 },
+      { op: "add_component", id: "ram", label: "RAM", layer: 1 },
+      {
+        op: "connect",
+        id: "bus",
+        source: { componentId: "cpu" },
+        target: { componentId: "ram" },
+        bus: true,
+      },
+      { op: "layout" },
+    ],
+  });
+  assert.equal(created.nets, 1);
+  const edit = {
+    designId: created.designId,
+    revision: created.revision,
+    operations: [{ op: "remove_component", id: "ram" }],
+  };
+  const preview = await tool("edit", edit);
+  assert.deepEqual(preview.changes.nets.removed, ["bus"]);
+  assert.equal(preview.applied, false);
+  assert.equal(
+    (
+      await call("edit", {
+        ...edit,
+        apply: true,
+        operations: [
+          ...edit.operations,
+          { op: "move", id: "gone", position: { x: 5, y: 8 } },
+        ],
+      })
+    ).isError,
+    true,
+  );
+  const commit = await tool("edit", { ...edit, apply: true });
+  assert.equal(commit.revision, 2);
+  assert.equal((await call("edit", { ...edit, apply: true })).isError, true);
+  const undo = await tool("history", {
+    designId: edit.designId,
+    revision: 2,
+    action: "undo",
+    apply: true,
+  });
+  assert.deepEqual(undo.changes.nets.added, ["bus"]);
+  assert.equal(
+    (
+      await tool("history", {
+        designId: edit.designId,
+        revision: 3,
+        action: "redo",
+        apply: true,
+      })
+    ).revision,
+    4,
+  );
   const exported = await request("tools/call", {
     name: "chipcanvas_export",
     arguments: { designId, format: "chipcanvas-json" },

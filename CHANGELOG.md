@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 (development milestone)
+
+- Added atomic MCP design creation and edits, layout changes, revision checks and undo/redo history.
+
 ## 1.1.0 (development milestone)
 
 ### Improved

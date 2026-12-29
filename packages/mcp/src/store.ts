@@ -131,6 +131,7 @@ export class DesignStore {
     const issues = validateDiagram(result.diagram);
     const session: DesignSession = {
       id: randomUUID(),
+      revision: 1,
       format,
       diagram: result.diagram,
       view: result.view,

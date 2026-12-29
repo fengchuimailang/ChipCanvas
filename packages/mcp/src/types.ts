@@ -22,6 +22,7 @@ export type SourceInput = {
 
 export type DesignSession = {
   id: string;
+  revision: number;
   format: DesignFormat;
   diagram: ChipDiagram;
   view?: ChipView;
@@ -48,6 +49,7 @@ export function summaryOf(session: DesignSession) {
   const { diagram, view } = session;
   return {
     designId: session.id,
+    revision: session.revision,
     format: session.format,
     title: diagram.title,
     viewKind: view?.kind,
