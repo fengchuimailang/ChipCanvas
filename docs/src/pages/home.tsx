@@ -1,3 +1,4 @@
+import { AgentPrompt } from "./mcp";
 import { useState } from "react";
 import { samples } from "../samples";
 import { diagram as wafer } from "../samples/wafer";
@@ -198,7 +199,7 @@ export function HomePage() {
       <div className="home-hero">
         <div className="home-intro">
           <div className="home-eyebrow">
-            <span>v1.3.0</span> 开源芯片设计可视化工具
+            <span>v1.4.0</span> 开源芯片设计可视化工具
           </div>
           <h1>
             看懂芯片架构，
@@ -217,6 +218,7 @@ export function HomePage() {
         </div>
         <Architecture />
       </div>
+      <AgentPrompt />
       <section className="home-examples">
         <header>
           <h2>探索示例</h2>

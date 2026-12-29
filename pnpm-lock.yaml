@@ -124,6 +124,9 @@ importers:
       '@chipcanvas/importers':
         specifier: workspace:*
         version: link:../importers
+      '@chipcanvas/ppa':
+        specifier: workspace:*
+        version: link:../ppa
       '@chipcanvas/react':
         specifier: workspace:*
         version: link:../react

@@ -6,6 +6,12 @@ Draw an SoC in the [editor](https://fengchuimailang.github.io/ChipCanvas/#/edito
 
 For this checkout, run `pnpm install --frozen-lockfile` and `pnpm dev:docs`. Open the printed URL and choose **编辑器** for local projects or **PPA 分析** for data exploration. The site uses local browser storage for editor drafts. Export a project file before clearing site data or moving to another device.
 
+## Use with an Agent
+
+[Connect ChipCanvas MCP](https://fengchuimailang.github.io/ChipCanvas/#/mcp) with Node.js 22 or later. The [standalone server](https://github.com/fengchuimailang/ChipCanvas/releases/download/v1.4.0/chipcanvas-mcp-standalone-1.4.0.tgz) includes the browser editor and PPA explorer.
+
+> 用 ChipCanvas MCP 画一个包含 CPU、SRAM 和 UART 的 SoC，自动布局并给我可编辑的链接。
+
 ## Development
 
 The tested development environment uses Node.js 22 and pnpm 10.28.2.
@@ -35,7 +41,7 @@ pnpm exec playwright install firefox webkit
 pnpm test:compat
 ```
 
-`pnpm test` runs unit tests for Core, PPA, importers, icons and symbols. `pnpm typecheck` builds all packages and apps once before checking types, including the tests. Use `pnpm build` for a production build alone. Run `pnpm test:pack` after building to check all package tarballs in a temporary consumer project.
+`pnpm test` runs unit tests for Core, PPA, importers, icons, symbols and MCP. `pnpm typecheck` builds all packages and apps once before checking types, including the tests. Use `pnpm build` for a production build alone. Run `pnpm test:pack` after building to check all package tarballs in a temporary consumer project.
 
 The Playwright suite starts both dev servers on ports 4181 and 4182. It checks interaction, downloads and all 27 Gallery screenshots in Chromium. After an intentional rendering change, review the visual differences before updating the affected baseline with `pnpm exec playwright test gallery -g tps62840 --update-snapshots=all` (replace the sample ID as needed).
 
@@ -61,13 +67,13 @@ export default function App() {
 }
 ```
 
-For React 18 or 19, download the [v1.0.0 package bundle](https://github.com/fengchuimailang/ChipCanvas/releases/download/v1.0.0/ChipCanvas-1.0.0.zip) from [GitHub Releases](https://github.com/fengchuimailang/ChipCanvas/releases/tag/v1.0.0). Extract it into your app directory and install the local packages together. Keep the tarballs alongside your lockfile when sharing the project.
+For React 18 or 19, download the [v1.4.0 package bundle](https://github.com/fengchuimailang/ChipCanvas/releases/download/v1.4.0/ChipCanvas-1.4.0.zip) from [GitHub Releases](https://github.com/fengchuimailang/ChipCanvas/releases/tag/v1.4.0). Extract it into your app directory and install the local packages together. Keep the tarballs alongside your lockfile when sharing the project.
 
 ```sh
-npm install ./ChipCanvas-1.0.0/packages/*.tgz
+npm install ./ChipCanvas-1.4.0/packages/*.tgz
 ```
 
-You can also build the v1.0.0 packages from this checkout. Build them with `pnpm build`. In a workspace app's package.json add `"@chipcanvas/react": "workspace:*"` to dependencies and run `pnpm install` at the repository root. Use React 18 or 19. The CSS import is required. For a standalone project, package all seven libraries and install the local tarballs together.
+You can also build the v1.4.0 packages from this checkout. Build them with `pnpm build`. In a workspace app's package.json add `"@chipcanvas/react": "workspace:*"` to dependencies and run `pnpm install` at the repository root. Use React 18 or 19. The CSS import is required. For a standalone project, package all seven libraries and install the local tarballs together.
 
 ```sh
 # From the repository root, after building
@@ -76,7 +82,7 @@ for name in core icons importers ppa react symbols themes; do
   pnpm --dir "packages/$name" pack --pack-destination "$PWD/artifacts"
 done
 # In a separate React project, point to the directory above
-npm install /path/to/ChipCanvas/artifacts/chipcanvas-*-1.0.0.tgz
+npm install /path/to/ChipCanvas/artifacts/chipcanvas-*-1.4.0.tgz
 ```
 
 ## PPA dashboard
@@ -307,7 +313,8 @@ const architecture = importYosys(jsonText, "top");
 
 Run `pnpm test:mcp` to build and exercise the local MCP server. A client can
 start it with `node packages/mcp/dist/index.js`. See the [MCP setup guide](packages/mcp/README.md). The server keeps up to eight designs in
-memory per process and exposes import, inspect, search, structural trace,
+memory per process. Use the 15 tools for creation, revisioned edits, undo/redo,
+browser sync, PPA exploration and comparison, import, inspection, search, structural trace,
 validation, layout preview, SVG rendering and JSON/SVG export tools. Supported
 inputs are ChipCanvas JSON, pin CSV, CMSIS-SVD, Yosys JSON, Verilog and SPICE.
 Verilog uses the local `CHIPCANVAS_YOSYS` executable and SPICE can optionally

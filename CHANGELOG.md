@@ -1,17 +1,20 @@
 # Changelog
 
-## 1.3.0 (development milestone)
+## 1.4.0 - 2026-12-29
 
-- Added an on-demand local browser editor with two-way MCP synchronization, revision previews and conflict handling.
+This release includes the 1.1 through 1.3 development milestones.
 
-## 1.2.0 (development milestone)
+### Added
 
+- Delivered a standalone Node.js MCP server and website onboarding with a copyable Agent prompt and client configuration.
+- Added PPA CSV and JSON import, constrained Pareto search, module coverage checks and baseline comparisons for up to four designs through MCP. Local charts open with the same filters and selections.
+- Added optional initial settings to the React PpaExplorer.
+- Added an on-demand local browser editor with two-way MCP synchronization, change previews and conflict handling.
 - Added atomic MCP design creation and edits, layout changes, revision checks and undo/redo history.
-
-## 1.1.0 (development milestone)
 
 ### Improved
 
+- Improved obstacle avoidance for architecture wires and added regression tests with OpenTitan geometry.
 - Expanded CMSIS-SVD register and cluster `derivedFrom` definitions and retained access metadata for register fields.
 - Preserved pin kind, direction and alternate functions from package CSV imports, with pin search and semantic pin colors in the React canvas.
 - Added configurable PNG export scale and background handling through `exportOptions`.

@@ -20,6 +20,9 @@ main > header,
   align-items: center;
   gap: 12px;
 }
+main > header {
+  margin-bottom: 16px;
+}
 main > header b {
   font-size: 21px;
   letter-spacing: -0.5px;

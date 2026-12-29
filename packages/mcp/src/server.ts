@@ -1,3 +1,5 @@
+import { registerPpa } from "./ppa.js";
+import { jsonResult, errorResult, page } from "./results.js";
 import { EditorBridge } from "./bridge.js";
 import { readFileSync } from "node:fs";
 import {
@@ -19,28 +21,6 @@ import {
   undoRedo,
 } from "./edit.js";
 import { summaryOf } from "./types.js";
-
-function jsonResult(value: unknown) {
-  return {
-    content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }],
-  };
-}
-
-function errorResult(error: unknown) {
-  const message = error instanceof Error ? error.message : String(error);
-  return { isError: true, content: [{ type: "text" as const, text: message }] };
-}
-
-function page<T>(items: T[], offset = 0, limit = 100) {
-  const safeOffset = Math.max(0, offset);
-  const safeLimit = Math.min(200, Math.max(1, limit));
-  return {
-    items: items.slice(safeOffset, safeOffset + safeLimit),
-    offset: safeOffset,
-    limit: safeLimit,
-    total: items.length,
-  };
-}
 
 function filterById<T extends { id?: string }>(items: T[], id?: string) {
   return id ? items.filter((item) => item.id === id) : items;
@@ -150,6 +130,7 @@ export function createServer(store = new DesignStore()) {
   );
 
   const bridge = new EditorBridge(store);
+  registerPpa(server, store.root, bridge);
   server.server.onclose = () => bridge.close();
   server.registerTool(
     "chipcanvas_open_editor",

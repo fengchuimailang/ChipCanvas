@@ -348,18 +348,33 @@ function Comparison({
 export type PpaExplorerProps = {
   report: PpaReport;
   onInspect?: (run: PpaVersion) => void;
+  initial?: {
+    objectives?: PpaObjectives;
+    constraints?: PpaConstraints;
+    onlyFront?: boolean;
+    versions?: string[];
+    baseline?: string;
+  };
 };
-export function PpaExplorer({ report, onInspect }: PpaExplorerProps) {
+export function PpaExplorer({ report, onInspect, initial }: PpaExplorerProps) {
   const { versions } = report;
-  const [projection, setProjection] = useState<Projection>("power-frequency");
-  const [joint, setJoint] = useState(false);
-  const [constraints, setConstraints] = useState<PpaConstraints>({});
-  const [onlyFront, setOnlyFront] = useState(false);
+  const [projection, setProjection] = useState<Projection>(
+    initial?.objectives && initial.objectives !== "ppa"
+      ? initial.objectives
+      : "power-frequency",
+  );
+  const [joint, setJoint] = useState(initial?.objectives === "ppa");
+  const [constraints, setConstraints] = useState<PpaConstraints>(
+    initial?.constraints ?? {},
+  );
+  const [onlyFront, setOnlyFront] = useState(initial?.onlyFront ?? false);
   const [selected, setSelected] = useState<string>();
   const [sort, setSort] = useState<PpaMetric>("powerMw");
-  const [baseline, setBaseline] = useState<string>();
+  const [baseline, setBaseline] = useState<string | undefined>(initial?.baseline);
   const [choices, setChoices] = useState(() =>
-    versions.slice(-3).map((v) => v.version),
+    initial?.versions
+      ? [...new Set(initial.versions)].slice(0, maxCompare)
+      : versions.slice(-3).map((v) => v.version),
   );
   const params = useMemo(() => {
     const fields = new Map<string, Set<string>>();

@@ -25,7 +25,7 @@ const editorProps: Row[] = [
 
 const ppaApi: Row[] = [
   { name: "compareModuleCoverage", type: "(runs: readonly PpaVersion[]) => { version, reference, missing, added }[]", description: "与首个方案逐一核对模块名，返回有差异的版本、参照版本及缺少和新增的模块。统计范围不同可能影响前沿判定。" },
-  { name: "PpaExplorer", type: "{ report: PpaReport, onInspect?: (run: PpaVersion) => void }", description: "按约束和设计参数筛选方案，查看 Pareto 前沿，最多同时对比四个方案。传入 onInspect 后可查看选中方案的明细。" },
+  { name: "PpaExplorer", type: "{ report: PpaReport, initial?: PpaExplorerProps['initial'], onInspect?: (run: PpaVersion) => void }", description: "按约束和设计参数筛选方案，查看 Pareto 前沿，最多同时对比四个方案。initial 可指定初始约束、目标、前沿筛选、候选版本和基准。传入 onInspect 后可查看选中方案的明细。" },
   { name: "filterDesigns", type: "(runs: readonly PpaVersion[], constraints?: PpaConstraints) => PpaVersion[]", description: "按 maxPowerMw、minFmaxMHz、maxAreaMm2 和 parameters 筛选，包含边界。导入时用 param. 前缀标记设计参数。" },
   { name: "paretoFront", type: "(runs: readonly PpaVersion[], objectives?: PpaObjectives) => PpaVersion[]", description: "默认 ppa 联合最小化功耗和面积、最大化 Fmax。也支持 power-frequency、area-frequency、area-power，保留并列最优方案和输入顺序。" },
   { name: "compareDesigns", type: "(runs: readonly PpaVersion[], baseline: PpaVersion)", description: "逐项返回 value、delta、percent 和 improved。差值为当前值减去基准值，基准为零时不计算百分比。" },

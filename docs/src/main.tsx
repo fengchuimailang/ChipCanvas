@@ -1,3 +1,4 @@
+import { McpPage } from "./pages/mcp";
 import { HomePage } from "./pages/home";
 import { IconsPage } from "./pages/icons";
 import { lazy, Suspense, StrictMode, useEffect, useState } from "react";
@@ -18,6 +19,7 @@ const routes = [
   { id: "icons", label: "图标库" },
   { id: "editor", label: "编辑器" },
   { id: "ppa", label: "PPA 分析" },
+  { id: "mcp", label: "MCP" },
 ];
 
 function currentRoute() {
@@ -66,6 +68,7 @@ function App() {
       <main className="shell__main">
         {route === "home" && <HomePage />}
         {route === "start" && <StartPage />}
+        {route === "mcp" && <McpPage />}
         {route === "api" && <ApiPage />}
         {route.split("/")[0] === "gallery" && (
           <GalleryPage key={route} sampleId={route.split("/")[1]} />

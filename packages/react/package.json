@@ -1,6 +1,6 @@
 {
   "name": "@chipcanvas/react",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Interactive SVG chip diagrams, project editor and PPA dashboards for React.",
   "license": "MIT",
   "homepage": "https://fengchuimailang.github.io/ChipCanvas/",

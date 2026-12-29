@@ -1,6 +1,6 @@
 import { CodeBlock } from "../code-block";
 
-const installCode = `git clone --branch v1.0.0 --depth 1 https://github.com/fengchuimailang/ChipCanvas.git
+const installCode = `git clone --branch v1.4.0 --depth 1 https://github.com/fengchuimailang/ChipCanvas.git
 cd ChipCanvas
 pnpm install --frozen-lockfile
 pnpm dev:docs`;
@@ -124,9 +124,10 @@ export function StartPage() {
 
       <p>在 <a href="#/gallery">Gallery</a> 查看示例和源码，在<a href="#/icons">图标库</a>为组件试用主题或下载 SVG。晶圆分选、热力图和流水线示例使用演示数据。</p>
       <p>在 <a href="#/ppa">PPA 分析</a> 查看各版本的功耗、最高频率和面积，或下载 CSV 与 JSON 示例并导入自己的数据。</p>
-      <h2>安装 v1.0.0</h2>
-      <p>已有 React 18 或 19 项目时，下载<a href="https://github.com/fengchuimailang/ChipCanvas/releases/download/v1.0.0/ChipCanvas-1.0.0.zip">组件包</a>，解压到应用根目录。在支持通配符的终端中运行以下命令，一次安装全部七个本地包。</p>
-      <CodeBlock code="npm install ./ChipCanvas-1.0.0/packages/*.tgz" />
+      <p>想让 Agent 帮你画图或分析 PPA？<a href="#/mcp">接入 ChipCanvas MCP</a>，复制一条指令即可开始。</p>
+      <h2>安装 v1.4.0</h2>
+      <p>已有 React 18 或 19 项目时，下载<a href="https://github.com/fengchuimailang/ChipCanvas/releases/download/v1.4.0/ChipCanvas-1.4.0.zip">组件包</a>，解压到应用根目录。在支持通配符的终端中运行以下命令，一次安装全部七个本地包。</p>
+      <CodeBlock code="npm install ./ChipCanvas-1.4.0/packages/*.tgz" />
       <h2>从源码运行</h2>
       <p>使用 Node.js 22 和 pnpm 10.28.2。运行以下命令启动本站，然后打开终端显示的地址。</p>
       <CodeBlock code={installCode} />

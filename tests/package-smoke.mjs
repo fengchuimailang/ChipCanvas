@@ -81,6 +81,31 @@ try {
     ],
     { cwd: tmp, stdio: "inherit" },
   );
+  // The Release CLI must work without access to the workspace or a registry.
+  const standalone = mkdtempSync(join(tmpdir(), "chipcanvas-standalone-"));
+  try {
+    execFileSync(
+      process.execPath,
+      ["packages/mcp/pack-standalone.mjs", standalone],
+      {
+        stdio: "inherit",
+      },
+    );
+    const [archive] = readdirSync(standalone);
+    execFileSync("tar", ["-xzf", archive], { cwd: standalone });
+    execFileSync(
+      process.execPath,
+      [
+        join(process.cwd(), "tests/mcp-smoke.mjs"),
+        "--",
+        process.execPath,
+        "package/dist/index.js",
+      ],
+      { cwd: standalone, stdio: "inherit", timeout: 45000 },
+    );
+  } finally {
+    rmSync(standalone, { recursive: true, force: true });
+  }
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

@@ -1,0 +1,82 @@
+.agent-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px 24px;
+  background: linear-gradient(112deg, #fff, #f7faff);
+  border: 1px solid #c5d8f4;
+  border-radius: 14px;
+  padding: 22px 26px;
+  color: #142e57;
+  font-size: 14px;
+}
+.agent-text {
+  flex: 1 1 450px;
+}
+.agent-text strong {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #2059bf;
+  font-size: 16px;
+}
+.agent-prompt .agent-text p {
+  color: inherit;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 8px 0 0;
+}
+.agent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+}
+.agent-actions button {
+  border: 1px solid #2159cc;
+  background: #2159cc;
+  color: #fff;
+  border-radius: 8px;
+  padding: 10px 16px;
+  min-width: 122px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+.agent-actions button:hover {
+  background: #1546ab;
+}
+.agent-prompt label,
+.agent-prompt textarea {
+  width: 100%;
+}
+.agent-prompt textarea {
+  display: block;
+  margin-top: 6px;
+  resize: vertical;
+}
+.mcp-guide a {
+  color: #1f56bb;
+}
+.mcp-guide {
+  overflow-wrap: anywhere;
+}
+.mcp-guide .agent-prompt {
+  margin-top: 22px;
+}
+.mcp-guide .agent-actions a {
+  display: none;
+}
+.mcp-guide pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .agent-prompt {
+    padding: 18px;
+  }
+  .agent-prompt .agent-text p {
+    font-size: 14px;
+  }
+}

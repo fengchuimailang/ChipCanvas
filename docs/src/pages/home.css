@@ -308,3 +308,6 @@
     font-size: 20px;
   }
 }
+.home .agent-prompt {
+  margin-bottom: clamp(28px, 3vw, 44px);
+}

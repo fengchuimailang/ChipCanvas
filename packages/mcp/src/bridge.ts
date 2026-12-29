@@ -6,7 +6,7 @@ import {
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
-import { parseEditorProject } from "@chipcanvas/react";
+import { parseEditorProject, type PpaExplorerProps } from "@chipcanvas/react";
 import { revise, undoRedo, historyStatus } from "./edit.js";
 import { DesignStore, MAX_BYTES } from "./store.js";
 import type { DesignSession } from "./types.js";
@@ -36,7 +36,16 @@ export class EditorBridge {
     });
   });
   constructor(private store: DesignStore) {}
-  async open(session: DesignSession) {
+  private reports = new Map<string, PpaExplorerProps>();
+  async openReport(props: PpaExplorerProps) {
+    await this.start();
+    const key = randomUUID();
+    this.reports.set(key, props);
+    if (this.reports.size > 8)
+      this.reports.delete(this.reports.keys().next().value!);
+    return this.origin + "/ppa#" + key;
+  }
+  private async start() {
     this.listening ??= new Promise<void>((resolve, reject) => {
       this.http.once("error", reject);
       this.http.listen(0, "127.0.0.1", () => {
@@ -49,6 +58,9 @@ export class EditorBridge {
       });
     });
     await this.listening;
+  }
+  async open(session: DesignSession) {
+    await this.start();
     const key = this.keys.get(session) ?? randomUUID();
     this.keys.set(session, key);
     return {
@@ -76,7 +88,7 @@ export class EditorBridge {
       return;
     }
     const url = new URL(req.url ?? "/", this.origin);
-    if (req.method === "GET" && url.pathname === "/") {
+    if (req.method === "GET" && ["/", "/ppa"].includes(url.pathname)) {
       res
         .writeHead(200, { "content-type": "text/html;charset=utf-8" })
         .end(html);
@@ -94,6 +106,18 @@ export class EditorBridge {
             : "text/css",
         })
         .end(data);
+      return;
+    }
+    if (req.method === "GET" && url.pathname === "/report") {
+      const key = req.headers.authorization?.match(/^Bearer ([\da-f-]+)$/)?.[1];
+      const props = key ? this.reports.get(key) : undefined;
+      if (!props) {
+        res.writeHead(403).end("报告已过期，请重新请求分析链接");
+        return;
+      }
+      res
+        .writeHead(200, { "content-type": "application/json" })
+        .end(JSON.stringify(props));
       return;
     }
     if (

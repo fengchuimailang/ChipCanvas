@@ -50,6 +50,7 @@ try {
   );
 
   const tools = await request("tools/list");
+  assert.equal(new Set(tools.tools.map((tool) => tool.name)).size, 15);
   assert.ok(tools.tools.some((tool) => tool.name === "chipcanvas_import"));
   assert.ok(tools.tools.some((tool) => tool.name === "chipcanvas_render"));
 
@@ -216,6 +217,79 @@ try {
     ).revision,
     4,
   );
+  const csv = [
+    "design,process,pvt,stage,workload,targetMHz,version,fmaxMHz,module,dynamicMw,leakageMw,areaMm2,param.Cache",
+    "Example,28,TT,route,MAC,1200,A,1200,CPU,10,0,1,32",
+    "Example,28,TT,route,MAC,1200,B,1300,CPU,11,1,1.2,32",
+    "Example,28,TT,route,MAC,1200,C,1250,CPU,11,2,1.3,32",
+    "Example,28,TT,route,MAC,1200,D,1250,CPU,9,0,1,16",
+  ].join("\n");
+  const { reportId } = await tool("ppa_import", { content: csv });
+  const explored = await tool("ppa_explore", {
+    reportId,
+    objectives: "ppa",
+    constraints: { maxPowerMw: 13, parameters: { Cache: "32" } },
+    onlyFront: true,
+    openInBrowser: true,
+  });
+  assert.equal(explored.feasible, 3);
+  assert.deepEqual(
+    explored.items.map((r) => r.version),
+    ["A", "B"],
+  );
+  const compared = await tool("ppa_compare", {
+    reportId,
+    baseline: "A",
+    versions: ["B"],
+    openInBrowser: true,
+  });
+  assert.equal(compared.comparisons[1].powerMw.percent, 20);
+  assert.equal(compared.comparisons[1].leakageMw.percent, undefined);
+  assert.equal(
+    (
+      await call("ppa_compare", {
+        reportId,
+        baseline: "missing",
+        versions: ["A"],
+      })
+    ).isError,
+    true,
+  );
+  const row = {
+    design: "SOC",
+    process: "28",
+    pvt: "TT",
+    stage: "route",
+    workload: "core",
+    targetMHz: 1000,
+    version: "A",
+    module: "CPU",
+    dynamicMw: 8,
+    leakageMw: 2,
+    areaMm2: 0.1,
+    fmaxMHz: 1000,
+  };
+  const incomplete = await tool("ppa_import", {
+    format: "json",
+    content: JSON.stringify([
+      row,
+      { ...row, module: "RAM" },
+      { ...row, version: "B" },
+    ]),
+  });
+  assert.equal(incomplete.coverageDifferences, 1);
+  assert.deepEqual(incomplete.sampleDifferences[0].missing, ["RAM"]);
+  assert.equal(
+    (
+      await call("ppa_import", {
+        content: JSON.stringify([
+          row,
+          { ...row, version: "C", stage: "other" },
+        ]),
+      })
+    ).isError,
+    true,
+  );
   const link = await tool("open_editor", { designId: fanout.designId });
   const address = new URL(link.url);
   assert.equal(address.hostname, "127.0.0.1");
@@ -240,6 +314,19 @@ try {
     try {
       const page = await browser.newPage();
       page.setDefaultTimeout(7000);
+      await page.goto(explored.url);
+      await expect(page.getByLabel("功耗上限")).toHaveValue("13");
+      await expect(page.getByLabel("三指标联合判定")).toBeChecked();
+      await expect(
+        page.getByRole("table", { name: "候选方案列表" }).locator("tbody tr"),
+      ).toHaveCount(2);
+      await page.getByText("查看明细").click();
+      await page.getByText(/返回设计空间/).click();
+      await page.goto(compared.url);
+      await expect(page.getByLabel("基准方案")).toHaveValue("A");
+      await expect(page.getByRole("table", { name: "指标差异" })).toContainText(
+        "+20.0%",
+      );
       await page.goto(link.url);
       const label = page.getByLabel("组件标签");
       const select = () => page.locator('[data-component-id="a"]').click();

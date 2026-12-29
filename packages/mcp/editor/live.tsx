@@ -1,3 +1,8 @@
+import {
+  PpaDashboard,
+  PpaExplorer,
+  type PpaExplorerProps,
+} from "@chipcanvas/react";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -240,4 +245,46 @@ function LiveEditor() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<LiveEditor />);
+function LivePpa() {
+  const [props, setProps] = useState<PpaExplorerProps>();
+  const [error, setError] = useState("");
+  const [version, setVersion] = useState<string>();
+  useEffect(() => {
+    fetch("/report", { headers: { authorization } })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(await res.text());
+        setProps(await res.json());
+      })
+      .catch((e) => setError(String(e)));
+  }, []);
+  return (
+    <main>
+      <header>
+        <b>ChipCanvas</b>
+        <span>Agent · PPA 设计空间</span>
+        <small>仅限本机</small>
+      </header>
+      {error && <p role="alert">{error}</p>}
+      {props && (
+        <>
+          <div hidden={!!version}>
+            <PpaExplorer {...props} onInspect={(r) => setVersion(r.version)} />
+          </div>
+          {version && (
+            <>
+              <section className="sync">
+                <button onClick={() => setVersion(undefined)}>
+                  ← 返回设计空间
+                </button>
+              </section>
+              <PpaDashboard report={props.report} defaultVersion={version} />
+            </>
+          )}
+        </>
+      )}
+    </main>
+  );
+}
+createRoot(document.getElementById("root")!).render(
+  location.pathname === "/ppa" ? <LivePpa /> : <LiveEditor />,
+);
