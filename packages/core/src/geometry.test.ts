@@ -203,3 +203,72 @@ it("refreshes only affected paths and safely drops and restores missing endpoint
   expect(resolve({ a: positions.a })).toEqual([initial[1]]);
   expect(resolve(positions)).toEqual(initial);
 });
+
+describe("architecture arrowheads", () => {
+  const blocks: ChipDiagram = {
+    ...diagram,
+    nets: [],
+    connections: [
+      { id: "link", source: "a", target: "b", bus: true, arrow: true },
+    ],
+  };
+  it("updates the entry face when the target moves behind or below the source", () => {
+    const resolve = createNetGeometryResolver(blocks, view);
+    const a = { x: 300, y: 200 };
+    const [reverse] = resolve({ a, b: { x: 20, y: 195 } });
+    expect(reverse.path).toBe("M 300 225 L 140 225");
+    expect(reverse.net.arrow).toBe(true);
+    expect(resolve({ a, b: { x: 280, y: 400 } })[0].path).toBe(
+      "M 340 250 L 340 400",
+    );
+    expect(resolve({ a, b: { x: 280, y: 50 } })[0].path).toBe(
+      "M 340 200 L 340 110",
+    );
+  });
+  it("enters perpendicular to a vertical target even with an offset bend", () => {
+    const data = {
+      ...blocks,
+      connections: [],
+      nets: [
+        {
+          id: "link",
+          source: { componentId: "a", side: "bottom" as const },
+          target: { componentId: "b", side: "top" as const },
+        },
+      ],
+    };
+    expect(netGeometries(data, positions, view)[0].path).toBe(
+      "M 50 65 L 50 82.5 L 360 82.5 L 360 100",
+    );
+    expect(
+      netGeometries(data, positions, {
+        ...view,
+        routes: { link: [{ x: 260, y: 80 }] },
+      })[0].path,
+    ).toBe("M 50 65 L 50 80 L 260 80 L 360 80 L 360 100");
+  });
+  it("approaches a fixed left pin from outside after dragging past its driver", () => {
+    const resolve = createNetGeometryResolver(diagram, view);
+    resolve(positions);
+    const moved = resolve({ a: { x: 350, y: 100 }, b: { x: 100, y: 100 } });
+    expect(moved[0].path).toBe(
+      "M 430 112 L 448 112 L 448 82 L 82 82 L 82 108 L 100 108",
+    );
+  });
+  it("keeps a visible final segment for ports flush with the block", () => {
+    const data: ChipDiagram = {
+      ...blocks,
+      ports: [
+        { id: "io", side: "left", label: "IO", position: { x: 10, y: 36 } },
+      ],
+      connections: [
+        { id: "in", source: "io", target: "a" },
+        { id: "out", source: "a", target: "io", arrow: false },
+      ],
+    };
+    const [input, output] = netGeometries(data, positions);
+    expect(input.path).toBe("M -8 36 L 10 36");
+    expect(output.path).toBe("M 10 36 L -8 36");
+    expect(output.net.arrow).toBe(false);
+  });
+});

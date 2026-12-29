@@ -17,6 +17,7 @@ export function normalizeNets(diagram: ChipDiagram): ChipNet[] {
     label: connection.label,
     kind: connection.kind,
     bus: connection.bus,
+    arrow: connection.arrow,
   }));
 }
 

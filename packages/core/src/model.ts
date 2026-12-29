@@ -52,6 +52,7 @@ export type ChipConnection = {
   label?: string;
   kind?: "data" | "control" | "clock" | "reset" | "power";
   bus?: boolean;
+  arrow?: boolean;
 };
 
 export type ChipNetEndpoint = {

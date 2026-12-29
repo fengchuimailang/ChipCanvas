@@ -17,7 +17,8 @@ type ResolvedEndpoint = {
   point: Point;
   position: Point;
   component?: ChipComponent;
-  pinned?: boolean;
+  side?: ChipNetEndpoint["side"];
+  portSide?: ChipNetEndpoint["side"];
 };
 
 /** Resolve each wire once. Invalid or hidden endpoints never fall back to another pin. */
@@ -39,7 +40,7 @@ export function createNetGeometryResolver(
   const components = new Map(
     viewComponents(diagram, view).map((c) => [c.id, c]),
   );
-  const ports = new Map(diagram.ports?.map((p) => [p.id, p.position]));
+  const ports = new Map(diagram.ports?.map((p) => [p.id, p]));
   const symbols = new Map(diagram.symbols?.map((s) => [s.id, s]));
 
   function resolve(
@@ -49,16 +50,22 @@ export function createNetGeometryResolver(
   ): ResolvedEndpoint | undefined {
     if (!validEndpointShape(endpoint)) return;
     if (endpoint.componentId === undefined) {
-      const symbol =
-        endpoint.symbolId !== undefined
-          ? symbols.get(endpoint.symbolId)
-          : undefined;
+      if (endpoint.portId !== undefined) {
+        const port = ports.get(endpoint.portId);
+        return (
+          port && {
+            point: port.position,
+            position: port.position,
+            portSide: port.side,
+          }
+        );
+      }
+      const symbol = symbols.get(endpoint.symbolId!);
+      if (!symbol) return;
       const point =
-        endpoint.portId !== undefined
-          ? ports.get(endpoint.portId)
-          : symbol && endpoint.pin !== undefined
-            ? symbolPin(symbol, endpoint.pin)
-            : symbol?.position;
+        endpoint.pin !== undefined
+          ? symbolPin(symbol, endpoint.pin)
+          : symbol.position;
       return point && { point, position: point };
     }
     const component = components.get(endpoint.componentId);
@@ -75,7 +82,7 @@ export function createNetGeometryResolver(
       return {
         component,
         position,
-        pinned: true,
+        side: endpoint.side,
         point: {
           x:
             position.x +
@@ -97,7 +104,7 @@ export function createNetGeometryResolver(
     return {
       component,
       position,
-      pinned: !!pin,
+      side: pin?.side,
       point: {
         x:
           position.x +
@@ -143,7 +150,10 @@ export function createNetGeometryResolver(
           ),
         };
       } else {
-        const points = routePoints(source.point, route, target.point);
+        const points =
+          !view || view.kind === "architecture"
+            ? architecturePoints(source, target, route)
+            : routePoints(source.point, route, target.point);
         geometry = {
           net,
           path: polylinePath(points),
@@ -156,6 +166,187 @@ export function createNetGeometryResolver(
     previous = positions;
     return result;
   };
+}
+
+type Side = NonNullable<ChipNetEndpoint["side"]>;
+
+function bounds({ component, position: { x, y } }: ResolvedEndpoint) {
+  return {
+    left: x,
+    top: y,
+    right: x + (component ? (component.width ?? 190) : 0),
+    bottom: y + (component ? (component.height ?? 92) : 0),
+  };
+}
+
+function vertical(side?: Side) {
+  return side === "top" || side === "bottom";
+}
+
+// Measure free space between rectangles, rather than the distance between
+// centers. This keeps stacked blocks connected through their top/bottom edges.
+function facing(
+  box: ReturnType<typeof bounds>,
+  other: ReturnType<typeof bounds>,
+): Side {
+  const dx = Math.max(other.left - box.right, box.left - other.right);
+  const dy = Math.max(other.top - box.bottom, box.top - other.bottom);
+  if (dy > dx) return other.top >= box.bottom ? "bottom" : "top";
+  return other.left >= box.right ? "right" : "left";
+}
+
+function anchor(
+  end: ResolvedEndpoint,
+  other: ResolvedEndpoint,
+  waypoint?: Point,
+) {
+  if (!end.component || end.side) return end;
+  const box = bounds(end);
+  const next = bounds(other);
+  const side = facing(
+    box,
+    waypoint
+      ? {
+          left: waypoint.x,
+          right: waypoint.x,
+          top: waypoint.y,
+          bottom: waypoint.y,
+        }
+      : next,
+  );
+  // Fan out from long blocks at the center of each smaller neighbor.
+  const contains = vertical(side)
+    ? next.left >= box.left && next.right <= box.right
+    : next.top >= box.top && next.bottom <= box.bottom;
+  const toward =
+    waypoint ??
+    (contains
+      ? other.side
+        ? other.point
+        : { x: (next.left + next.right) / 2, y: (next.top + next.bottom) / 2 }
+      : undefined);
+  // A port or a bend aligned with the face can connect straight to it.
+  const x =
+    toward && toward.x >= box.left && toward.x <= box.right
+      ? toward.x
+      : (box.left + box.right) / 2;
+  const y =
+    toward && toward.y >= box.top && toward.y <= box.bottom
+      ? toward.y
+      : (box.top + box.bottom) / 2;
+  const point = vertical(side) ? { x, y: box[side] } : { x: box[side], y };
+  return { ...end, side, point };
+}
+
+function outside(p: Point, side: Side) {
+  const step = side === "left" || side === "top" ? -18 : 18;
+  return vertical(side) ? { x: p.x, y: p.y + step } : { x: p.x + step, y: p.y };
+}
+
+function facesPoint({ point, side }: ResolvedEndpoint, next: Point) {
+  switch (side) {
+    case "left":
+      return next.x < point.x;
+    case "right":
+      return next.x > point.x;
+    case "top":
+      return next.y < point.y;
+    case "bottom":
+      return next.y > point.y;
+    default:
+      return true;
+  }
+}
+
+// A fixed pin may face away from the other block after a drag. Run a
+// short lead out from each face and join them around the two rectangles.
+function detour(a: ResolvedEndpoint, b: ResolvedEndpoint) {
+  const start = a.side ? outside(a.point, a.side) : a.point;
+  const end = b.side ? outside(b.point, b.side) : b.point;
+  const first = bounds(a),
+    last = bounds(b);
+  const left = Math.min(first.left, last.left) - 18;
+  const right = Math.max(first.right, last.right) + 18;
+  const top = Math.min(first.top, last.top) - 18;
+  const bottom = Math.max(first.bottom, last.bottom) + 18;
+  const x = start.x + end.x < left + right ? left : right;
+  const y = start.y + end.y < top + bottom ? top : bottom;
+  const fromY = vertical(a.side ?? b.side),
+    toY = vertical(b.side ?? a.side);
+  const bends = [start, fromY ? { x, y: start.y } : { x: start.x, y }];
+  if (fromY !== toY) bends.push({ x, y });
+  bends.push(toY ? { x, y: end.y } : { x: end.x, y }, end);
+  return routePoints(a.point, bends, b.point);
+}
+
+function architecturePoints(
+  source: ResolvedEndpoint,
+  target: ResolvedEndpoint,
+  route?: Point[],
+) {
+  const a = anchor(source, target, route?.[0]);
+  const b = anchor(target, source, route?.at(-1));
+  const start = a.point,
+    end = b.point;
+  const fromY = vertical(a.side ?? b.side),
+    toY = vertical(b.side ?? a.side);
+  if (route?.length) {
+    const first = route[0],
+      last = route[route.length - 1];
+    // Keep every control point, but make the final leg normal to the face.
+    const bends = [...route];
+    if (fromY) bends.unshift({ x: start.x, y: first.y });
+    if (!toY) bends.push({ x: last.x, y: end.y });
+    return routePoints(start, bends, end);
+  }
+  if (start.x === end.x && start.y === end.y) {
+    if (
+      source.component &&
+      source.component === target.component &&
+      !source.side &&
+      !target.side
+    ) {
+      const box = bounds(source);
+      return routePoints(
+        { x: box.right, y: start.y },
+        [
+          { x: box.right + 20, y: box.top - 20 },
+          { x: (box.left + box.right) / 2, y: box.top - 20 },
+        ],
+        { x: (box.left + box.right) / 2, y: box.top },
+      );
+    }
+    // A port placed flush against a component has only its external lead
+    // available for drawing the arrow.
+    if (source.portSide && target.component)
+      return [outside(start, source.portSide), end];
+    if (target.portSide && source.component)
+      return [start, outside(end, target.portSide)];
+  }
+  if (
+    (source.side && !facesPoint(a, end)) ||
+    (target.side && !facesPoint(b, start))
+  )
+    return detour(a, b);
+  if (fromY !== toY) {
+    const elbow = fromY ? { x: start.x, y: end.y } : { x: end.x, y: start.y };
+    return routePoints(start, [elbow], end);
+  }
+  if (!source.side && !target.side && (start.x === end.x || start.y === end.y))
+    return [start, end];
+  if (fromY) {
+    if (start.x === end.x) return [start, end];
+    const y = (start.y + end.y) / 2;
+    return routePoints(
+      start,
+      [
+        { x: start.x, y },
+        { x: end.x, y },
+      ],
+      end,
+    );
+  }
+  return routePoints(start, undefined, end);
 }
 
 function componentBoundaryPoint(
@@ -189,10 +380,10 @@ function curveGeometry(
   const width = source.component.width ?? 190;
   const height = source.component.height ?? 92;
   if (source.component.id === target.component.id) {
-    const start = source.pinned
+    const start = source.side
       ? source.point
       : { x: sourcePosition.x + width * 0.68, y: sourcePosition.y };
-    const end = target.pinned
+    const end = target.side
       ? target.point
       : { x: sourcePosition.x + width * 0.32, y: sourcePosition.y };
     const control1 = { x: start.x + 26, y: start.y - 64 };
@@ -211,10 +402,10 @@ function curveGeometry(
     x: targetPosition.x + (target.component.width ?? 190) / 2,
     y: targetPosition.y + (target.component.height ?? 92) / 2,
   };
-  const start = source.pinned
+  const start = source.side
     ? source.point
     : componentBoundaryPoint(sourcePosition, source.component, targetCenter);
-  const end = target.pinned
+  const end = target.side
     ? target.point
     : componentBoundaryPoint(targetPosition, target.component, sourceCenter);
   const dx = targetCenter.x - sourceCenter.x;
