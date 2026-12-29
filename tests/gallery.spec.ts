@@ -21,6 +21,8 @@ const ids = [
   "timing-spi",
   "fsm-uart",
   "stack-3d",
+  "rtl",
+  "half-adder",
 ];
 
 for (const id of ids) {

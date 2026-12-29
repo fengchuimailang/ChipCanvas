@@ -143,8 +143,11 @@ export function layoutDiagram(
     bottom: group.position.y + group.height,
   }));
   const extraBounds: { right: number; bottom: number }[] = [];
-  for (const { position } of diagram.symbols ?? [])
-    extraBounds.push({ right: position.x + 32, bottom: position.y + 44 });
+  for (const { position, kind, label, value } of diagram.symbols ?? [])
+    extraBounds.push({
+      right: position.x + 32,
+      bottom: position.y + (label || value ? 44 : kind === "ground" ? 14 : 32),
+    });
   if (diagram.symbols?.length && !visible.length)
     for (const { position, side, label } of diagram.ports ?? [])
       extraBounds.push({

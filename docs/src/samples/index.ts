@@ -1,3 +1,7 @@
+import * as half_adder from "./half-adder";
+import half_adderSource from "./half-adder.ts?raw";
+import * as rtl from "./rtl";
+import rtlSource from "./rtl.ts?raw";
 import type { ChipDiagram, ChipView, ChipViewKind } from "@chipcanvas/react";
 import * as pinout8 from "./pinout-8";
 import * as qfp16 from "./qfp-16";
@@ -152,5 +156,25 @@ export const samples: GallerySample[] = [
     diagram: stack3d.diagram,
     view: stack3d.view,
     source: stack3dSource,
+  },
+  {
+    id: "rtl",
+    name: "RTL 数据通路",
+    kind: "rtl",
+    description:
+      "乘加单元通过选择器切换运算结果和旁路数据，在时钟上升沿写入寄存器。",
+    diagram: rtl.diagram,
+    view: rtl.view,
+    source: rtlSource,
+  },
+  {
+    id: "half-adder",
+    name: "半加器门级图",
+    kind: "gate-level",
+    description:
+      "输入 A 和 B 分别接入异或门与与门，输出和位 SUM 与进位 CARRY。",
+    diagram: half_adder.diagram,
+    view: half_adder.view,
+    source: half_adderSource,
   },
 ];

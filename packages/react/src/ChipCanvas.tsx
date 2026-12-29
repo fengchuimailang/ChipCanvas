@@ -268,7 +268,7 @@ function Canvas({
   );
   const viewHeight = Math.max(
     view?.viewport?.height ?? 0,
-    initialLayout.height + 96,
+    initialLayout.height + (view?.kind === "application" ? 48 : 96),
     480,
   );
   const viewBox = diagram.groups?.length
