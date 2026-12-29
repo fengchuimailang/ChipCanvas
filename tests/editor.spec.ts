@@ -53,4 +53,20 @@ test.describe("editor MVP", () => {
     await editor.getByRole("button", { name: "删除组件" }).click();
     await expect(added).toHaveCount(0);
   });
+
+  test("supports toolbar keyboard shortcuts", async ({ page }) => {
+    const editor = page.locator(".chipcanvas-editor");
+    await page.keyboard.press("l");
+    await expect(editor.getByRole("button", { name: "连线" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await page.keyboard.press("v");
+    await expect(editor.getByRole("button", { name: "选择" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await page.keyboard.press("a");
+    await expect(editor.locator('[data-component-id^="block-"]')).toHaveCount(1);
+  });
 });

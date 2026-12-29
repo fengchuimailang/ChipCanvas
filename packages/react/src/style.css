@@ -459,13 +459,120 @@ details.cc-picker {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 8px;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 8px;
+  border: 1px solid #d9e1ec;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 4px 14px rgb(35 61 96 / 7%);
+}
+.chipcanvas-editor__toolbar-left,
+.chipcanvas-editor__toolbar-right,
+.chipcanvas-editor__tool-group {
+  display: flex;
+  align-items: center;
+}
+.chipcanvas-editor__toolbar-left { gap: 8px; min-width: 0; }
+.chipcanvas-editor__toolbar-right {
+  min-width: 0;
+  gap: 8px;
+  margin-left: auto;
+  padding: 0 8px;
+}
+.chipcanvas-editor__tool-group {
+  gap: 2px;
+  padding: 3px;
   border: 1px solid #dbe3ed;
   border-radius: 10px;
-  background: #fff;
+  background: #f1f5f9;
 }
-.chipcanvas-editor__toolbar button,
+.chipcanvas-editor__toolbar-divider {
+  width: 1px;
+  height: 25px;
+  background: #dbe3ed;
+}
+.chipcanvas-editor__icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+.chipcanvas-editor__tool:first-child .chipcanvas-editor__icon { fill: currentColor; stroke-width: 0; }
+.chipcanvas-editor__tool,
+.chipcanvas-editor__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.chipcanvas-editor__tool {
+  min-width: 82px;
+  padding: 0 9px;
+  color: #64748b;
+  background: transparent;
+}
+.chipcanvas-editor__tool:hover {
+  color: #294f89;
+  background: #e6eef9;
+}
+.chipcanvas-editor__tool:focus-visible,
+.chipcanvas-editor__add:focus-visible,
+.chipcanvas-editor__delete:focus-visible {
+  outline: 3px solid rgb(47 103 187 / 28%);
+  outline-offset: 2px;
+}
+.chipcanvas-editor__tool.active {
+  color: #174ea6;
+  border-color: #b8cff2;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(35 61 96 / 12%);
+}
+.chipcanvas-editor__tool kbd {
+  min-width: 17px;
+  padding: 2px 4px;
+  border: 1px solid #dbe3ed;
+  border-radius: 4px;
+  color: #94a3b8;
+  background: #f8fafc;
+  font: 10px ui-monospace, SFMono-Regular, Menlo, monospace;
+  line-height: 1;
+}
+.chipcanvas-editor__add {
+  padding: 0 12px;
+  color: #fff;
+  border-color: #2457a6;
+  background: #2f67bb;
+  box-shadow: 0 2px 5px rgb(36 87 166 / 22%);
+}
+.chipcanvas-editor__add:hover {
+  border-color: #1d4f9b;
+  background: #275da9;
+}
+.chipcanvas-editor__status-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+.chipcanvas-editor__status-dot.is-connect {
+  background: #2f67bb;
+  box-shadow: 0 0 0 4px rgb(47 103 187 / 12%);
+}
 .chipcanvas-editor__delete {
   border: 1px solid #cbd8e7;
   border-radius: 6px;
@@ -476,17 +583,13 @@ details.cc-picker {
   font-size: 12px;
   padding: 6px 9px;
 }
-.chipcanvas-editor__toolbar button.active {
-  border-color: #3157a4;
-  background: #e8f0ff;
-  color: #1d4ed8;
-  font-weight: 700;
-}
 .chipcanvas-editor__status {
   min-width: 0;
-  margin-left: auto;
-  color: #64748b;
+  overflow: hidden;
+  color: #475569;
   font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .chipcanvas-editor__body {
   display: grid;
@@ -515,6 +618,10 @@ details.cc-picker {
 .chipcanvas-editor__panel input[type="color"] { height:32px; padding:3px; }
 .chipcanvas-editor__delete { border-color:#f3b5b5; color:#b91c1c; }
 @media (max-width: 760px) {
+  .chipcanvas-editor__toolbar { align-items: stretch; }
+  .chipcanvas-editor__toolbar-left { width: 100%; }
+  .chipcanvas-editor__toolbar-right { width: 100%; margin-left: 0; padding: 0 4px 3px; }
+  .chipcanvas-editor__tool { flex: 1; }
+  .chipcanvas-editor__add { margin-left: auto; }
   .chipcanvas-editor__body { grid-template-columns: 1fr; }
-  .chipcanvas-editor__status { width:100%; margin-left:0; }
 }
