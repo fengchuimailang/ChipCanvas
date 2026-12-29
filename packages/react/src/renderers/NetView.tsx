@@ -1,3 +1,4 @@
+import type { ChipTheme } from "@chipcanvas/themes";
 import { memo } from "react";
 import type { NetGeometry } from "@chipcanvas/core";
 
@@ -6,12 +7,14 @@ export const NetView = memo(function NetView({
   active,
   arrowId,
   arrows,
+  theme,
   onSelect,
 }: {
   geometry: NetGeometry;
   active: boolean;
   arrowId: string;
   arrows: boolean;
+  theme?: ChipTheme;
   onSelect: (id: string) => void;
 }) {
   const arrow = net.arrow ?? arrows;
@@ -30,10 +33,10 @@ export const NetView = memo(function NetView({
         fill="none"
         stroke={
           active
-            ? "var(--cc-accent,#2563eb)"
+            ? (theme?.accent ?? "#2563eb")
             : net.kind === "clock" || net.kind === "reset"
-              ? "var(--cc-line,#364152)"
-              : "var(--cc-line,#111827)"
+              ? (theme?.line ?? "#364152")
+              : (theme?.line ?? "#111827")
         }
         strokeWidth={net.bus ? 5 : active ? 3 : 2}
         markerEnd={net.bus || !arrow ? undefined : `url(#${arrowId})`}

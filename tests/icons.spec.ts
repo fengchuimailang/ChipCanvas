@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 test("pick an icon, switch theme and restore", async ({ page }) => {
   const errors: string[] = [];
@@ -17,6 +18,12 @@ test("pick an icon, switch theme and restore", async ({ page }) => {
   await expect(cpu.locator("rect")).toHaveCSS("fill", "rgb(207, 245, 230)");
   await page.getByLabel("显示模式").selectOption("icon");
   await expect(cpu.locator("text")).toHaveCount(0);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button",{name:"导出 SVG"}).click();
+  const svg = await readFile(await (await download).path(), "utf8");
+  expect(svg).toContain('data-icon="hbm"');
+  expect(svg).toContain("fill: rgb(207, 245, 230)");
+  expect(svg).toContain("stroke: rgb(18, 56, 49)");
   await page.getByText("恢复外观").click();
   await expect(cpu.locator("[data-icon=cpu]")).toBeVisible();
   expect(errors).toEqual([]);

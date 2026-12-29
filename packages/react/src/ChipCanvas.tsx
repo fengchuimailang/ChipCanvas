@@ -158,6 +158,7 @@ function Canvas({
                 selected.has(net.target.componentId));
           return (
             <NetView
+              theme={palette}
               key={net.id}
               geometry={geometry}
               active={active}
@@ -211,6 +212,7 @@ function Canvas({
       </g>
     ),
     [
+      palette,
       renderMode,
       contentId,
       arrowId,
