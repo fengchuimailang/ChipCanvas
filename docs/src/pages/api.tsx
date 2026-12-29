@@ -12,6 +12,13 @@ const canvasProps: Row[] = [
   { name: "onViewChange", type: "(view: ChipView) => void", description: "位置变化同步出的完整视图，供持久化。" },
 ];
 
+const editorProps: Row[] = [
+  { name: "diagram", type: "ChipDiagram", description: "必填。编辑器当前编辑的设计数据。" },
+  { name: "view", type: "ChipView", description: "可选。用于恢复组件位置和连线路径。" },
+  { name: "onDiagramChange", type: "(diagram: ChipDiagram) => void", description: "组件属性、组件增删或建立连线后回调，宿主可以持久化新的设计数据。" },
+  { name: "onViewChange", type: "(view: ChipView) => void", description: "拖动组件或画布视图变化时回调。" },
+];
+
 const modelTypes: Row[] = [
   { name: "ChipDiagram", type: "type", description: "title；components、connections 必填；modules/groups/ports/nets/symbols/registers/ballMaps/timing/stacks/pipeline/wafer/heatmap/packageSection/views 可选。" },
   { name: "ChipComponent", type: "type", description: "id/label/layer 必填；icon 可以是图标名称或 { path }，iconPosition 可选 left 或 top。order/position/width/height/group/description/color/moduleId 可选。position 优先于自动布局。pins 在矩形边内印引脚名；labelPlacement: top 时标题置于矩形上方。shape: state 渲染椭圆状态节点（FSM），initial: true 加双圈标记初态。" },
@@ -95,12 +102,13 @@ export function ApiPage() {
     <article className="doc">
       <h1>API 参考</h1>
       <p>
-        <code>@chipcanvas/react</code> 导出画布 ChipCanvas、独立选择器 IconPicker 和带外观预览的 AppearanceStudio。数据模型和布局函数见 <code>@chipcanvas/core</code>。
+        <code>@chipcanvas/react</code> 导出画布 ChipCanvas、MVP 编辑器 DiagramEditor、独立选择器 IconPicker 和带外观预览的 AppearanceStudio。数据模型和布局函数见 <code>@chipcanvas/core</code>。
       </p>
       <p>
         <code>@chipcanvas/icons</code> 提供 icons、categories 和 findIcon，React 组件位于 <code>@chipcanvas/icons/react</code>。<code>@chipcanvas/themes</code> 提供配色。<code>@chipcanvas/symbols</code> 的 symbols 保存路径和本地引脚坐标，symbolPin(instance, name) 返回变换后的画布坐标。
       </p>
       <ReferenceTable caption="ChipCanvasProps" rows={canvasProps} />
+      <ReferenceTable caption="DiagramEditorProps" rows={editorProps} />
       <ReferenceTable caption="核心类型（@chipcanvas/core）" rows={modelTypes} />
       <ReferenceTable caption="纯函数（@chipcanvas/core）" rows={coreFunctions} />
       <h2>数据流</h2>

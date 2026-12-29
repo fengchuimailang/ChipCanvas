@@ -1,4 +1,9 @@
 export { ChipCanvas, type ChipCanvasProps } from "./ChipCanvas.js";
+export {
+  DiagramEditor,
+  type DiagramEditorProps,
+  type EditorTool,
+} from "./DiagramEditor.js";
 export type {
   PackageSection,
   PackageRow,

@@ -2,7 +2,7 @@ import { StrictMode, useState } from "react";
 import { ImportFile } from "./ImportFile";
 import type { ImportResult } from "@chipcanvas/importers";
 import { createRoot } from "react-dom/client";
-import { AppearanceStudio } from "@chipcanvas/react";
+import { AppearanceStudio, DiagramEditor } from "@chipcanvas/react";
 import "@chipcanvas/react/style.css";
 import "./playground.css";
 import {
@@ -13,9 +13,9 @@ import {
 } from "./diagrams";
 
 function App() {
-  const [example, setExample] = useState<"complex" | "simple" | "import">(
-    "complex",
-  );
+  const [example, setExample] = useState<
+    "complex" | "simple" | "editor" | "import"
+  >("complex");
   const [last, setLast] = useState<ImportResult>();
   const [revision, setRevision] = useState(0);
   const imported = example === "import" ? last : undefined;
@@ -44,6 +44,13 @@ function App() {
         >
           PicoSoC 示例
         </button>
+        <button
+          type="button"
+          className={example === "editor" ? "active" : ""}
+          onClick={() => setExample("editor")}
+        >
+          编辑器 MVP
+        </button>
         {last && (
           <button
             type="button"
@@ -67,13 +74,21 @@ function App() {
           <pre>{imported.warnings.join("\n")}</pre>
         </details>
       )}
-      <AppearanceStudio
-        key={example + revision}
-        diagram={
-          imported?.diagram ?? (isComplex ? complexDiagram : simpleDiagram)
-        }
-        view={imported?.view ?? (isComplex ? complexView : architectureView)}
-      />
+      {example === "editor" ? (
+        <DiagramEditor
+          key={revision}
+          diagram={simpleDiagram}
+          view={architectureView}
+        />
+      ) : (
+        <AppearanceStudio
+          key={example + revision}
+          diagram={
+            imported?.diagram ?? (isComplex ? complexDiagram : simpleDiagram)
+          }
+          view={imported?.view ?? (isComplex ? complexView : architectureView)}
+        />
+      )}
     </main>
   );
 }
