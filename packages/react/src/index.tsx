@@ -1,5 +1,10 @@
 export { ChipCanvas, type ChipCanvasProps } from "./ChipCanvas.js";
 export type {
+  PackageSection,
+  PackageRow,
+  PackagePart,
+  BondWire,
+  ChipletOptions,
   ChipWafer,
   WaferDie,
   WaferBin,

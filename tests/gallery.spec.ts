@@ -33,6 +33,9 @@ const ids = [
   "thermal",
   "power-density",
   "congestion",
+  "chiplet",
+  "package-section",
+  "bonding",
 ];
 
 for (const id of ids) {

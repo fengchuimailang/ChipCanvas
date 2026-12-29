@@ -16,3 +16,4 @@ export {
 } from "./trace.js";
 export * from "./fabric.js";
 export * from "./maps.js";
+export * from "./packaging.js";

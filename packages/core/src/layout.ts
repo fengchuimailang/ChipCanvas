@@ -1,3 +1,4 @@
+import { sectionOrigin, sectionGeometry } from "./packaging.js";
 import { mapOrigin, mapSize } from "./maps.js";
 import type {
   ChipDiagram,
@@ -182,6 +183,11 @@ export function layoutDiagram(
       right: map.position.x + size.width,
       bottom: map.position.y + size.height,
     });
+  }
+  if (diagram.packageSection) {
+    const { x, y } = diagram.packageSection.position ?? sectionOrigin;
+    const { width, height } = sectionGeometry(diagram.packageSection);
+    extraBounds.push({ right: x + width, bottom: y + height });
   }
   for (const map of [diagram.wafer, diagram.heatmap]) {
     if (!map) continue;

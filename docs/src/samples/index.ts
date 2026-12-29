@@ -1,3 +1,9 @@
+import * as bonding from "./bonding";
+import bondingSource from "./bonding.ts?raw";
+import * as package_section from "./package-section";
+import package_sectionSource from "./package-section.ts?raw";
+import * as chiplet from "./chiplet";
+import chipletSource from "./chiplet.ts?raw";
 import * as congestion from "./congestion";
 import congestionSource from "./congestion.ts?raw";
 import * as power_density from "./power-density";
@@ -294,5 +300,35 @@ export const samples: GallerySample[] = [
     diagram: congestion.diagram,
     view: congestion.view,
     source: congestionSource,
+  },
+  {
+    id: "chiplet",
+    name: "Chiplet 俯视图",
+    kind: "chiplet",
+    description:
+      "硅中介层上的两块计算裸片通过 UCIe 互连。每块计算裸片连接一个 HBM 堆栈。",
+    diagram: chiplet.diagram,
+    view: chiplet.view,
+    source: chipletSource,
+  },
+  {
+    id: "package-section",
+    name: "先进封装剖面",
+    kind: "package-section",
+    description:
+      "三块裸片通过微凸点连接中介层，铜色竖线表示 TSV。下方依次为凸点、封装基板和焊球。",
+    diagram: package_section.diagram,
+    view: package_section.view,
+    source: package_sectionSource,
+  },
+  {
+    id: "bonding",
+    name: "引线键合图",
+    kind: "bonding",
+    description:
+      "堆叠裸片通过铜色键合线连接到基板。每根线可独立设置起点、终点和弧高。",
+    diagram: bonding.diagram,
+    view: bonding.view,
+    source: bondingSource,
   },
 ];

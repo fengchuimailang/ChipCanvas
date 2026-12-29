@@ -1,3 +1,4 @@
+import { PackageView } from "./PackageView.js";
 import { WaferView, HeatmapView } from "./Maps.js";
 import { PipelineView } from "./PipelineView.js";
 import { memo } from "react";
@@ -57,6 +58,7 @@ export const Background = memo(function Background({
       {(diagram.ballMaps ?? []).map((map) => (
         <BallMapView key={map.id} map={map} />
       ))}
+      {diagram.packageSection && <PackageView data={diagram.packageSection} />}
       {diagram.wafer && <WaferView data={diagram.wafer} />}
       {diagram.heatmap && <HeatmapView data={diagram.heatmap} />}
       {diagram.pipeline && <PipelineView pipeline={diagram.pipeline} />}

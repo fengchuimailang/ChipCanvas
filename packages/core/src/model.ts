@@ -118,6 +118,9 @@ export type ChipViewKind =
   | "timing"
   | "fsm"
   | "stack-3d"
+  | "chiplet"
+  | "package-section"
+  | "bonding"
   | "wafer"
   | "heatmap"
   | "pipeline"
@@ -252,6 +255,7 @@ export type ChipDiagram = {
   nets?: ChipNet[];
   registers?: ChipRegister[];
   ballMaps?: ChipBallMap[];
+  packageSection?: import("./packaging.js").PackageSection;
   wafer?: import("./maps.js").ChipWafer;
   heatmap?: import("./maps.js").ChipHeatmap;
   pipeline?: ChipPipeline;
