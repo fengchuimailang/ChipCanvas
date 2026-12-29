@@ -1,9 +1,26 @@
 import { useMemo, useState } from "react";
-import { categories, icons, type IconName } from "@chipcanvas/icons";
+import { categories, findIcon, icons, type IconName } from "@chipcanvas/icons";
 import { ChipIcon } from "@chipcanvas/icons/react";
 import { themes, type ThemeName } from "@chipcanvas/themes";
 import type { RenderMode } from "@chipcanvas/core";
 import { ChipCanvas, type ChipCanvasProps } from "./ChipCanvas.js";
+
+function IconDownload({ name }: { name: string }) {
+  const icon = findIcon(name);
+  if (!icon) return null;
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+    icon.path +
+    '"/></svg>';
+  return (
+    <a
+      download={name + ".svg"}
+      href={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)}
+    >
+      下载单个 SVG
+    </a>
+  );
+}
 
 export function IconPicker({
   value,
@@ -14,16 +31,22 @@ export function IconPicker({
 }) {
   const [filter, setFilter] = useState("");
   const [category, setCategory] = useState("");
-  const matches = (Object.keys(icons) as IconName[]).filter((name) => {
-    const item = icons[name];
-    return (
-      (!category || category === item.category) &&
-      [name, item.label, item.category, categories[item.category]]
-        .join(" ")
-        .toLowerCase()
-        .includes(filter.trim().toLowerCase())
-    );
-  });
+  const matches = (Object.keys(icons) as IconName[])
+    .sort(
+      (a, b) =>
+        Object.keys(categories).indexOf(icons[a].category) -
+        Object.keys(categories).indexOf(icons[b].category),
+    )
+    .filter((name) => {
+      const item = icons[name];
+      return (
+        (!category || category === item.category) &&
+        [name, item.label, item.category, categories[item.category]]
+          .join(" ")
+          .toLowerCase()
+          .includes(filter.trim().toLowerCase())
+      );
+    });
   return (
     <>
       <div className="cc-picker__controls">
@@ -77,7 +100,7 @@ export function AppearanceStudio({
   const [target, setTarget] = useState(diagram.components[0]?.id);
   const [overrides, assign] = useState<Record<string, IconName>>({});
   const [theme, setTheme] = useState<ThemeName | "">("");
-  const [mode, setMode] = useState<RenderMode>("detailed");
+  const [mode, setMode] = useState<RenderMode>(props.renderMode ?? "detailed");
   const preview = useMemo(
     () => ({
       ...diagram,
@@ -129,13 +152,18 @@ export function AppearanceStudio({
               type="button"
               onClick={() => {
                 assign({});
-                setMode("detailed");
+                setMode(props.renderMode ?? "detailed");
                 setTheme("");
               }}
             >
               恢复外观
             </button>
-            {typeof icon === "string" && <code>icon: "{icon}"</code>}
+            {typeof icon === "string" && (
+              <>
+                <code>icon: "{icon}"</code>
+                <IconDownload name={icon} />
+              </>
+            )}
           </div>
           <IconPicker
             value={typeof icon === "string" ? icon : undefined}
@@ -152,7 +180,8 @@ export function AppearanceStudio({
         renderMode={mode}
         theme={theme || props.theme}
         onComponentClick={(c) => {
-          setTarget(c.id);
+          if (diagram.components.some((item) => item.id === c.id))
+            setTarget(c.id);
           props.onComponentClick?.(c);
         }}
       />

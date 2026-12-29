@@ -238,3 +238,10 @@ body {
     padding: 6px;
   }
 }
+@media (max-width: 850px) {
+  .gallery__list {
+    max-height: 190px;
+    overflow-y: auto;
+    align-content: start;
+  }
+}

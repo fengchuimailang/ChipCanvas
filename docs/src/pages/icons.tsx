@@ -3,13 +3,29 @@ import { CodeBlock } from "../code-block";
 const diagram: ChipDiagram = {
   title: "Edge accelerator",
   components: [
-    { id: "cpu", label: "Control", description: "RV32", icon: "cpu", layer: 0 },
-    { id: "dma", label: "DMA", description: "128 bit", icon: "dma", layer: 1 },
+    {
+      id: "cpu",
+      label: "Control",
+      description: "RV32",
+      icon: "cpu",
+      color: "#cfe5fd",
+      layer: 0,
+    },
+    {
+      id: "dma",
+      label: "DMA",
+      description: "128 bit",
+      icon: "dma",
+      color: "#cdeae5",
+      layer: 1,
+    },
     {
       id: "array",
       label: "Compute",
       description: "8 × 8 MAC",
       icon: "npu",
+      color: "#e3dafa",
+      position: { x: 648, y: 116 },
       layer: 2,
     },
     {
@@ -17,13 +33,29 @@ const diagram: ChipDiagram = {
       label: "Scratchpad",
       description: "512 KiB",
       icon: "sram",
+      color: "#f8e3bc",
       layer: 1,
     },
   ],
-  connections: [
-    { id: "start", source: "cpu", target: "dma" },
-    { id: "data", source: "dma", target: "array" },
-    { id: "weights", source: "ram", target: "array" },
+  connections: [],
+  nets: [
+    {
+      id: "start",
+      source: { componentId: "cpu" },
+      target: { componentId: "dma" },
+    },
+    {
+      id: "data",
+      source: { componentId: "dma" },
+      target: { componentId: "array", side: "top" },
+      route: [{ x: 743, y: 94 }],
+    },
+    {
+      id: "weights",
+      source: { componentId: "ram" },
+      target: { componentId: "array", side: "bottom" },
+      route: [{ x: 743, y: 228 }],
+    },
   ],
 };
 export function IconsPage() {
