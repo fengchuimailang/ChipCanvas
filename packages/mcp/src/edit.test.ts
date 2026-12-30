@@ -1,3 +1,4 @@
+import { renderSvgMarkup } from "@chipcanvas/react/server";
 import { expect, test } from "vitest";
 import { editProject, revise, undoRedo } from "./edit.js";
 import { DesignStore } from "./store.js";
@@ -59,4 +60,25 @@ test("undo before a new commit clears redo and rejects outdated revisions", asyn
   expect(() => revise(session, 1, next, true)).toThrow("版本已变化");
   expect(revise(session, 3, next, true).canRedo).toBe(false);
   expect(() => undoRedo(session, 4, "redo", true)).toThrow("没有可重做");
+});
+
+test("static exports preserve view colors and deleting a component unlinks its legend", () => {
+  const legend = {
+    id: "power",
+    title: "Power",
+    type: "categorical" as const,
+    position: { x: 1200, y: 30 },
+    items: [{ label: "Core", color: "#ddaabb", componentIds: ["a", "b"] }],
+  };
+  const withLegend = {
+    ...project,
+    view: { ...project.view, legends: [legend] },
+  };
+  const { markup, width } = renderSvgMarkup({ ...withLegend, theme: "jade" });
+  expect(width).toBeGreaterThan(1300);
+  expect(markup).toContain('data-legend-id="power"');
+  expect(markup).toContain('data-legend-color="#ddaabb"');
+  const next = editProject(withLegend, [{ op: "remove_component", id: "a" }]);
+  expect(next.view?.legends?.[0].items[0].componentIds).toEqual(["b"]);
+  expect(legend.items[0].componentIds).toEqual(["a", "b"]);
 });

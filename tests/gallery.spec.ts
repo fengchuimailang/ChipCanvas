@@ -13,6 +13,7 @@ const ids = [
   "qfp-16",
   "tps62840",
   "picosoc",
+  "tms570",
   "clock-tree",
   "power-tree",
   "memory-map",
@@ -45,6 +46,9 @@ for (const id of ids) {
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
     });
+    // Fit the full portrait example below the sticky site header.
+    if (id === "tms570")
+      await page.setViewportSize({ width: 1280, height: 2100 });
     await page.goto("/#/gallery");
     await expect(page.locator(".gallery__list button")).toHaveCount(ids.length);
     await page.locator(`button[data-sample-id="${id}"]`).click();

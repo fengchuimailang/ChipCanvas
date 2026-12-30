@@ -52,7 +52,7 @@ export type ChipConnection = {
   label?: string;
   kind?: "data" | "control" | "clock" | "reset" | "power";
   bus?: boolean;
-  arrow?: boolean;
+  arrow?: boolean | "both";
 };
 
 export type ChipNetEndpoint = {
@@ -71,7 +71,9 @@ export type ChipNet = {
   kind?: "data" | "control" | "clock" | "reset" | "power";
   width?: number;
   bus?: boolean;
-  arrow?: boolean;
+  arrow?: boolean | "both";
+  /** Branches sharing a physical bus are highlighted together. */
+  busId?: string;
   curve?: boolean;
   route?: Point[];
 };
@@ -100,6 +102,8 @@ export type ChipPort = {
   label: string;
   side: "left" | "right" | "top" | "bottom";
   pin?: number;
+  /** Label next to the endpoint, rotated on top/bottom edges. */
+  compact?: boolean;
   position: Point;
   color?: string;
   /** Electrical role used by pinout renderers and importers. */
@@ -263,7 +267,27 @@ export type ChipPlacement = {
   visible?: boolean;
 };
 
+export type ChipLegendItem = {
+  label: string;
+  color: string;
+  /** Explicit view-local color binding for categorical legends. */
+  componentIds?: string[];
+  line?: "solid" | "dashed" | "bus" | "arrow" | "both";
+  symbol?: "dot" | "ring" | "diamond" | "cross";
+};
+
+export type ChipLegend = {
+  id: string;
+  title?: string;
+  type: "categorical" | "line" | "gradient" | "symbol";
+  position: Point;
+  visible?: boolean;
+  columns?: number;
+  items: ChipLegendItem[];
+};
+
 export type ChipView = {
+  legends?: ChipLegend[];
   id: string;
   label?: string;
   kind: ChipViewKind;

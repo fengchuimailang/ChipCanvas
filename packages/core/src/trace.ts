@@ -36,6 +36,12 @@ export function traceSignals(
     const list = adjacency.get(key) ?? [];
     list.push(net);
     adjacency.set(key, list);
+    if (net.arrow === "both") {
+      const reverseKey = endpointKey(net[to])!;
+      const reverse = adjacency.get(reverseKey) ?? [];
+      reverse.push({ ...net, source: net.target, target: net.source });
+      adjacency.set(reverseKey, reverse);
+    }
   }
   const queue = [...seeds],
     seen = new Set<string>();

@@ -18,3 +18,5 @@ export * from "./fabric.js";
 export * from "./maps.js";
 export * from "./packaging.js";
 export { projectChanges } from "./changes.js";
+export * from "./legend.js";
+export * from "./interfaces.js";

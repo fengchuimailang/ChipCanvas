@@ -1,3 +1,4 @@
+import * as tms570 from "../../../examples/playground/src/tms570";
 import type { ChipDiagram, ChipView, EditorProject } from "@chipcanvas/react";
 import * as clock from "../samples/clock-tree";
 import * as mesh from "../samples/noc-mesh";
@@ -80,6 +81,7 @@ export const templates = {
     diagram: initialDiagram,
     view: initialView,
   },
+  tms570: { name: "TMS570 安全 MCU", hint: "电源域图例和密集端口", ...tms570 },
   clock: {
     name: "时钟树",
     hint: "PLL、分频和时钟域",

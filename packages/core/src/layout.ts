@@ -1,3 +1,4 @@
+import { legendSize } from "./legend.js";
 import { sectionOrigin, sectionGeometry } from "./packaging.js";
 import { mapOrigin, mapSize } from "./maps.js";
 import type {
@@ -159,6 +160,14 @@ export function layoutDiagram(
     bottom: group.position.y + group.height,
   }));
   const extraBounds: { right: number; bottom: number }[] = [];
+  for (const legend of view?.legends ?? []) {
+    if (legend.visible === false) continue;
+    const size = legendSize(legend);
+    extraBounds.push({
+      right: legend.position.x + size.width,
+      bottom: legend.position.y + size.height,
+    });
+  }
   for (const { position, kind, label, value } of diagram.symbols ?? [])
     extraBounds.push({
       right: position.x + 32,

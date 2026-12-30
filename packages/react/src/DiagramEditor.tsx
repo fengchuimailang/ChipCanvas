@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { normalizeNets } from "@chipcanvas/core";
+import { LegendPanel } from "./LegendPanel.js";
+import {
+  bindLegendItem,
+  normalizeNets,
+  type ChipLegend,
+  type ChipLegendItem,
+} from "@chipcanvas/core";
 import type {
   ChipComponent,
   ChipConnection,
@@ -85,6 +91,12 @@ function removeComponent(diagram: ChipDiagram, id: string): ChipDiagram {
   return {
     ...diagram,
     components: diagram.components.filter((component) => component.id !== id),
+    views: diagram.views?.map((v) =>
+      v.legends ? { ...v, legends: bindLegendItem(v.legends, id) } : v,
+    ),
+    ports: diagram.ports?.map((port) =>
+      port.componentId === id ? { ...port, componentId: undefined } : port,
+    ),
     connections: diagram.connections.filter(
       (connection) => connection.source !== id && connection.target !== id,
     ),
@@ -129,7 +141,7 @@ function removeConnection(diagram: ChipDiagram, id: string): ChipDiagram {
 type HistoryEntry = {
   before: EditorSnapshot;
   after: EditorSnapshot;
-  kind: "diagram" | "view";
+  kind: "diagram" | "view" | "legend";
 };
 
 function ToolbarIcon({ name }: { name: "cursor" | "plus" | "link" }) {
@@ -166,6 +178,8 @@ function ToolbarIcon({ name }: { name: "cursor" | "plus" | "link" }) {
 
 function PropertyPanel({
   component,
+  legends,
+  onBind,
   net,
   onChange,
   onConnectionChange,
@@ -173,6 +187,8 @@ function PropertyPanel({
   onDeleteConnection,
 }: {
   component?: ChipComponent;
+  legends: ChipLegend[];
+  onBind: (item?: ChipLegendItem) => void;
   net?: ChipNet;
   onChange: (update: Partial<ChipComponent>) => void;
   onConnectionChange: (update: ConnectionUpdate) => void;
@@ -245,6 +261,16 @@ function PropertyPanel({
           />
           <span>显示箭头</span>
         </label>
+        <label className="chipcanvas-editor__check">
+          <input
+            type="checkbox"
+            checked={net.arrow === "both"}
+            onChange={(e) =>
+              onConnectionChange({ arrow: e.target.checked ? "both" : true })
+            }
+          />
+          双向箭头
+        </label>
         <button
           type="button"
           className="chipcanvas-editor__delete"
@@ -255,6 +281,14 @@ function PropertyPanel({
       </aside>
     );
   if (!component) return null;
+  const choices = legends.flatMap((l) =>
+    l.type === "categorical"
+      ? l.items.map((item) => ({ item, title: l.title || l.id }))
+      : [],
+  );
+  const binding = choices.findIndex((c) =>
+    c.item.componentIds?.includes(component.id),
+  );
   return (
     <aside className="chipcanvas-editor__panel" aria-label="属性面板">
       <div className="chipcanvas-editor__panel-heading">
@@ -278,12 +312,29 @@ function PropertyPanel({
           onChange={(event) => onChange({ description: event.target.value })}
         />
       </label>
+      {!!choices.length && (
+        <label>
+          关联图例
+          <select
+            value={binding}
+            onChange={(e) => onBind(choices[+e.target.value]?.item)}
+          >
+            <option value={-1}>使用组件颜色</option>
+            {choices.map(({ item, title }, i) => (
+              <option key={i} value={i}>
+                {title} · {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label>
-        颜色
+        {binding >= 0 ? "颜色（由图例设置）" : "颜色"}
         <input
           aria-label="组件颜色"
           type="color"
-          value={component.color ?? "#df913c"}
+          disabled={binding >= 0}
+          value={choices[binding]?.item.color ?? component.color ?? "#df913c"}
           onChange={(event) => onChange({ color: event.target.value })}
         />
       </label>
@@ -341,6 +392,7 @@ function EditorSession({
   const [projectMessage, setProjectMessage] = useState("");
   const projectInput = useRef<HTMLInputElement>(null);
   const [tool, setTool] = useState<EditorTool>("select");
+  const [editingLegends, setEditingLegends] = useState(false);
   const [selectedId, setSelectedId] = useState<string>();
   const [selectedNetId, setSelectedNetId] = useState<string>();
   const [connectionSource, setConnectionSource] = useState<string>();
@@ -412,7 +464,27 @@ function EditorSession({
     onDiagramChange?.(next);
   }
 
+  function changeView(next: ChipView) {
+    const legendEdit = next.legends !== view?.legends;
+    recordSnapshot(
+      { diagram, view: next },
+      legendEdit ? "legend" : "view",
+      !legendEdit,
+    );
+    internalView.current = next;
+    setView(next);
+    onViewChange?.(next);
+  }
+
+  function changeLegends(legends: ChipLegend[]) {
+    changeView({
+      ...(view ?? { id: "default", kind: "architecture", placements: {} }),
+      legends,
+    });
+  }
+
   function clickComponent(component: ChipComponent) {
+    setEditingLegends(false);
     setSelectedId(component.id);
     setSelectedNetId(undefined);
     canvasProps.onComponentClick?.(component);
@@ -427,12 +499,14 @@ function EditorSession({
   }
 
   function clickNet(net: ChipNet) {
+    setEditingLegends(false);
     setSelectedId(undefined);
     setSelectedNetId(net.id);
     canvasProps.onNetClick?.(net);
   }
 
   function addBlock() {
+    setEditingLegends(false);
     const id = nextComponentId(diagram);
     const position: Point = {
       x: 80 + (diagram.components.length % 4) * 220,
@@ -522,6 +596,7 @@ function EditorSession({
     setConnectionSource(undefined);
     setTool("select");
     applySnapshot(next);
+    setEditingLegends(false);
     setProjectMessage(message);
     return next;
   }
@@ -706,6 +781,18 @@ function EditorSession({
             <ToolbarIcon name="plus" />
             <span>添加组件</span>
           </button>
+          <button
+            type="button"
+            className="chipcanvas-editor__secondary"
+            aria-pressed={editingLegends}
+            onClick={() => {
+              setTool("select");
+              setConnectionSource(undefined);
+              setEditingLegends(!editingLegends);
+            }}
+          >
+            图例设置
+          </button>
           <span
             className="chipcanvas-editor__toolbar-divider"
             aria-hidden="true"
@@ -797,34 +884,57 @@ function EditorSession({
               historyMode="external"
               onComponentClick={clickComponent}
               onNetClick={clickNet}
-              onViewChange={(next) => {
-                recordSnapshot({ diagram, view: next }, "view", true);
-                internalView.current = next;
-                setView(next);
-                onViewChange?.(next);
-              }}
+              onViewChange={changeView}
             />
           </div>
-          <PropertyPanel
-            component={selected}
-            net={selectedNet}
-            onChange={(update) => {
-              if (selected)
-                commit(updateComponent(diagram, selected.id, update));
-            }}
-            onConnectionChange={(update) => {
-              if (selectedNet)
-                commit(updateConnection(diagram, selectedNet.id, update));
-            }}
-            onDelete={() => {
-              if (selected) commit(removeComponent(diagram, selected.id));
-              setSelectedId(undefined);
-            }}
-            onDeleteConnection={() => {
-              if (selectedNet)
-                commit(removeConnection(diagram, selectedNet.id));
-            }}
-          />
+          {editingLegends ? (
+            <LegendPanel
+              diagram={diagram}
+              view={view}
+              onChange={changeLegends}
+              onClose={() => setEditingLegends(false)}
+            />
+          ) : (
+            <PropertyPanel
+              legends={view?.legends ?? []}
+              onBind={(item) => {
+                if (selected)
+                  changeLegends(
+                    bindLegendItem(view?.legends ?? [], selected.id, item),
+                  );
+              }}
+              component={selected}
+              net={selectedNet}
+              onChange={(update) => {
+                if (selected)
+                  commit(updateComponent(diagram, selected.id, update));
+              }}
+              onConnectionChange={(update) => {
+                if (selectedNet)
+                  commit(updateConnection(diagram, selectedNet.id, update));
+              }}
+              onDelete={() => {
+                if (!selected) return;
+                const next = removeComponent(diagram, selected.id);
+                if (view?.legends?.length) {
+                  const snapshot = {
+                    diagram: next,
+                    view: {
+                      ...view,
+                      legends: bindLegendItem(view.legends, selected.id),
+                    },
+                  };
+                  recordSnapshot(snapshot, "diagram");
+                  applySnapshot(snapshot);
+                } else commit(next);
+                setSelectedId(undefined);
+              }}
+              onDeleteConnection={() => {
+                if (selectedNet)
+                  commit(removeConnection(diagram, selectedNet.id));
+              }}
+            />
+          )}
         </div>
       </ProjectBoundary>
     </section>

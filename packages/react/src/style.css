@@ -367,7 +367,7 @@
 }
 
 .chipcanvas__svg[data-themed]
-  .chipcanvas__component
+  .chipcanvas__component:not([data-legend-color])
   > :is(rect, ellipse:first-child) {
   fill: var(--cc-node) !important;
   stroke: var(--cc-line);
@@ -673,3 +673,16 @@ details.cc-picker {
 .chipcanvas-editor__draft { color: #117469; font-size: 12px; margin-right: 6px; }
 .chipcanvas-editor__draft[data-warning="true"] { color: #9a520b; }
 .chipcanvas-editor [role="alert"] { padding: 20px; color:#9a3412; background:#fff7ed; }
+
+.cc-legend-panel { grid-template-columns: minmax(0, 1fr); }
+.cc-legend-panel :is(input, select) { min-width: 0; box-sizing: border-box; }
+.cc-legend-fields, .cc-legend-entry {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cc-legend-entry { grid-template-columns: 34px minmax(0, 1fr) 30px; align-items: center; }
+.cc-legend-entry select { grid-column: 2 / -1; }
+.chipcanvas-editor__panel label { min-width: 0; }
+.chipcanvas-editor__panel select { min-width: 0; }
+.chipcanvas__svg [data-legend-id] [role="button"]:hover > rect:first-child { fill: #e5efff; }

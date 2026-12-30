@@ -6,6 +6,7 @@ import type { PointerEvent } from "react";
 
 type Props = {
   mode?: RenderMode;
+  legendColor?: string;
   component: ChipComponent;
   position: Point;
   selected: boolean;
@@ -21,6 +22,7 @@ type Props = {
 
 export const ComponentView = memo(function ComponentView({
   component,
+  legendColor,
   position,
   selected,
   mode,
@@ -62,6 +64,7 @@ export const ComponentView = memo(function ComponentView({
     (component.group ? 6 : 0);
   return (
     <g
+      data-legend-color={legendColor}
       data-traced={traced || undefined}
       data-component-id={component.id}
       aria-pressed={selected}
@@ -87,7 +90,7 @@ export const ComponentView = memo(function ComponentView({
             cy={height / 2}
             rx={width / 2}
             ry={height / 2}
-            style={{ fill: component.color ?? "#ffffff" }}
+            style={{ fill: legendColor ?? component.color ?? "#ffffff" }}
           />
           {component.initial && (
             <ellipse
@@ -106,6 +109,7 @@ export const ComponentView = memo(function ComponentView({
           rx="2"
           style={{
             fill:
+              legendColor ??
               component.color ??
               (component.group === "Custom logic" ? "#d56584" : "#df913c"),
           }}

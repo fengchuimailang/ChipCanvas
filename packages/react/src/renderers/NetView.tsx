@@ -28,7 +28,7 @@ export function ArchitectureMarkers({
           viewBox="0 0 12 12"
           refX={12}
           refY={6}
-          orient="auto"
+          orient="auto-start-reverse"
         >
           <path d="M0 0L12 6L0 12Z" fill={lineColor(tone, theme)} />
         </marker>
@@ -85,6 +85,7 @@ export const NetView = memo(function NetView({
         fill="none"
         stroke={lineColor(tone, theme)}
         strokeWidth={net.bus ? 5 : active ? 3 : 2}
+        markerStart={net.arrow === "both" ? `url(#${marker})` : undefined}
         markerEnd={arrow ? `url(#${marker})` : undefined}
       />
     </g>

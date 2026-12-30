@@ -3,6 +3,8 @@ import type { RenderMode } from "@chipcanvas/core";
 import { useMemo, useState, useId, type KeyboardEvent } from "react";
 import {
   autoLayout,
+  legendBindings,
+  type ChipLegendItem,
   traceSignals,
   projectHierarchy,
   type FoldState,
@@ -31,6 +33,7 @@ import { Background } from "./renderers/Background.js";
 import { SymbolView } from "./renderers/SymbolView.js";
 import { PortView } from "./renderers/PortView.js";
 import { NetView, NetLabel, ArchitectureMarkers } from "./renderers/NetView.js";
+import { LegendView } from "./renderers/LegendView.js";
 import { ComponentView } from "./renderers/ComponentView.js";
 
 export type ChipCanvasProps = {
@@ -87,6 +90,20 @@ function Canvas({
 
   const arrowId = "chipcanvas-arrow-" + useId().replace(/:/g, "");
   const [showMap, setShowMap] = useState(false);
+  const [showLegends, setShowLegends] = useState(true);
+  const [highlight, setHighlight] = useState<ChipLegendItem>();
+  const bindings = useMemo(
+    () => legendBindings(view?.legends),
+    [view?.legends],
+  );
+  const legends = useMemo(
+    () => view?.legends?.filter((l) => l.visible !== false) ?? [],
+    [view?.legends],
+  );
+  const activeItem =
+    highlight && showLegends && legends.some((l) => l.items.includes(highlight))
+      ? highlight
+      : undefined;
   const contentId = arrowId + "-scene";
   const layout = useLayoutHistory(initialLayout.positions, (next) => {
     onPositionsChange?.(next);
@@ -138,6 +155,7 @@ function Canvas({
 
   const startDrag = useHandler(pointer.beginComponentDrag);
   const selectNet = useHandler((id: string) => {
+    setHighlight(undefined);
     selection.selectNet(id);
     const net = geometries.find((geometry) => geometry.net.id === id)?.net;
     if (net) onNetClick?.(net);
@@ -150,6 +168,7 @@ function Canvas({
         !scene.view?.placements[item.id]?.locked
       )
         return;
+      setHighlight(undefined);
       selection.select(item, additive);
       onComponentClick?.(item);
     },
@@ -165,6 +184,7 @@ function Canvas({
           const active = trace
             ? trace.nets.has(net.id)
             : net.id === selectedNet ||
+              (!!net.busId && net.busId === activeNet?.busId) ||
               (net.source.componentId !== undefined &&
                 selected.has(net.source.componentId)) ||
               (net.target.componentId !== undefined &&
@@ -198,7 +218,11 @@ function Canvas({
               scene.positions[component.id] ??
               initialLayout.positions[component.id]
             }
-            traced={trace?.components.has(component.id)}
+            legendColor={bindings.get(component.id)?.color}
+            traced={
+              trace?.components.has(component.id) ||
+              (!!activeItem && bindings.get(component.id) === activeItem)
+            }
             selected={selected.has(component.id)}
             locked={!!scene.view?.placements[component.id]?.locked}
             onDrag={startDrag}
@@ -222,9 +246,38 @@ function Canvas({
             }
           />
         ))}
+        {showLegends &&
+          legends.map((legend) => (
+            <LegendView
+              key={legend.id}
+              legend={legend}
+              active={activeItem}
+              onHighlight={(item) => {
+                selection.selectNet();
+                setHighlight(item);
+              }}
+              onMove={
+                onViewChange && view
+                  ? (position) =>
+                      onViewChange({
+                        ...view,
+                        legends: view.legends?.map((l) =>
+                          l === legend ? { ...l, position } : l,
+                        ),
+                      })
+                  : undefined
+              }
+            />
+          ))}
       </g>
     ),
     [
+      bindings,
+      legends,
+      showLegends,
+      activeItem,
+      onViewChange,
+      view,
       palette,
       renderMode,
       contentId,
@@ -274,6 +327,8 @@ function Canvas({
     setFolds({ modules: new Set(), groups: new Set() });
     layout.reset();
     pointer.resetViewport();
+    setHighlight(undefined);
+    setShowLegends(true);
     selection.selectNet();
   }
 
@@ -290,8 +345,24 @@ function Canvas({
   // Architecture ports extend beyond their anchor by a lead and an external label.
   let left = diagram.groups?.length ? -140 : 0;
   let right = viewWidth;
+  let top = 0;
+  let bottom = viewHeight;
+  for (const { position } of legends) {
+    left = Math.min(left, position.x - 12);
+    top = Math.min(top, position.y - 12);
+  }
+  for (const port of diagram.ports ?? []) {
+    if (!port.compact) continue;
+    const margin = 18 + port.label.length * 9;
+    const { x, y } = port.position;
+    if (port.side === "top") top = Math.min(top, y - margin);
+    if (port.side === "bottom") bottom = Math.max(bottom, y + margin);
+    if (port.side === "left") left = Math.min(left, x - margin);
+    if (port.side === "right") right = Math.max(right, x + margin);
+  }
   if ((view?.kind ?? "architecture") === "architecture") {
     for (const port of diagram.ports ?? []) {
+      if (port.compact) continue;
       const margin =
         (port.pin === undefined ? 100 : 20) + port.label.length * 9;
       if (port.side === "left") left = Math.min(left, port.position.x - margin);
@@ -299,7 +370,7 @@ function Canvas({
         right = Math.max(right, port.position.x + margin);
     }
   }
-  const viewBox = `${left} 0 ${right - left} ${viewHeight}`;
+  const viewBox = `${left} ${top} ${right - left} ${bottom - top}`;
 
   return (
     <section
@@ -394,6 +465,18 @@ function Canvas({
               }}
             >
               自动布局
+            </button>
+          )}
+          {legends.length > 0 && (
+            <button
+              type="button"
+              aria-pressed={showLegends}
+              onClick={() => {
+                setShowLegends(!showLegends);
+                setHighlight(undefined);
+              }}
+            >
+              图例
             </button>
           )}
           <button type="button" onClick={pointer.fit}>
@@ -504,8 +587,9 @@ function Canvas({
         </defs>
         <rect
           x={left}
+          y={top}
           width={right - left}
-          height={viewHeight}
+          height={bottom - top}
           fill={palette?.paper ?? "#f8fafc"}
         />
         <g transform={`translate(${pan.x} ${pan.y}) scale(${zoom})`}>

@@ -44,6 +44,8 @@ export type {
   ChipTimingMarker,
   ChipTimingSignal,
   ChipTimingTransition,
+  ChipLegend,
+  ChipLegendItem,
   ChipView,
   ChipViewKind,
   LayoutOptions,

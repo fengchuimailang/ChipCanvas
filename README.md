@@ -2,7 +2,7 @@
 
 An open-source visualization library for chip design.
 
-Draw an SoC in the [editor](https://fengchuimailang.github.io/ChipCanvas/#/editor), inspect 27 examples in the [gallery](https://fengchuimailang.github.io/ChipCanvas/#/gallery), or explore measured power, frequency and area in a Pareto plot. ChipCanvas combines framework-independent TypeScript packages with React components and an interactive SVG canvas.
+Draw an SoC in the [editor](https://fengchuimailang.github.io/ChipCanvas/#/editor), inspect 28 examples in the [gallery](https://fengchuimailang.github.io/ChipCanvas/#/gallery), or explore measured power, frequency and area in a Pareto plot. ChipCanvas combines framework-independent TypeScript packages with React components and an interactive SVG canvas.
 
 For this checkout, run `pnpm install --frozen-lockfile` and `pnpm dev:docs`. Open the printed URL and choose **编辑器** for local projects or **PPA 分析** for data exploration. The site uses local browser storage for editor drafts. Export a project file before clearing site data or moving to another device.
 
@@ -43,7 +43,7 @@ pnpm test:compat
 
 `pnpm test` runs unit tests for Core, PPA, importers, icons, symbols and MCP. `pnpm typecheck` builds all packages and apps once before checking types, including the tests. Use `pnpm build` for a production build alone. Run `pnpm test:pack` after building to check all package tarballs in a temporary consumer project.
 
-The Playwright suite starts both dev servers on ports 4181 and 4182. It checks interaction, downloads and all 27 Gallery screenshots in Chromium. After an intentional rendering change, review the visual differences before updating the affected baseline with `pnpm exec playwright test gallery -g tps62840 --update-snapshots=all` (replace the sample ID as needed).
+The Playwright suite starts both dev servers on ports 4181 and 4182. It checks interaction, downloads and all 28 Gallery screenshots in Chromium. After an intentional rendering change, review the visual differences before updating the affected baseline with `pnpm exec playwright test gallery -g tps62840 --update-snapshots=all` (replace the sample ID as needed).
 
 ## Usage
 
@@ -209,6 +209,40 @@ A placement can override `width` and `height`. Set `locked: true` to keep a comp
 
 The initial layout uses explicit semantic layers and ordering. Restoring layout is an explicit user action. A `ChipView` can persist component placements and explicit net routes independently from the design model. The React canvas also exposes component selection, net highlighting, alignment, and undo/redo for layout edits.
 
+### Optional legends
+
+Any view can carry multiple legends. In the editor, open **图例设置** to add one or choose **按组件颜色生成** to group unassigned components by explicit fill. Edit the labels, drag the title to reposition the legend, or select a component and use **关联图例** to change its category. Try the [TMS570 example](examples/playground/src/tms570.ts) in the Gallery or create a project from the TMS570 template.
+
+```ts
+import type { ChipView } from "@chipcanvas/react";
+
+const view: ChipView = {
+  id: "power",
+  kind: "architecture",
+  placements: {},
+  legends: [{
+    id: "domains",
+    type: "categorical",
+    title: "Power domains",
+    position: { x: 48, y: 300 },
+    columns: 2,
+    items: [
+      { label: "Core", color: "#ffed44", componentIds: ["cpu"] },
+      { label: "I/O", color: "#3cbbea", componentIds: ["uart"] },
+    ],
+  }],
+};
+```
+
+Each component can belong to one categorical swatch per view. Its color follows the swatch across theme changes. Click a bound item or press Enter to highlight its components. Set `visible: false` on a legend to hide it while keeping the color assignments. The toolbar's **图例** button temporarily hides all legends. Visible legends are included in SVG and PNG exports. In a controlled canvas, persist the updated view from `onViewChange` to enable dragging.
+
+| Legend type | Item options in addition to label and color |
+| --- | --- |
+| `categorical` | Optional `componentIds` bind the swatch to components |
+| `line` | `line` accepts `solid`, `dashed`, `bus`, `arrow` or `both` |
+| `symbol` | `symbol` accepts `dot`, `ring`, `diamond` or `cross` |
+| `gradient` | Ordered items form equally spaced color stops |
+
 ### Editing a diagram
 
 `DiagramEditor` adds an editor toolbar and a property panel on top of `ChipCanvas`.
@@ -255,7 +289,9 @@ const view = {
 
 The legacy `connections` format remains supported. New designs can use `nets` with explicit component or port endpoint references and optional route points. A `route` lists intermediate waypoints. Even a single point works. Orthogonal wires visit each waypoint in order before reaching the target.
 
-Architecture links attach to facing block edges. Explicit pins and sides take precedence. A directed bus uses the same arrowhead size as a signal, including when selected. Set `arrow: false` on a connection or net to show an undirected bus.
+Architecture links attach to facing block edges. Explicit pins and sides take precedence. A directed bus uses the same arrowhead size as a signal, including when selected. Set `arrow: false` to hide arrowheads, or `arrow: "both"` for bidirectional arrows and tracing.
+
+For dense interfaces, `portBank(componentId, side, start, pitch, signals)` from `@chipcanvas/core` returns compact ports and matching nets. Each signal provides an ID, label and direction (`in`, `out` or `inout`). Place the start point outside the block. Top and bottom labels rotate vertically. The helper `busBranches(busId, source, trunk, taps)` returns nets that share the trunk waypoints and highlight together. Each tap specifies its own `id`, `target` endpoint and branch point `at`.
 
 In the default and `architecture` views, automatic orthogonal wires keep their original path when it is clear. When the path crosses a visible component, the router tries to go around its bounding rectangle. Moving a block can reroute nearby wires even when neither endpoint moves. Explicit waypoints and curves retain their existing behavior. If space or the search budget runs out, the original path is kept. Wires can still cross other wires and labels. See the [OpenTitan routing comparison](docs/real-data-validation.md#架构图).
 

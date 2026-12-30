@@ -27,7 +27,7 @@ const staticStyles = `
 .chipcanvas__edge-label{fill:#334155;text-anchor:middle}
 .chipcanvas__component-pin{fill:#111827;font-size:12px;font-weight:650}
 .chipcanvas__symbol-label{fill:#111827;font-size:13px;font-weight:650}
-.chipcanvas__svg[data-themed] .chipcanvas__component>:is(rect,ellipse:first-child){fill:var(--cc-node)!important;stroke:var(--cc-line)}
+.chipcanvas__svg[data-themed] .chipcanvas__component:not([data-legend-color])>:is(rect,ellipse:first-child){fill:var(--cc-node)!important;stroke:var(--cc-line)}
 .chipcanvas__svg[data-themed] :is(.chipcanvas__component-label,.chipcanvas__edge-label,.chipcanvas__symbol-label,.chipcanvas__component-pin){fill:var(--cc-ink)}
 .chipcanvas__svg[data-themed] :is(.chipcanvas__description,.chipcanvas__group){fill:var(--cc-muted)}
 .chipcanvas__svg[data-themed] .chipcanvas__symbol path{stroke:var(--cc-line)}

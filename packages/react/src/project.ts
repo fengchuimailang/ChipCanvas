@@ -47,7 +47,34 @@ const placement = shape({
   visible: optional(flag),
   locked: optional(flag),
 });
+const oneOf =
+  (...values: string[]): Check =>
+  (v) =>
+    typeof v === "string" && values.includes(v);
+const legend = shape({
+  id,
+  title: label,
+  position: point,
+  visible: optional(flag),
+  columns: optional((v) => positive(v) && Number.isSafeInteger(v)),
+  type: oneOf("categorical", "line", "gradient", "symbol"),
+  items: list(
+    shape({
+      label: text,
+      color: id,
+      componentIds: optional(list(id)),
+      line: optional(oneOf("solid", "dashed", "bus", "arrow", "both")),
+      symbol: optional(oneOf("dot", "ring", "diamond", "cross")),
+    }),
+  ),
+});
 const view = shape({
+  legends: optional(
+    (v) =>
+      list(legend)(v) &&
+      Array.isArray(v) &&
+      new Set(v.map((l) => l.id)).size === v.length,
+  ),
   id,
   kind: id,
   placements: record(placement),
@@ -78,7 +105,8 @@ const component = shape({
 const link = {
   id,
   label,
-  arrow: optional(flag),
+  arrow: optional((v) => flag(v) || v === "both"),
+  busId: optional(id),
   bus: optional(flag),
   kind: label,
 };
@@ -115,7 +143,17 @@ const diagram = shape({
     ),
   ),
   modules: optional(list(shape({ id, label: text, parentId: optional(id) }))),
-  ports: optional(list(shape({ id, label: text, position: point, side }))),
+  ports: optional(
+    list(
+      shape({
+        id,
+        label: text,
+        position: point,
+        side,
+        compact: optional(flag),
+      }),
+    ),
+  ),
   symbols: optional(
     list(shape({ id, kind: id, position: point, label, value: label })),
   ),
@@ -229,6 +267,20 @@ export function parseEditorProject(source: string): EditorProject {
   if (!object(value) || !diagram(value.diagram) || !optional(view)(value.view))
     throw new Error("请检查图纸、组件和布局字段");
   const project = value as EditorProject;
+  const ids = new Set(project.diagram.components.map((c) => c.id));
+  for (const v of [project.view, ...(project.diagram.views ?? [])]) {
+    const bound = new Set<string>();
+    for (const legend of v?.legends ?? []) {
+      if (!legend.items.length) throw new Error("图例至少需要一项");
+      for (const item of legend.items)
+        for (const id of item.componentIds ?? []) {
+          if (!ids.has(id)) throw new Error("图例关联的组件不存在 " + id);
+          if (legend.type !== "categorical") continue;
+          if (bound.has(id)) throw new Error("组件重复关联色块 " + id);
+          bound.add(id);
+        }
+    }
+  }
   const [issue] = validateDiagram(project.diagram);
   if (issue)
     throw new Error(`请检查 ${issue.path} 中的引用或重复标识 ${issue.id}`);

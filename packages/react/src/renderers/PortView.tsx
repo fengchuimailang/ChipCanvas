@@ -32,6 +32,28 @@ export const PortView = memo(function PortView({
   const bottom = port.side === "bottom";
   const y = port.position.y;
   const x = port.position.x;
+  if (port.compact) {
+    const vertical = top || bottom;
+    return (
+      <g
+        className={active ? "chipcanvas__port--active" : ""}
+        data-port-id={port.id}
+      >
+        <text
+          transform={`translate(${x} ${y}) rotate(${vertical ? -90 : 0})`}
+          x={left || bottom ? -6 : 6}
+          y={4}
+          textAnchor={left || bottom ? "end" : "start"}
+          fontSize={12}
+          fontFamily="Arial, sans-serif"
+          fill={active ? "#2563eb" : color}
+        >
+          {port.label}
+        </text>
+        <title>{description}</title>
+      </g>
+    );
+  }
   if (port.pin !== undefined) {
     const horizontal = left || right;
     const width = horizontal ? 24 : 18;

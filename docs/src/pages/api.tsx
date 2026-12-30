@@ -41,9 +41,9 @@ const modelTypes: Row[] = [
   { name: "ChipComponent", type: "type", description: "id/label/layer 必填；icon 可以是图标名称或 { path }，iconPosition 可选 left 或 top。order/position/width/height/group/description/color/moduleId 可选。position 优先于自动布局。pins 在矩形边内印引脚名；labelPlacement: top 时标题置于矩形上方。shape: state 渲染椭圆状态节点（FSM），initial: true 加双圈标记初态。" },
   { name: "ChipSymbol", type: "type", description: "kind 使用 @chipcanvas/symbols 中的 SymbolKind。先按 mirror 水平或垂直镜像，再按 rotation 顺时针旋转 0、90、180 或 270 度。label、value、labelSide 可选。" },
   { name: "ChipConnection", type: "type", description: "旧版连线：id/source/target（id 引用）。label、kind、bus、arrow 可选。" },
-  { name: "ChipNet", type: "type", description: "新版网络：source/target 为 ChipNetEndpoint；route 为完整中间折点列表（单点也生效），按序直角连接并吸附目标端点，架构图按相对位置选择连接边，总线也默认显示箭头。双向或共享总线可设置 arrow 为 false。application 视图默认无箭头。curve: true 画带标签弧线（FSM），支持自环；route[0] 可作弧线控制点。" },
+  { name: "ChipNet", type: "type", description: "新版网络：source/target 为 ChipNetEndpoint；route 为完整中间折点列表（单点也生效），按序直角连接并吸附目标端点，架构图按相对位置选择连接边，总线也默认显示箭头。arrow 为 both 时显示双向箭头并可双向追踪，false 隐藏箭头。相同 busId 的总线分支一起高亮。application 视图默认无箭头。curve: true 画带标签弧线（FSM），支持自环；route[0] 可作弧线控制点。" },
   { name: "ChipNetEndpoint", type: "type", description: "componentId、portId、symbolId 三选一。组件或符号可用 pin 引用命名引脚。组件也可单独用 side 指定边的中点。" },
-  { name: "ChipPort", type: "type", description: "id/label/side/position 必填；pin 编号渲染为引脚框；direction/color/width/componentId/moduleId 可选。" },
+  { name: "ChipPort", type: "type", description: "id/label/side/position 必填；pin 编号渲染为引脚框。compact 让信号名紧贴端点，上下边缘竖排。direction/color/width/componentId/moduleId 可选。" },
   { name: "ChipGroup", type: "type", description: "分区或封装本体：id/label/position/width/height；color/moduleId/parentId/labelSize 可选。parentId 支持嵌套（floorplan），label 支持 \\n 多行。" },
   { name: "ChipRegister / ChipBitField", type: "type", description: "寄存器位域行（memory-map）：label/address/position/width；bits 为 { name, from, to, color? }，from/to 为 MSB/LSB 位号，窄字段名自动竖排。" },
   { name: "ChipBallMap / ChipBall", type: "type", description: "BGA 球栅图（ball-map）：rows/columns/pitch/balls；ball 为 { row, col, label?, kind? }，kind 为 signal/power/ground/nc，缺省位置渲染为 NC，A1 角有 pin1 标记。" },
@@ -53,7 +53,9 @@ const modelTypes: Row[] = [
   { name: "ChipWafer", type: "type", description: "diameter 以裸片间距为单位，原点位于圆心，y 向下。bins 定义 label、color 和 result，dies 引用分档名称。直径为偶数时使用半整数坐标。" },
   { name: "ChipHeatmap", type: "type", description: "values 是行优先的二维矩阵，缺测用 null。label、unit 必填，range 和 palette 可选。显式范围之外的值使用端点颜色，读数保留原值。" },
   { name: "PackageSection", type: "type", description: "rows 自上而下排列。parts 的 x 相对剖面起点，vias 相对各块左边缘。joint 可选 microbump、bump、bond 或 ball。wires 用从 0 开始的层号和横坐标指定焊点。" },
-  { name: "ChipView", type: "type", description: "id/kind/placements 必填；label/routes/viewport 可选。与设计模型解耦的视图状态。" },
+  { name: "ChipView", type: "type", description: "id/kind/placements 必填；label/routes/viewport/legends 可选。与设计模型解耦的视图状态。" },
+  { name: "ChipLegend", type: "type", description: "在 view.legends 中添加一个或多个图例。id、position、type、items 必填。title 设置标题，columns 指定列数，visible 为 false 隐藏此图例并保留分类颜色。编辑器支持拖动标题定位。" },
+  { name: "ChipLegendItem", type: "type", description: "每项提供 label 和 color。categorical 可用 componentIds 绑定模块并点击高亮。line 支持 solid、dashed、bus、arrow、both。symbol 支持 dot、ring、diamond、cross。gradient 按顺序等距放置色标。" },
   { name: "ChipPlacement", type: "type", description: "x、y 指定位置，width、height 可覆盖尺寸。locked 禁止拖动与对齐，visible 为 false 时隐藏组件及关联连线。" },
   { name: "ChipViewKind", type: "union", description: "architecture | clock-domain | power-domain | package-2d | ball-map | floorplan | memory-map | timing | fsm | stack-3d | application | rtl | gate-level | pipeline | noc | axi | ai-dataflow | wafer | heatmap | chiplet | package-section | bonding。" },
   { name: "LayoutOptions", type: "type", description: "direction: right|down；layerGap 默认 110；componentGap 默认 42；padding 默认 48。" },
@@ -61,6 +63,9 @@ const modelTypes: Row[] = [
 ];
 
 const coreFunctions: Row[] = [
+  { name: "legendItemsFromComponents", type: "(components) => ChipLegendItem[]", description: "按已有填色生成分类色块，用组件 ID 保持关联。一个组件在同一视图中可关联一个色块。" },
+  { name: "portBank", type: "(componentId, side, start, pitch, signals)", description: "从组件外侧起点按间距排列端口，返回 ports 和 nets。每个信号包含 id、label 和 direction，inout 生成双向箭头。" },
+  { name: "busBranches", type: "(busId, source, trunk, taps) => ChipNet[]", description: "指定共享路径折点和每个分支的 id、target、at，生成可单独追踪的总线分支。" },
   { name: "createNoC", type: "(options) => ChipDiagram", description: "mesh 使用 rows 和 columns。ring 和 crossbar 使用 count。网格默认向右、向下传输。" },
   { name: "createAxiFabric", type: "(options) => ChipDiagram", description: "用 initiators、targets 和 dataWidth 生成五通道连接。目标提供 name、base、size，地址区间不得重叠。" },
   { name: "createSystolicArray", type: "(options) => ChipDiagram", description: "按 rows、columns 排列计算单元。precision 为显示文字，cycle 从 1 开始，高亮首批数据到达的对角线。" },

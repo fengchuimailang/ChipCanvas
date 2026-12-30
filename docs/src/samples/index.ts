@@ -1,3 +1,5 @@
+import * as tms570 from "../../../examples/playground/src/tms570";
+import tms570Source from "../../../examples/playground/src/tms570.ts?raw";
 import * as bonding from "./bonding";
 import bondingSource from "./bonding.ts?raw";
 import * as package_section from "./package-section";
@@ -102,6 +104,14 @@ export const samples: GallerySample[] = [
     diagram: picosoc.diagram,
     view: picosoc.view,
     source: picosocSource,
+  },
+  {
+    id: "tms570",
+    name: "TMS570 安全 MCU",
+    kind: "architecture",
+    description: "六个电源域、共享总线与四边信号。点击图例色块高亮对应模块。布局和信号为示意，不能用作引脚分配表。",
+    ...tms570,
+    source: tms570Source,
   },
   {
     id: "clock-tree",

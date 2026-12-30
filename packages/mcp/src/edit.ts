@@ -1,5 +1,6 @@
 import {
   autoLayout,
+  bindLegendItem,
   normalizeNets,
   projectChanges,
   type ChipNet,
@@ -31,7 +32,8 @@ const wire = z.strictObject({
   target: endpoint,
   label: z.string().optional(),
   bus: z.boolean().optional(),
-  arrow: z.boolean().optional(),
+  busId: id.optional(),
+  arrow: z.union([z.boolean(), z.literal("both")]).optional(),
   kind: z.enum(["data", "clock", "power", "control", "reset"]).optional(),
   route: z.array(point).optional(),
 });
@@ -139,6 +141,8 @@ export function editProject(
           removeWires(new Set(adjacent.map((n) => n.id)));
           d.components = d.components.filter((c) => c !== component);
           if (next.view) delete next.view.placements[item.id];
+          for (const v of [next.view, ...(d.views ?? [])])
+            if (v?.legends) v.legends = bindLegendItem(v.legends, item.id);
           for (const port of d.ports ?? [])
             if (port.componentId === item.id) delete port.componentId;
         }
