@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { useScreenshotFont } from "./screenshotFont";
 
 test("SVD workspace edits, merges, undoes and publishes a bilingual register handbook", async ({
   page,
@@ -64,6 +65,7 @@ test("Playground displays a printable memory map, table and bit fields", async (
   await page.getByText("SVD 示例").click();
   const doc = page.getByLabel("寄存器插图工作区");
   await expect(doc.locator(".cc-document__paper svg")).toBeVisible();
+  await useScreenshotFont(page);
   await expect(doc.locator(".cc-document__paper svg")).toHaveScreenshot(
     "atlas-memory.png",
   );

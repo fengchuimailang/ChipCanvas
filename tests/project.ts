@@ -1,8 +1,6 @@
-import {
-  createProject,
-  type ChipDiagram,
-  type ChipView,
-} from "../packages/core/src/index";
+import type { ChipDiagram, ChipView } from "../packages/core/src/model";
+import { createProject } from "../packages/core/src/project";
+
 export function projectFile({
   diagram,
   view,
