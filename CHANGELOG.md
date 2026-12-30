@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-alpha.0 (unreleased)
+
+- Added SVD memory maps, peripheral register tables and bit-field illustrations with bilingual captions, print themes and ZIP publication.
+- Added revision-aware SVD merges, draft recovery and document operations for the editor and MCP.
+- Replaced single-view project files with schema version 2. Previous project files and browser drafts remain separate.
+
 ## 1.4.0 - 2026-12-29
 
 This release includes the 1.1 through 1.3 development milestones.

@@ -1,6 +1,6 @@
 import { symbolPin } from "@chipcanvas/symbols";
 import type { ChipDiagram, ChipGroup, ChipNetEndpoint } from "./model.js";
-import { normalizeNets } from "./routing.js";
+import { normalizeNets } from "./nets.js";
 
 type Node = { id: string; parentId?: string };
 export type DiagramIssue = {
@@ -70,7 +70,7 @@ export function validateDiagram(diagram: ChipDiagram): DiagramIssue[] {
     registers: diagram.registers,
     ballMaps: diagram.ballMaps,
     stacks: diagram.stacks,
-    views: diagram.views,
+    regions: diagram.regions,
   };
   for (const [path, items] of Object.entries(collections)) {
     const seen = new Set<string>();

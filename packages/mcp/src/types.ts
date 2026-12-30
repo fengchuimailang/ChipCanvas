@@ -1,6 +1,8 @@
+import { diagramTypes } from "@chipcanvas/core";
 import { normalizeNets } from "@chipcanvas/core";
 import type {
   ChipDiagram,
+  ChipProject,
   ChipView,
   LayoutOptions,
   Point,
@@ -24,8 +26,9 @@ export type DesignSession = {
   id: string;
   revision: number;
   format: DesignFormat;
-  diagram: ChipDiagram;
-  view?: ChipView;
+  project: ChipProject;
+  readonly diagram: ChipDiagram;
+  readonly view: ChipView;
   warnings: string[];
   sourceName?: string;
   lastUsed: number;
@@ -52,7 +55,11 @@ export function summaryOf(session: DesignSession) {
     revision: session.revision,
     format: session.format,
     title: diagram.title,
+    figures: session.project.document.figures.length,
     viewKind: view?.kind,
+    engine: view && diagramTypes[view.kind]?.engine,
+    template: view?.template,
+    variant: view?.variant,
     components: diagram.components.length,
     nets: normalizeNets(diagram).length,
     ports: diagram.ports?.length ?? 0,

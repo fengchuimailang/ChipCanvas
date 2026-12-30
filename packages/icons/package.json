@@ -1,6 +1,6 @@
 {
   "name": "@chipcanvas/icons",
-  "version": "1.4.0",
+  "version": "2.0.0-alpha.0",
   "description": "Chip design SVG icon paths with optional React components.",
   "license": "MIT",
   "homepage": "https://fengchuimailang.github.io/ChipCanvas/",

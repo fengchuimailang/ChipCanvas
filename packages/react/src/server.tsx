@@ -1,5 +1,7 @@
+import { drawingForView } from "@chipcanvas/diagrams";
+import { sceneSvg } from "@chipcanvas/exporters";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ChipCanvas, type ChipCanvasProps } from "./ChipCanvas.js";
+import { ChipCanvas, type ChipCanvasProps } from "@chipcanvas/canvas";
 
 export type StaticSvgRenderOptions = Pick<
   ChipCanvasProps,
@@ -13,6 +15,38 @@ export type StaticSvgRenderResult = {
 };
 
 const staticStyles = `
+.chipcanvas__timing-label {
+  fill: #111827;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.chipcanvas__timing-wave {
+  fill: none;
+  stroke: #111827;
+  stroke-width: 2;
+}
+.chipcanvas__timing-value {
+  fill: #334155;
+  font-size: 11px;
+  font-weight: 650;
+}
+.chipcanvas__timing-marker {
+  fill: none;
+  stroke: #b91c1c;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.chipcanvas__timing-axis {
+  fill: none;
+  stroke: #64748b;
+  stroke-width: 1.5;
+}
+.chipcanvas__timing-tick {
+  fill: #64748b;
+  font-size: 11px;
+}
+
 .chipcanvas__component rect,.chipcanvas__component ellipse{stroke:#111827;stroke-width:2}
 .chipcanvas__component-label{fill:#111827}
 .chipcanvas__description{fill:#64748b}
@@ -37,6 +71,8 @@ const staticStyles = `
 export function renderSvgMarkup(
   options: StaticSvgRenderOptions,
 ): StaticSvgRenderResult {
+  const pages = drawingForView(options.diagram, options.view);
+  if (pages) return sceneSvg(pages[0]);
   const html = renderToStaticMarkup(
     <ChipCanvas {...options} className="chipcanvas--static" />,
   );
@@ -48,10 +84,7 @@ export function renderSvgMarkup(
     /^<svg\b/,
     '<svg xmlns="http://www.w3.org/2000/svg"',
   );
-  const styled = withNamespace.replace(
-    ">",
-    `><style>${staticStyles}</style>`,
-  );
+  const styled = withNamespace.replace(">", `><style>${staticStyles}</style>`);
   const viewBox = styled.match(/\bviewBox="[^"]+"/i)?.[0] ?? "";
   const values = viewBox
     .replace(/^viewBox="|"$/g, "")

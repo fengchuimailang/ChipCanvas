@@ -1,0 +1,43 @@
+{
+  "name": "@chipcanvas/layout",
+  "version": "2.0.0-alpha.0",
+  "description": "Automatic layout, hierarchy projection, orthogonal routing and obstacle avoidance.",
+  "license": "MIT",
+  "homepage": "https://fengchuimailang.github.io/ChipCanvas/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fengchuimailang/ChipCanvas.git",
+    "directory": "packages/layout"
+  },
+  "keywords": [
+    "chipcanvas",
+    "semiconductor",
+    "visualization",
+    "layout"
+  ],
+  "type": "module",
+  "files": [
+    "dist",
+    "!dist/**/*.test.*"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run src --passWithNoTests"
+  },
+  "dependencies": {
+    "@chipcanvas/core": "workspace:*",
+    "@chipcanvas/symbols": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

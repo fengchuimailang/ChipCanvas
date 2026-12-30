@@ -1,3 +1,4 @@
+import {projectFile} from "./project";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import type { ChipComponent, Point } from "../packages/core/src/model";
@@ -88,7 +89,7 @@ test("OpenTitan inter-module wires avoid blocks without moving any pins", async 
   const file = {
     name: "earlgrey.chipcanvas.json",
     mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify(project)),
+    buffer: Buffer.from(projectFile(project)),
   };
   await page.getByLabel("导入项目文件").setInputFiles(file);
   const wires = page.locator("[data-net-id] path:last-child");

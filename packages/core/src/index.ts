@@ -1,14 +1,10 @@
 export * from "./model.js";
-export * from "./layout.js";
-export * from "./routing.js";
-export * from "./geometry.js";
 export {
+  validEndpointShape,
   validateDiagram,
   orderGroups,
   type DiagramIssue,
 } from "./validation.js";
-export { autoLayout } from "./autoLayout.js";
-export { projectHierarchy, type FoldState } from "./hierarchy.js";
 export {
   traceSignals,
   type TraceDirection,
@@ -20,3 +16,9 @@ export * from "./packaging.js";
 export { projectChanges } from "./changes.js";
 export * from "./legend.js";
 export * from "./interfaces.js";
+export * from "./project.js";
+export * from "./merge.js";
+export { parseProject } from "./parseProject.js";
+export * from "./nets.js";
+export * from "./mcu.js";
+export * from "./diagrams.js";

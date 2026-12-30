@@ -1,0 +1,44 @@
+{
+  "name": "@chipcanvas/document",
+  "version": "2.0.0-alpha.0",
+  "description": "ChipCanvas publication layout, figure index and ZIP export.",
+  "license": "MIT",
+  "homepage": "https://fengchuimailang.github.io/ChipCanvas/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fengchuimailang/ChipCanvas.git",
+    "directory": "packages/document"
+  },
+  "keywords": [
+    "chipcanvas",
+    "semiconductor",
+    "visualization",
+    "documentation"
+  ],
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run src"
+  },
+  "dependencies": {
+    "@chipcanvas/core": "workspace:*",
+    "fflate": "^0.8.2",
+    "@chipcanvas/diagrams": "workspace:*",
+    "@chipcanvas/exporters": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

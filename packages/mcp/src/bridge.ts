@@ -6,7 +6,7 @@ import {
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
-import { parseEditorProject, type PpaExplorerProps } from "@chipcanvas/react";
+import { parseProject, type PpaExplorerProps } from "@chipcanvas/react";
 import { revise, undoRedo, historyStatus } from "./edit.js";
 import { DesignStore, MAX_BYTES } from "./store.js";
 import type { DesignSession } from "./types.js";
@@ -16,7 +16,7 @@ const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name
 const change = z.union([
   z.strictObject({
     revision: z.number().int(),
-    project: z.object({ diagram: z.unknown(), view: z.unknown().optional() }),
+    project: z.looseObject({ schemaVersion: z.literal(2) }),
   }),
   z.strictObject({
     revision: z.number().int(),
@@ -163,7 +163,7 @@ export class EditorBridge {
         revise(
           session,
           body.revision,
-          parseEditorProject(JSON.stringify(body.project)),
+          parseProject(JSON.stringify(body.project)),
           true,
         );
     } else if (url.searchParams.get("since") === String(session.revision)) {
@@ -175,7 +175,7 @@ export class EditorBridge {
         revision: session.revision,
         designId: session.id,
         ...historyStatus(session),
-        project: { diagram: session.diagram, view: session.view },
+        project: session.project,
       }),
     );
   }

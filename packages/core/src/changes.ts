@@ -1,7 +1,7 @@
-import type { ChipDiagram, ChipView } from "./model.js";
-import { normalizeNets } from "./routing.js";
+import type { ChipView } from "./model.js";
+import type { ChipProject } from "./project.js";
+import { normalizeNets } from "./nets.js";
 
-type Project = { diagram: ChipDiagram; view?: ChipView };
 function changed(previous: unknown, next: unknown) {
   return JSON.stringify(previous) !== JSON.stringify(next);
 }
@@ -18,20 +18,24 @@ function differences<T extends { id: string }>(before: T[], after: T[]) {
 }
 
 /** Summarize changes without echoing the full design to a client. */
-export function projectChanges(before: Project, after: Project) {
+export function projectChanges(before: ChipProject, after: ChipProject) {
   const a = before.diagram,
     b = after.diagram;
   const placements = (v?: ChipView) =>
     Object.entries(v?.placements ?? {}).map(([id, value]) => ({ id, value }));
-  const attributes = (d: ChipDiagram) => {
+  const attributes = (d: ChipProject["diagram"]) => {
     const { components, connections, nets, ...rest } = d;
     return rest;
   };
   return {
     components: differences(a.components, b.components),
     nets: differences(normalizeNets(a), normalizeNets(b)),
-    placements: differences(placements(before.view), placements(after.view)),
+    placements: differences(
+      placements(before.views[0]),
+      placements(after.views[0]),
+    ),
     attributesChanged: changed(attributes(a), attributes(b)),
-    viewChanged: changed(before.view, after.view),
+    viewChanged: changed(before.views, after.views),
+    documentChanged: changed(before.document, after.document),
   };
 }

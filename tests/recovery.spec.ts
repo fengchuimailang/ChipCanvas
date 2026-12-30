@@ -1,3 +1,4 @@
+import {projectFile} from "./project";
 import { test, expect } from "@playwright/test";
 
 test("project validation preserves the working document and its undo stack", async ({
@@ -42,14 +43,14 @@ test("project validation preserves the working document and its undo stack", asy
       .setInputFiles({
         name: "invalid.json",
         mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(project)),
+        buffer: Buffer.from(projectFile(project)),
       });
     await expect(page.getByText(/项目文件格式无效/)).toBeVisible();
     await expect(label).toHaveValue("Original");
   }
   await page.evaluate(() =>
     localStorage.setItem(
-      "chipcanvas:docs-editor",
+      "chipcanvas:v2:workspace:demo",
       '{"diagram":{"components":[null],"connections":[]}}',
     ),
   );

@@ -1,6 +1,6 @@
 {
   "name": "@chipcanvas/mcp",
-  "version": "1.4.0",
+  "version": "2.0.0-alpha.0",
   "type": "module",
   "files": [
     "dist",
@@ -18,13 +18,17 @@
   },
   "dependencies": {
     "@chipcanvas/ppa": "workspace:*",
+    "@chipcanvas/diagrams": "workspace:*",
     "@chipcanvas/core": "workspace:*",
     "@chipcanvas/importers": "workspace:*",
     "@chipcanvas/react": "workspace:*",
     "@modelcontextprotocol/server": "^2.6.0",
     "zod": "^4.1.12",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "@chipcanvas/document": "workspace:*",
+    "@chipcanvas/layout": "workspace:*",
+    "@chipcanvas/editor": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

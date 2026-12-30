@@ -152,6 +152,7 @@ test("standalone exports preserve pin geometry and PNG dimensions", async ({
 }) => {
   await page.goto("/#/gallery");
   await page.locator("[data-sample-id=tps62840]").click();
+  await expect(page.locator(".gallery--detail")).toBeVisible();
   const [width, height] = await page
     .locator(".chipcanvas__svg")
     .evaluate((svg) => {
@@ -179,7 +180,7 @@ test("standalone exports preserve pin geometry and PNG dimensions", async ({
 test("pin search locates a package pin", async ({ page }) => {
   await page.goto("/#/gallery");
   await page.locator("[data-sample-id=pinout-8]").click();
-  const search = page.getByLabel("查找引脚");
+  const search = page.locator(".gallery--detail").getByLabel("查找引脚");
   await search.fill("GND");
   await search.press("Enter");
   await expect(search.locator("xpath=.."), "search result count").toContainText(

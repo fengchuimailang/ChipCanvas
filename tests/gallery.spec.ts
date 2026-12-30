@@ -9,14 +9,28 @@ const font = readFileSync(
   ),
 ).toString("base64");
 const ids = [
+  "spi-functional",
+  "spi-modes",
+  "i2c-transfer",
+  "gpio-mux",
+  "clock-path",
+  "lin-frame",
+  "mcu-power",
+  "irq-router",
+  "controller-fsm",
+  "dma-transfer",
+  "memory-test",
   "pinout-8",
   "qfp-16",
   "tps62840",
   "picosoc",
+  "soc",
   "tms570",
   "clock-tree",
   "power-tree",
   "memory-map",
+  "register-map",
+  "register-fields",
   "bga-64",
   "floorplan",
   "timing-spi",
@@ -49,10 +63,10 @@ for (const id of ids) {
     // Fit the full portrait example below the sticky site header.
     if (id === "tms570")
       await page.setViewportSize({ width: 1280, height: 2100 });
-    await page.goto("/#/gallery");
-    await expect(page.locator(".gallery__list button")).toHaveCount(ids.length);
-    await page.locator(`button[data-sample-id="${id}"]`).click();
-    const svg = page.locator(".chipcanvas__svg");
+    await page.goto("/#/gallery/" + id);
+    await page.mouse.move(0, 0);
+    await expect(page).toHaveURL(new RegExp("#/gallery/" + id + "$"));
+    const svg = page.locator(".gallery--detail .chipcanvas__svg");
     // Stable SVG text metrics on developer machines and CI runners.
     await page.addStyleTag({
       content: `
@@ -83,6 +97,8 @@ for (const id of ids) {
         ).toHaveAttribute("d", new RegExp("L 355 " + y + "$"));
       }
     }
+    // Layout changes can leave the pointer over the scrolled canvas.
+    await page.mouse.move(0, 0);
     await expect(svg).toHaveScreenshot(id + ".png");
     expect(errors).toEqual([]);
   });

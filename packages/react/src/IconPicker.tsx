@@ -3,7 +3,7 @@ import { categories, findIcon, icons, type IconName } from "@chipcanvas/icons";
 import { ChipIcon } from "@chipcanvas/icons/react";
 import { themes, type ThemeName } from "@chipcanvas/themes";
 import type { RenderMode } from "@chipcanvas/core";
-import { ChipCanvas, type ChipCanvasProps } from "./ChipCanvas.js";
+import { ChipCanvas, type ChipCanvasProps } from "@chipcanvas/canvas";
 
 function IconDownload({ name }: { name: string }) {
   const icon = findIcon(name);

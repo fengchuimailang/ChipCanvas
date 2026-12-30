@@ -10,7 +10,7 @@ export type ChipComponentPin = {
 
 export type RenderMode = "text" | "icon" | "icon-text" | "detailed";
 
-export type ChipComponent = {
+export type ChipComponent = import("./mcu.js").McuNode & {
   /** Registry name or a custom 24 × 24 SVG path. */
   icon?: string | { path: string };
   iconPosition?: "left" | "top";
@@ -28,8 +28,6 @@ export type ChipComponent = {
   color?: string;
   pins?: ChipComponentPin[];
   labelPlacement?: "center" | "top";
-  shape?: "rect" | "state";
-  initial?: boolean;
 };
 
 export type ChipSymbolKind = import("@chipcanvas/symbols").SymbolKind;
@@ -70,6 +68,7 @@ export type ChipNet = {
   label?: string;
   kind?: "data" | "control" | "clock" | "reset" | "power";
   width?: number;
+  showWidth?: boolean;
   bus?: boolean;
   arrow?: boolean | "both";
   /** Branches sharing a physical bus are highlighted together. */
@@ -118,31 +117,12 @@ export type ChipPort = {
 
 export type ChipPortKind = "signal" | "power" | "ground" | "nc";
 
-export type ChipViewKind =
-  | "architecture"
-  | "clock-domain"
-  | "power-domain"
-  | "package-2d"
-  | "ball-map"
-  | "floorplan"
-  | "memory-map"
-  | "timing"
-  | "fsm"
-  | "stack-3d"
-  | "chiplet"
-  | "package-section"
-  | "bonding"
-  | "wafer"
-  | "heatmap"
-  | "pipeline"
-  | "noc"
-  | "axi"
-  | "ai-dataflow"
-  | "rtl"
-  | "gate-level"
-  | "application";
+export type ChipViewKind = import("./diagrams.js").DiagramKind;
 
 export type ChipBitField = {
+  id?: string;
+  reserved?: boolean;
+  values?: { name: string; value?: string; description?: string }[];
   name: string;
   from: number;
   to: number;
@@ -170,7 +150,22 @@ export type ChipModifiedWriteValues =
   | "set"
   | "modify";
 
+export type ChipMemoryRegion = {
+  id: string;
+  label: string;
+  start: string;
+  end: string;
+  access?: ChipAccess;
+  origin: "declared" | "inferred" | "manual";
+};
+
 export type ChipRegister = {
+  peripheral?: string;
+  offset?: string;
+  size?: number;
+  resetValue?: string;
+  resetMask?: string;
+  description?: string;
   id: string;
   label: string;
   address?: string;
@@ -199,7 +194,7 @@ export type ChipBallMap = {
   balls: ChipBall[];
 };
 
-export type ChipTimingLevel = "high" | "low" | "z" | "data";
+export type ChipTimingLevel = "high" | "low" | "z" | "x" | "data";
 
 export type ChipTimingTransition = {
   at: number;
@@ -214,9 +209,10 @@ export type ChipTimingSignal = {
   transitions?: ChipTimingTransition[];
 };
 
-export type ChipTimingMarker = { at: number; label?: string };
+export type ChipTimingMarker = { at: number; end?: number; label?: string };
 
 export type ChipTiming = {
+  spi?: import("./mcu.js").SpiOptions;
   id: string;
   unit?: string;
   scale?: number;
@@ -287,10 +283,17 @@ export type ChipLegend = {
 };
 
 export type ChipView = {
+  targetId?: string;
+  scale?: "compact" | "proportional";
+  bitsPerRow?: 8 | 16 | 32;
+  showKey?: boolean;
   legends?: ChipLegend[];
   id: string;
   label?: string;
   kind: ChipViewKind;
+  wiring?: import("./diagrams.js").Wiring;
+  template?: string;
+  variant?: string;
   placements: Record<string, ChipPlacement>;
   routes?: Record<string, Point[]>;
   viewport?: { width: number; height: number };
@@ -303,7 +306,8 @@ export type ChipDiagram = {
   ports?: ChipPort[];
   symbols?: ChipSymbol[];
   components: ChipComponent[];
-  connections: ChipConnection[];
+  /** Shorthand for constructing standalone diagrams. Projects persist typed nets. */
+  connections?: ChipConnection[];
   nets?: ChipNet[];
   registers?: ChipRegister[];
   ballMaps?: ChipBallMap[];
@@ -312,8 +316,9 @@ export type ChipDiagram = {
   heatmap?: import("./maps.js").ChipHeatmap;
   pipeline?: ChipPipeline;
   timing?: ChipTiming;
+  frame?: import("./mcu.js").ChipFrame;
   stacks?: ChipStack[];
-  views?: ChipView[];
+  regions?: ChipMemoryRegion[];
 };
 
 export type LayoutOptions = {

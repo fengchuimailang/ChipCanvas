@@ -1,10 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { parseEditorProject } from "@chipcanvas/react";
+
 import { readFile, realpath, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
 import { importPinCsv, importSvd, importYosys } from "@chipcanvas/importers";
 import {
   validateDiagram,
+  createProject,
+  parseProject,
+  type ChipProject,
   type ChipDiagram,
   type ChipView,
 } from "@chipcanvas/core";
@@ -63,21 +66,6 @@ export async function sourceText(source: SourceInput, root: string) {
   return data.toString("utf8");
 }
 
-function fromChipCanvasJson(text: string) {
-  const parsed = JSON.parse(text) as {
-    diagram?: ChipDiagram;
-    view?: ChipView;
-  } & ChipDiagram;
-  const diagram = parsed.diagram ?? parsed;
-  const project = parseEditorProject(
-    JSON.stringify({
-      diagram: { ...diagram, connections: diagram.connections ?? [] },
-      view: parsed.diagram ? parsed.view : undefined,
-    }),
-  );
-  return { ...project, warnings: [] as string[] };
-}
-
 export class DesignStore {
   private readonly designs = new Map<string, DesignSession>();
   readonly root: string;
@@ -101,10 +89,15 @@ export class DesignStore {
     }
     if (format !== "verilog" && options.sources.length > 1)
       throw new Error("只有 Verilog 支持多个源文件");
-    let result: { diagram: ChipDiagram; view?: ChipView; warnings: string[] };
-    if (format === "chipcanvas-json") result = fromChipCanvasJson(text);
-    else if (format === "pin-csv") result = importPinCsv(text);
-    else if (format === "svd") result = importSvd(text, options.peripheralName);
+    let result:
+      | { diagram: ChipDiagram; view?: ChipView; warnings: string[] }
+      | { project: ChipProject; warnings: string[] };
+    if (format === "chipcanvas-json") {
+      const project = parseProject(text);
+      result = { project, warnings: project.sources[0]?.warnings ?? [] };
+    } else if (format === "pin-csv") result = importPinCsv(text);
+    else if (format === "svd")
+      result = importSvd(text, { peripheralName: options.peripheralName });
     else if (format === "yosys-json")
       result = importYosys(
         text,
@@ -128,13 +121,22 @@ export class DesignStore {
         options.topModule,
         options.yosysStyle ?? "architecture",
       );
-    const issues = validateDiagram(result.diagram);
+    const project =
+      "project" in result
+        ? result.project
+        : createProject(result.diagram, result.view);
+    const issues = validateDiagram(project.diagram);
     const session: DesignSession = {
       id: randomUUID(),
       revision: 1,
       format,
-      diagram: result.diagram,
-      view: result.view,
+      project,
+      get diagram() {
+        return this.project.diagram;
+      },
+      get view() {
+        return this.project.views[0];
+      },
       warnings: [
         ...result.warnings,
         ...issues.map((issue) => `${issue.code} ${issue.path} ${issue.id}`),

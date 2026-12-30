@@ -1,12 +1,5 @@
-import {
-  autoLayout,
-  type ChipDiagram,
-  type ChipSymbolKind,
-  type ChipComponentPin,
-  type ChipNet,
-  type ChipNetEndpoint,
-  type ChipPort,
-} from "@chipcanvas/core";
+import { type ChipDiagram, type ChipSymbolKind, type ChipComponentPin, type ChipNet, type ChipNetEndpoint, type ChipPort } from "@chipcanvas/core";
+import { autoLayout } from "@chipcanvas/layout";
 import type { ImportResult } from "./index.js";
 
 type Direction = "input" | "output" | "inout";

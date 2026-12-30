@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 
 const tmp = mkdtempSync(join(tmpdir(), "chipcanvas-consumer-"));
 const host = createRequire(
-  new URL("../examples/playground/package.json", import.meta.url),
+  new URL("../apps/playground/package.json", import.meta.url),
 );
 const pnpm = (cwd, ...args) =>
   execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
@@ -56,17 +56,17 @@ try {
     assert.equal(importPinCsv("pin,label\\n1,GND").diagram.ports[0].label,"GND");
     import {Cpu} from "@chipcanvas/icons/react";
     assert.match(renderToStaticMarkup(createElement(Cpu)),/<path/);
-    import {ChipCanvas, PpaDashboard, PpaExplorer, parseEditorProject} from "@chipcanvas/react";
+    import {ChipCanvas, PpaDashboard, PpaExplorer, parseProject} from "@chipcanvas/react";
     import {createPpaReport} from "@chipcanvas/ppa";
     const report=createPpaReport([{design:"Smoke",process:"28 nm",pvt:"TT",stage:"route",workload:"test",targetMHz:100,version:"v1",fmaxMHz:110,module:"DMA",dynamicMw:2,leakageMw:1,areaMm2:.1}]);
     assert.match(renderToStaticMarkup(createElement(PpaDashboard,{report})),/DMA/);
     assert.match(renderToStaticMarkup(createElement(PpaExplorer,{report})),/Pareto/);
     assert.match(readFileSync(new URL("./ppa.css",import.meta.resolve("@chipcanvas/react/style.css")),"utf8"),/cc-ppa__tree/);
     import {createServer} from "@chipcanvas/mcp";
-    import {layoutDiagram} from "@chipcanvas/core";
+    import {layoutDiagram} from "@chipcanvas/layout"; import {createProject} from "@chipcanvas/core";
     const diagram={title:"Smoke",components:[{id:"cpu",label:"CPU",layer:0}],connections:[]};
-    assert.deepEqual(parseEditorProject(JSON.stringify({diagram})).diagram,diagram);
-    for (const name of ["core","icons","importers","ppa","react","symbols","themes","mcp"]) {
+    assert.deepEqual(parseProject(JSON.stringify(createProject(diagram))),createProject(diagram));
+    for (const name of ["core","layout","primitives","diagrams","canvas","editor","exporters","document","icons","importers","ppa","react","symbols","themes","mcp"]) {
       const root = "./node_modules/@chipcanvas/" + name + "/";
       const metadata = JSON.parse(readFileSync(root+"package.json","utf8"));
       assert.equal(metadata.license, "MIT");
@@ -74,7 +74,12 @@ try {
       assert.ok(readFileSync(root+"README.md","utf8").includes("@chipcanvas/"+name));
     }
     assert.ok(layoutDiagram(diagram).positions.cpu);
-    assert.match(readFileSync(new URL(import.meta.resolve("@chipcanvas/react/style.css")),"utf8"),/chipcanvas__svg/);
+    import {editProject} from "@chipcanvas/editor";
+    import {operations} from "@chipcanvas/editor/schema";
+    import {ProjectEditor} from "@chipcanvas/react";
+    const project=editProject(createProject(diagram),operations.parse([{op:"update_component",id:"cpu",changes:{label:"Control"}}]));
+    assert.match(renderToStaticMarkup(createElement(ProjectEditor,{project})),/Control/);
+    assert.match(readFileSync(new URL(import.meta.resolve("@chipcanvas/canvas/style.css")),"utf8"),/chipcanvas__svg/);
     assert.match(renderToStaticMarkup(createElement(ChipCanvas,{diagram})),/CPU/);
     assert.ok(createServer());
   `,

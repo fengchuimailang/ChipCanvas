@@ -1,3 +1,4 @@
+import {projectFile} from "./project";
 import { expect, test } from "@playwright/test";
 
 const playground = "http://127.0.0.1:4182";
@@ -125,7 +126,7 @@ test.describe("editor", () => {
     await editor.locator('input[type="file"]').setInputFiles({
       name: "imported.chipcanvas.json",
       mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(imported)),
+      buffer: Buffer.from(projectFile(imported)),
     });
     await expect(editor.locator('[data-component-id="only"]')).toHaveCount(1);
     await editor.locator('[data-component-id="only"]').click();

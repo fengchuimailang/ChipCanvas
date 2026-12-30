@@ -1,21 +1,22 @@
+import { createProject } from "@chipcanvas/core";
 import { renderSvgMarkup } from "@chipcanvas/react/server";
 import { expect, test } from "vitest";
 import { editProject, revise, undoRedo } from "./edit.js";
 import { DesignStore } from "./store.js";
 
-const project = {
-  diagram: {
+const project = createProject(
+  {
     title: "Demo",
     components: ["a", "b"].map((id, layer) => ({ id, label: id, layer })),
     connections: [{ id: "link", source: "a", target: "b" }],
   },
-  view: {
+  {
     id: "v",
     kind: "architecture" as const,
     placements: { a: { x: 30, y: 25, locked: true } },
     routes: { link: [{ x: 100, y: 40 }] },
   },
-};
+);
 
 test("wire edits preserve the active graph and remove obsolete routes", () => {
   const next = editProject(project, [
@@ -25,10 +26,10 @@ test("wire edits preserve the active graph and remove obsolete routes", () => {
     { op: "move", id: "b", position: { x: 400, y: 200 } },
   ]);
   expect(next.diagram.nets?.[0]).toMatchObject({ label: "data", bus: true });
-  expect(next.view?.placements.a).toEqual(project.view.placements.a);
-  expect(next.view?.placements.b).toMatchObject({ x: 400, y: 200 });
+  expect(next.views[0]?.placements.a).toEqual(project.views[0].placements.a);
+  expect(next.views[0]?.placements.b).toMatchObject({ x: 400, y: 200 });
   expect(
-    editProject(next, [{ op: "disconnect", id: "link" }]).view?.routes,
+    editProject(next, [{ op: "disconnect", id: "link" }]).views[0]?.routes,
   ).toEqual({});
   expect(project.diagram.components[0].label).toBe("a");
   expect(() =>
@@ -72,13 +73,17 @@ test("static exports preserve view colors and deleting a component unlinks its l
   };
   const withLegend = {
     ...project,
-    view: { ...project.view, legends: [legend] },
+    views: [{ ...project.views[0], legends: [legend] }],
   };
-  const { markup, width } = renderSvgMarkup({ ...withLegend, theme: "jade" });
+  const { markup, width } = renderSvgMarkup({
+    diagram: withLegend.diagram,
+    view: withLegend.views[0],
+    theme: "jade",
+  });
   expect(width).toBeGreaterThan(1300);
   expect(markup).toContain('data-legend-id="power"');
   expect(markup).toContain('data-legend-color="#ddaabb"');
   const next = editProject(withLegend, [{ op: "remove_component", id: "a" }]);
-  expect(next.view?.legends?.[0].items[0].componentIds).toEqual(["b"]);
+  expect(next.views[0]?.legends?.[0].items[0].componentIds).toEqual(["b"]);
   expect(legend.items[0].componentIds).toEqual(["a", "b"]);
 });

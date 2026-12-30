@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("fit centers the artwork and MiniMap navigates without editing", async ({
   page,
 }) => {
-  await page.goto("/#/gallery");
+  await page.goto("/#/gallery/pinout-8");
   const svg = page.locator(".chipcanvas__svg");
   const stage = svg.locator(":scope > g");
   await page.getByText("适应画布").click();

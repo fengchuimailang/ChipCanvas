@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { publication } from "../packages/document/dist/index.js";
+import { createProject } from "../packages/core/dist/index.js";
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import { createInterface } from "node:readline";
@@ -50,7 +53,7 @@ try {
   );
 
   const tools = await request("tools/list");
-  assert.equal(new Set(tools.tools.map((tool) => tool.name)).size, 15);
+  assert.equal(new Set(tools.tools.map((tool) => tool.name)).size, 17);
   assert.ok(tools.tools.some((tool) => tool.name === "chipcanvas_import"));
   assert.ok(tools.tools.some((tool) => tool.name === "chipcanvas_render"));
 
@@ -61,6 +64,17 @@ try {
     assert.ok(!result.isError, result.content[0].text);
     return JSON.parse(result.content[0].text);
   };
+  const registry = await tool("templates", {});
+  assert.equal(registry.types.length, 25);
+  assert.equal(registry.types.flatMap((t) => t.templates).length, 36);
+  assert.equal(
+    registry.types.flatMap((t) => t.templates).flatMap((t) => t.variants)
+      .length,
+    42,
+  );
+  const filtered = await tool("templates", { engine: "waveform", tag: "I2C" });
+  assert.equal(filtered.types[0].templates[0].id, "i2c-transfer");
+  assert.equal(filtered.types[0].templates.length, 1);
   const split = {
     title: "Fanout",
     components: ["a", "b", "c"].map((id, layer) => ({ id, label: id, layer })),
@@ -72,7 +86,12 @@ try {
   const load = (diagram) =>
     tool("import", {
       format: "auto",
-      sources: [{ filename: "chip.json", content: JSON.stringify(diagram) }],
+      sources: [
+        {
+          filename: "chip.json",
+          content: JSON.stringify(createProject(diagram)),
+        },
+      ],
     });
   const fanout = await load(split);
   const trace = { designId: fanout.designId, direction: "downstream" };
@@ -102,16 +121,18 @@ try {
       sources: [
         {
           filename: "smoke.json",
-          content: JSON.stringify({
-            title: "MCP smoke",
-            components: [
-              { id: "source", label: "Source", layer: 0 },
-              { id: "sink", label: "Sink", layer: 1 },
-            ],
-            connections: [
-              { id: "link", source: "source", target: "sink", label: "data" },
-            ],
-          }),
+          content: JSON.stringify(
+            createProject({
+              title: "MCP smoke",
+              components: [
+                { id: "source", label: "Source", layer: 0 },
+                { id: "sink", label: "Sink", layer: 1 },
+              ],
+              connections: [
+                { id: "link", source: "source", target: "sink", label: "data" },
+              ],
+            }),
+          ),
         },
       ],
     },
@@ -308,12 +329,127 @@ try {
     ).status,
     409,
   );
+  const source = (rev = "") => ({
+    content: readFileSync(
+      new URL("../examples/svd/atlas" + rev + ".svd", import.meta.url),
+      "utf8",
+    ),
+  });
+  const atlas = await tool("import", { format: "svd", sources: [source()] });
+  const target = { designId: atlas.designId };
+  assert.equal(atlas.figures, 11);
+  const list = await tool("inspect", { ...target, scope: "figures" });
+  const figureId = list.items[2].id;
+  const editDoc = await tool("edit", {
+    ...target,
+    revision: 1,
+    apply: true,
+    operations: [
+      { op: "update_document", language: "zh" },
+      { op: "update_figure", id: figureId, caption: { zh: "测试图注" } },
+      { op: "update_register", id: "GPIO.CTRL", description: "manual" },
+      {
+        op: "update_field",
+        id: "GPIO.CTRL",
+        fieldId: "MODE",
+        name: "CHANNEL",
+        lsb: 2,
+      },
+    ],
+  });
+  assert.equal(editDoc.revision, 2);
+  const file = await tool("export", { ...target, format: "chipcanvas-json" });
+  const bit = file.diagram.registers
+    .find((r) => r.id === "GPIO.CTRL")
+    .bits.find((b) => b.id === "MODE");
+  assert.deepEqual([bit.name, bit.from, bit.to], ["CHANNEL", 4, 2]);
+  assert.equal(
+    (
+      await call("edit", {
+        ...target,
+        revision: 2,
+        apply: true,
+        operations: [
+          { op: "update_field", id: "GPIO.CTRL", fieldId: "MODE", msb: 6 },
+        ],
+      })
+    ).isError,
+    true,
+  );
+  const svdRendered = await call("render", { ...target, figureId });
+  assert.equal(
+    svdRendered.content[1].resource.text,
+    publication(file).render(figureId).pages[0].markup,
+  );
+  assert.match(svdRendered.content[1].resource.text, /测试图注/);
+  assert.match(svdRendered.content[1].resource.text, /CHANNEL/);
+  const read = await request("resources/read", {
+    uri: svdRendered.content[1].resource.uri,
+  });
+  assert.equal(read.contents[0].text, svdRendered.content[1].resource.text);
+  const zip = await call("export", { ...target, format: "zip" });
+  assert.equal(zip.content[0].resource.mimeType, "application/zip");
+  assert.equal(
+    Buffer.from(zip.content[0].resource.blob, "base64").toString("ascii", 0, 2),
+    "PK",
+  );
+  const refresh = {
+    ...target,
+    revision: 2,
+    source: source("-b"),
+    renames: { "GPIO.DATA": "GPIO.OUTPUT" },
+  };
+  const diff = await tool("reimport", refresh);
+  assert.equal(diff.applied, false);
+  assert.ok(diff.conflicts.length >= 2);
+  assert.equal(
+    (await call("reimport", { ...refresh, apply: true })).isError,
+    true,
+  );
+  const merged = await tool("reimport", {
+    ...refresh,
+    apply: true,
+    choices: Object.fromEntries(diff.conflicts.map((c) => [c.key, "incoming"])),
+  });
+  assert.equal(merged.revision, 3);
+  assert.equal((await call("reimport", refresh)).isError, true);
+  await tool("history", {
+    ...target,
+    action: "undo",
+    apply: true,
+    revision: 3,
+  });
+  assert.deepEqual(
+    await tool("export", { ...target, format: "chipcanvas-json" }),
+    file,
+  );
   if (process.argv.includes("--browser")) {
     const { chromium, expect } = await import("@playwright/test");
     const browser = await chromium.launch();
     try {
       const page = await browser.newPage();
       page.setDefaultTimeout(7000);
+      await page.goto((await tool("open_editor", target)).url);
+      await page.getByRole("button", { name: /GPIO.CTRL 寄存器位域/ }).click();
+      await page.locator("[data-field-id=MODE]").click();
+      await expect(page.getByLabel("位域名称")).toHaveValue("CHANNEL");
+      await expect(page.getByLabel("LSB")).toHaveValue("2");
+      await expect(
+        page.getByRole("textbox", { name: "图注", exact: true }),
+      ).toHaveValue("测试图注");
+      await page
+        .getByRole("textbox", { name: "图注", exact: true })
+        .fill("新图注");
+      await page
+        .getByRole("button", { name: "同步到 Agent", exact: true })
+        .click();
+      await expect
+        .poll(
+          async () =>
+            (await tool("export", { ...target, format: "chipcanvas-json" }))
+              .document.figures[2].caption.zh,
+        )
+        .toBe("新图注");
       await page.goto(explored.url);
       await expect(page.getByLabel("功耗上限")).toHaveValue("13");
       await expect(page.getByLabel("三指标联合判定")).toBeChecked();
@@ -372,6 +508,114 @@ try {
     arguments: { designId, format: "chipcanvas-json" },
   });
   assert.match(exported.content[0].text, /MCP smoke/);
+
+  for (const template of [
+    "spi-functional",
+    "spi-modes",
+    "i2c-transfer",
+    "gpio-mux",
+    "clock-path",
+    "lin-frame",
+    "mcu-power",
+    "irq-router",
+    "controller-fsm",
+    "dma-transfer",
+    "memory-test",
+  ]) {
+    const { designId, revision } = await tool("create", {
+      template,
+      title: "MCU " + template,
+    });
+    if (template === "clock-path") {
+      await tool("edit", {
+        designId,
+        revision,
+        apply: true,
+        operations: [
+          {
+            op: "update_component",
+            id: "pll",
+            changes: { clock: { multiply: 5, divide: 1 } },
+          },
+        ],
+      });
+      const cpu = await tool("inspect", {
+        designId,
+        scope: "components",
+        id: "cpu",
+      });
+      assert.equal(cpu.items[0].outputMHz, 40);
+    }
+    if (template === "lin-frame") {
+      const frame = await tool("inspect", { designId, scope: "frame" });
+      frame.fields[0].bits = 14;
+      await tool("edit", {
+        designId,
+        revision,
+        apply: true,
+        operations: [{ op: "set_frame", frame }],
+      });
+    }
+    if (template === "spi-modes") {
+      const timing = await tool("inspect", { designId, scope: "timing" });
+      timing.signals[1].label = "MCP_CLK";
+      await tool("edit", {
+        designId,
+        revision,
+        apply: true,
+        operations: [{ op: "set_timing", timing }],
+      });
+    }
+    const result = await call("render", { designId });
+    assert.ok(!result.isError, result.content[0].text);
+    const svg = result.content[1].resource.text;
+    assert.match(svg, /<svg/);
+    assert.doesNotMatch(svg, /data-editor-only|NaN|Infinity/);
+    if (template === "clock-path") assert.match(svg, /40 MHz/);
+    if (template === "lin-frame") assert.match(svg, /65 bits/);
+    if (template === "spi-modes") {
+      assert.match(svg, /MCP_CLK/);
+      assert.match(svg, /timing-wave\s*\{\s*fill: none/);
+    }
+  }
+
+  const ring = await tool("create", {
+    title: "Ring",
+    template: "noc",
+    variant: "noc-ring",
+  });
+  assert.equal(ring.viewKind, "interconnect");
+  assert.equal(ring.variant, "noc-ring");
+  assert.equal(ring.engine, "graph");
+  const invalid = await call("create", {
+    title: "Invalid",
+    template: "noc",
+    variant: "thermal",
+  });
+  assert.ok(invalid.isError);
+  const spi = await tool("create", {
+    title: "Custom SPI",
+    template: "spi",
+    spi: { bits: 16, mode: 3, period: 0.25, transfer: "read", data: "A500" },
+  });
+  const timing = await tool("inspect", {
+    designId: spi.designId,
+    scope: "timing",
+  });
+  assert.equal(timing.signals[1].transitions.length, 32);
+  assert.equal(timing.signals[2].transitions.length, 0);
+  assert.equal(timing.markers.length, 16);
+  await tool("edit", {
+    designId: spi.designId,
+    revision: spi.revision,
+    apply: true,
+    operations: [{ op: "set_spi", spi: { bits: 4, mode: 2 } }],
+  });
+  assert.equal(
+    (await tool("inspect", { designId: spi.designId, scope: "timing" })).markers
+      .length,
+    4,
+  );
 } finally {
   child.stdin.end();
   lines.close();

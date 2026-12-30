@@ -1,3 +1,4 @@
+import {projectFile} from "./project";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
@@ -149,7 +150,7 @@ test("TMS570 template reopens and malformed legend imports preserve the project"
   await page.getByLabel("导入项目文件").setInputFiles({
     name: "test.json",
     mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify(project)),
+    buffer: Buffer.from(projectFile(project)),
   });
   await expect(page.getByText(/项目文件格式无效/)).toBeVisible();
   await expect(page.locator("[data-legend-id]")).toHaveCount(1);

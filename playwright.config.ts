@@ -16,6 +16,11 @@ export default defineConfig({
   webServer: [
     {
       command:
+        "pnpm --filter @chipcanvas/studio dev --host 127.0.0.1 --port 4183 --strictPort",
+      url: "http://127.0.0.1:4183",
+    },
+    {
+      command:
         "pnpm --filter @chipcanvas/docs dev --host 127.0.0.1 --port 4181 --strictPort",
       url: "http://127.0.0.1:4181",
     },

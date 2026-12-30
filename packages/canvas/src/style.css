@@ -1,0 +1,413 @@
+.chipcanvas {
+  container-type: inline-size;
+  display: flex;
+  min-height: 440px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #dbe3ed;
+  border-radius: 16px;
+  background: #f8fafc;
+  color: #172033;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.chipcanvas__toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title hint search"
+    "actions actions actions";
+  min-height: 86px;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fff;
+}
+
+.chipcanvas__title {
+  grid-area: title;
+  font-size: 14px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chipcanvas__hint {
+  grid-area: hint;
+  min-width: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+.chipcanvas__actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+.chipcanvas__toolbar button {
+  border: 1px solid #dbe3ed;
+  border-radius: 5px;
+  background: #fff;
+  color: #3157a4;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  padding: 4px 7px;
+}
+.chipcanvas__toolbar button:disabled {
+  cursor: default;
+  color: #94a3b8;
+  background: #f8fafc;
+}
+.chipcanvas__svg {
+  width: 100%;
+  min-height: 390px;
+  flex: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.chipcanvas__svg text {
+  pointer-events: none;
+}
+.chipcanvas__component {
+  cursor: grab;
+}
+.chipcanvas__component:active {
+  cursor: grabbing;
+}
+.chipcanvas__component rect,
+.chipcanvas__component ellipse {
+  stroke: #111827;
+  stroke-width: 2;
+}
+.chipcanvas__component:hover rect,
+.chipcanvas__component:hover ellipse {
+  stroke: #4f6fc1;
+}
+.chipcanvas__component--selected rect,
+.chipcanvas__component--selected ellipse {
+  stroke: #2563eb;
+  stroke-width: 4;
+}
+.chipcanvas__interactive {
+  cursor: pointer;
+}
+.chipcanvas__group {
+  fill: #718096;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.chipcanvas__group-title {
+  fill: #111827;
+  font-size: 25px;
+  font-weight: 750;
+}
+.chipcanvas__component-label {
+  fill: #111827;
+  font-size: 15px;
+  font-weight: 750;
+}
+.chipcanvas__description {
+  fill: #64748b;
+  font-size: 11px;
+}
+.chipcanvas__edge-label {
+  fill: #334155;
+  font-size: 13px;
+}
+.chipcanvas__edge-label {
+  text-anchor: middle;
+}
+.chipcanvas__port-label {
+  fill: #111827;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #f8fafc;
+  stroke-width: 4px;
+}
+.chipcanvas__symbol path {
+  fill: none;
+  stroke: #111827;
+  stroke-width: 2;
+}
+.chipcanvas__symbol circle {
+  fill: #fff;
+  stroke: #111827;
+  stroke-width: 2;
+}
+.chipcanvas__symbol .chipcanvas__junction {
+  fill: #111827;
+  stroke: none;
+}
+.chipcanvas__symbol-label {
+  fill: #111827;
+  font-size: 13px;
+  font-weight: 650;
+}
+.chipcanvas__component-pin {
+  fill: #111827;
+  font-size: 12px;
+  font-weight: 650;
+}
+.chipcanvas__pin-number {
+  fill: #111827;
+  font-size: 11px;
+  font-weight: 700;
+}
+.chipcanvas__port--active text {
+  fill: #2563eb;
+}
+.chipcanvas__symbol-value {
+  fill: #111827;
+  font-size: 13px;
+  font-weight: 700;
+}
+.chipcanvas__register rect {
+  stroke: #263247;
+  stroke-width: 1.5;
+}
+.chipcanvas__register-label {
+  fill: #111827;
+  font-size: 14px;
+  font-weight: 700;
+}
+.chipcanvas__register-field {
+  fill: #111827;
+  font-size: 12px;
+  font-weight: 650;
+}
+.chipcanvas__register-bit {
+  fill: #64748b;
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.chipcanvas__ballmap-title {
+  fill: #111827;
+  font-size: 15px;
+  font-weight: 700;
+}
+.chipcanvas__ballmap-axis {
+  fill: #475569;
+  font-size: 12px;
+  font-weight: 650;
+}
+.chipcanvas__ball-label {
+  fill: #111827;
+  font-size: 8px;
+  font-weight: 650;
+}
+.chipcanvas__timing-label {
+  fill: #111827;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.chipcanvas__timing-wave {
+  fill: none;
+  stroke: #111827;
+  stroke-width: 2;
+}
+.chipcanvas__timing-value {
+  fill: #334155;
+  font-size: 11px;
+  font-weight: 650;
+}
+.chipcanvas__timing-marker {
+  fill: none;
+  stroke: #b91c1c;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.chipcanvas__timing-axis {
+  fill: none;
+  stroke: #64748b;
+  stroke-width: 1.5;
+}
+.chipcanvas__timing-tick {
+  fill: #64748b;
+  font-size: 11px;
+}
+.chipcanvas__stack-title {
+  fill: #111827;
+  font-size: 15px;
+  font-weight: 700;
+}
+.chipcanvas__stack-label {
+  fill: #111827;
+  font-size: 12px;
+  font-weight: 700;
+}
+.chipcanvas__stack-description {
+  fill: #64748b;
+  font-size: 11px;
+}
+.chipcanvas__stack-tsv {
+  fill: none;
+  stroke: #b87333;
+  stroke-width: 3;
+  stroke-dasharray: 6 3;
+}
+
+.chipcanvas__component[data-locked] {
+  cursor: pointer;
+}
+.chipcanvas__svg:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+.chipcanvas {
+  position: relative;
+}
+.chipcanvas__toolbar button[aria-pressed="true"] {
+  background: #e0ebff;
+  border-color: #6b91d9;
+}
+.chipcanvas__minimap {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  width: min(24%, 200px);
+  height: 120px;
+  border-radius: 8px;
+  background: #ffffffed;
+  box-shadow: 0 1px 8px #1e293b26;
+  border: 1px solid #cad7e6;
+  cursor: crosshair;
+  touch-action: none;
+}
+.chipcanvas__window {
+  fill: #2563eb22;
+  stroke: #2563eb;
+  stroke-width: 1.5;
+}
+
+.chipcanvas__hierarchy {
+  position: relative;
+  font-size: 12px;
+  color: #3157a4;
+}
+.chipcanvas__hierarchy summary {
+  cursor: pointer;
+  padding: 5px 10px;
+}
+.chipcanvas__hierarchy > div {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+  width: min(246px, 65vw);
+  max-height: 280px;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #dbe3ed;
+  padding: 8px;
+  border-radius: 8px;
+  box-shadow: 0 5px 12px #25334d21;
+}
+.chipcanvas__hierarchy button {
+  text-align: left;
+}
+.chipcanvas__trace-count {
+  font-size: 12px;
+  align-self: center;
+  color: #075985;
+  padding: 0 6px;
+}
+.chipcanvas__component[data-traced]:not([aria-pressed="true"])
+  :is(rect, ellipse),
+[data-traced] .chipcanvas__symbol :is(path, circle) {
+  stroke: #0284c7;
+  stroke-width: 3;
+}
+
+.chipcanvas__search {
+  grid-area: search;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #475569;
+}
+.chipcanvas__search input {
+  min-width: 0;
+  width: 150px;
+  color: #172033;
+  border: 1px solid #dbe3ed;
+  border-radius: 5px;
+  padding: 5px 7px;
+  font: inherit;
+}
+@container (max-width: 800px) {
+  .chipcanvas__toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "hint" "search" "actions";
+    gap: 5px;
+  }
+  .chipcanvas__actions {
+    position: relative;
+    justify-content: flex-start;
+  }
+  .chipcanvas__hierarchy {
+    position: static;
+  }
+  .chipcanvas__hierarchy > div {
+    max-width: 95%;
+  }
+}
+
+.chipcanvas__svg[data-themed]
+  .chipcanvas__component:not([data-legend-color])
+  > :is(rect, ellipse:first-child) {
+  fill: var(--cc-node) !important;
+  stroke: var(--cc-line);
+}
+.chipcanvas__svg[data-themed]
+  .chipcanvas__component:is(:hover, .chipcanvas__component--selected)
+  > :is(rect, ellipse) {
+  stroke: var(--cc-accent);
+}
+.chipcanvas__svg[data-themed]
+  :is(
+    .chipcanvas__component-label,
+    .chipcanvas__edge-label,
+    .chipcanvas__symbol-label,
+    .chipcanvas__component-pin
+  ) {
+  fill: var(--cc-ink);
+}
+.chipcanvas__svg[data-themed]
+  :is(.chipcanvas__description, .chipcanvas__group) {
+  fill: var(--cc-muted);
+}
+.chipcanvas__svg[data-themed] .chipcanvas__symbol path {
+  stroke: var(--cc-line);
+}
+
+.chipcanvas__interactive:focus-visible {
+  outline: 2px solid #2f67bb;
+  outline-offset: 4px;
+}
+.chipcanvas__svg [data-legend-id] [role="button"]:hover > rect:first-child {
+  fill: #e5efff;
+}
+.cc-hit {
+  cursor: pointer;
+}
+.cc-hit:hover,
+.cc-hit:focus-visible {
+  stroke: #226aea;
+  fill: #226aea18;
+  outline: none;
+}
+
+.chipcanvas__component:is(:hover,.chipcanvas__component--selected) [data-node-shape] > path:first-child {stroke:var(--cc-accent,#2563eb);stroke-width:3}

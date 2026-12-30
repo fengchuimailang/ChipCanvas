@@ -41,15 +41,19 @@ test("create, duplicate, rename and remove local projects without losing the fir
   await expect(label).toHaveValue("First draft");
 });
 
-test("all design templates reopen with editable components", async ({
+test("design templates and the mesh variant reopen with editable components", async ({
   page,
 }) => {
   await page.goto("/#/editor");
-  for (const name of ["RV32 SoC", "时钟树", "Mesh 片上网络", "AXI 互连"]) {
+  for (const name of ["RV32 SoC", "时钟树", "NoC 片上网络", "AXI 互连"]) {
     await page.getByRole("button", { name: /新建项目/ }).click();
     await page.getByLabel("项目名称").fill(name + " test");
     await page.getByRole("radio", { name: new RegExp(name) }).check();
+    if (name === "NoC 片上网络")
+      await page.getByLabel("模板变体").selectOption("noc-mesh");
     await page.getByRole("button", { name: "创建项目" }).click();
+    if (name === "NoC 片上网络")
+      await expect(page.locator("[data-component-id]")).toHaveCount(12);
     await expect(page.getByText("已打开本地项目")).toBeVisible();
     await expect(page.locator("[data-component-id]").first()).toBeVisible();
     await expect(page.locator(".chipcanvas__title")).toContainText(

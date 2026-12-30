@@ -5,17 +5,13 @@ import {
 } from "@chipcanvas/react";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  ChipCanvas,
-  DiagramEditor,
-  type EditorProject,
-} from "@chipcanvas/react";
+import { ChipCanvas, ProjectEditor, type ChipProject } from "@chipcanvas/react";
 import { projectChanges } from "@chipcanvas/core";
 import "@chipcanvas/react/style.css";
 import "./live.css";
 
 type Snapshot = {
-  project: EditorProject;
+  project: ChipProject;
   revision: number;
   designId: string;
   canUndo: boolean;
@@ -36,7 +32,7 @@ async function exchange(
   return result.status === 204 ? undefined : await result.json();
 }
 
-function ChangeList({ from, to }: { from: EditorProject; to: EditorProject }) {
+function ChangeList({ from, to }: { from: ChipProject; to: ChipProject }) {
   const changes = projectChanges(from, to);
   const before = new Map(from.diagram.components.map((c) => [c.id, c.label]));
   return (
@@ -64,6 +60,7 @@ function ChangeList({ from, to }: { from: EditorProject; to: EditorProject }) {
           ),
       )}
       {changes.attributesChanged && <p>图纸属性已变化</p>}
+      {changes.documentChanged && <p>插图文档已变化</p>}
       {changes.viewChanged && <p>视图已变化</p>}
     </div>
   );
@@ -72,7 +69,7 @@ function ChangeList({ from, to }: { from: EditorProject; to: EditorProject }) {
 function LiveEditor() {
   const [base, setBase] = useState<Snapshot>();
   const [remote, setRemote] = useState<Snapshot>();
-  const [working, setWorking] = useState<EditorProject>();
+  const [working, setWorking] = useState<ChipProject>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -222,20 +219,16 @@ function LiveEditor() {
               <summary>预览 Agent 图纸</summary>
               <ChipCanvas
                 diagram={remote.project.diagram}
-                view={remote.project.view}
+                view={remote.project.views[0]}
               />
             </details>
           )}
           <div inert={busy}>
-            <DiagramEditor
+            <ProjectEditor
               key={base.revision}
               storageKey={"chipcanvas:agent:" + base.designId}
-              diagram={working.diagram}
-              view={working.view}
-              onDiagramChange={(diagram) =>
-                setWorking((p) => p && { ...p, diagram })
-              }
-              onViewChange={(view) => setWorking((p) => p && { ...p, view })}
+              project={working}
+              onChange={setWorking}
             />
           </div>
         </>

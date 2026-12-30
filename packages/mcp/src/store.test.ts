@@ -1,3 +1,4 @@
+import { createProject } from "@chipcanvas/core";
 import { describe, expect, test } from "vitest";
 import { DesignStore } from "./store.js";
 import { importSpice, prepareSpiceValidationDeck } from "./spice.js";
@@ -9,11 +10,13 @@ describe("MCP design store", () => {
       format: "chipcanvas-json",
       sources: [
         {
-          content: JSON.stringify({
-            title: "Store test",
-            components: [{ id: "a", label: "A", layer: 0 }],
-            connections: [],
-          }),
+          content: JSON.stringify(
+            createProject({
+              title: "Store test",
+              components: [{ id: "a", label: "A", layer: 0 }],
+              connections: [],
+            }),
+          ),
         },
       ],
     });
@@ -63,7 +66,7 @@ describe("MCP design store", () => {
   });
 });
 
-test("auto-detects nested and bare ChipCanvas projects with modules", async () => {
+test("auto-detects versioned projects with modules and rejects unversioned inputs", async () => {
   const store = new DesignStore();
   const diagram = {
     title: "Test",
@@ -71,20 +74,18 @@ test("auto-detects nested and bare ChipCanvas projects with modules", async () =
     modules: [{ id: "top", label: "Test" }],
     connections: [],
   };
-  for (const value of [diagram, { diagram }]) {
+  for (const value of [createProject(diagram)]) {
     const session = await store.import({
       format: "auto",
       sources: [{ filename: "design.json", content: JSON.stringify(value) }],
     });
     expect(session.format).toBe("chipcanvas-json");
-    expect(session.diagram).toEqual(diagram);
+    expect(session.diagram).toEqual(value.diagram);
   }
   await expect(
     store.import({
       format: "auto",
-      sources: [
-        { content: JSON.stringify({ ...diagram, components: [null] }) },
-      ],
+      sources: [{ content: JSON.stringify({ diagram }) }],
     }),
   ).rejects.toThrow();
 });

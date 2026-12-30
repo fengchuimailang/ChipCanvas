@@ -5,7 +5,7 @@ test("the playground imports files locally and preserves the last canvas on erro
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
   await page.goto("http://127.0.0.1:4182");
-  const input = page.locator('input[type="file"]');
+  const input = page.getByLabel("导入设计文件");
   const load = (name: string, text: string) =>
     input.setInputFiles({
       name,
@@ -20,9 +20,9 @@ test("the playground imports files locally and preserves the last canvas on erro
     "timer.svd",
     "<device><name>Timer</name><peripherals><peripheral><name>TIM1</name><baseAddress>0x1000</baseAddress><registers><register><name>EN</name><addressOffset>4</addressOffset></register></registers></peripheral></peripherals></device>",
   );
-  await expect(page.locator(".chipcanvas__register-label")).toContainText(
-    "TIM1.EN @ 0x00001004",
-  );
+  await expect(page.getByRole("group",{name:"Device Memory Map"})).toBeVisible();
+  await page.getByRole("button",{name:/TIM1.EN Register/}).click();
+  await expect(page.getByRole("group",{name:"TIM1.EN Register"})).toBeVisible();
   await page.getByLabel("指定模块或外设").fill("top");
   await load(
     "chip.json",

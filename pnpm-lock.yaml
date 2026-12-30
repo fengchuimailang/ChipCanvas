@@ -27,17 +27,23 @@ importers:
         specifier: ^4.0.8
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(vite@7.3.8(@types/node@22.20.8))
 
-  docs:
+  apps/docs:
     dependencies:
       '@chipcanvas/core':
         specifier: workspace:*
-        version: link:../packages/core
+        version: link:../../packages/core
+      '@chipcanvas/diagrams':
+        specifier: workspace:*
+        version: link:../../packages/diagrams
+      '@chipcanvas/importers':
+        specifier: workspace:*
+        version: link:../../packages/importers
       '@chipcanvas/ppa':
         specifier: workspace:*
-        version: link:../packages/ppa
+        version: link:../../packages/ppa
       '@chipcanvas/react':
         specifier: workspace:*
-        version: link:../packages/react
+        version: link:../../packages/react
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -58,7 +64,7 @@ importers:
         specifier: ^7.2.2
         version: 7.3.8(@types/node@22.20.8)
 
-  examples/playground:
+  apps/playground:
     dependencies:
       '@chipcanvas/core':
         specifier: workspace:*
@@ -89,11 +95,137 @@ importers:
         specifier: ^7.2.2
         version: 7.3.8(@types/node@22.20.8)
 
+  apps/studio:
+    dependencies:
+      '@chipcanvas/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@chipcanvas/diagrams':
+        specifier: workspace:*
+        version: link:../../packages/diagrams
+      '@chipcanvas/importers':
+        specifier: workspace:*
+        version: link:../../packages/importers
+      '@chipcanvas/react':
+        specifier: workspace:*
+        version: link:../../packages/react
+      react:
+        specifier: ^19.2.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.2.0
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.4)
+      '@vitejs/plugin-react':
+        specifier: ^5.1.1
+        version: 5.2.0(vite@7.3.8(@types/node@22.20.8))
+      vite:
+        specifier: ^7.2.2
+        version: 7.3.8(@types/node@22.20.8)
+
+  packages/canvas:
+    dependencies:
+      '@chipcanvas/core':
+        specifier: workspace:*
+        version: link:../core
+      '@chipcanvas/diagrams':
+        specifier: workspace:*
+        version: link:../diagrams
+      '@chipcanvas/exporters':
+        specifier: workspace:*
+        version: link:../exporters
+      '@chipcanvas/layout':
+        specifier: workspace:*
+        version: link:../layout
+      '@chipcanvas/primitives':
+        specifier: workspace:*
+        version: link:../primitives
+      '@chipcanvas/themes':
+        specifier: workspace:*
+        version: link:../themes
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.4
+      react:
+        specifier: ^19.2.0
+        version: 19.3.1
+
   packages/core:
     dependencies:
       '@chipcanvas/symbols':
         specifier: workspace:*
         version: link:../symbols
+
+  packages/diagrams:
+    dependencies:
+      '@chipcanvas/core':
+        specifier: workspace:*
+        version: link:../core
+      '@chipcanvas/icons':
+        specifier: workspace:*
+        version: link:../icons
+      '@chipcanvas/layout':
+        specifier: workspace:*
+        version: link:../layout
+      '@chipcanvas/primitives':
+        specifier: workspace:*
+        version: link:../primitives
+      '@chipcanvas/symbols':
+        specifier: workspace:*
+        version: link:../symbols
+      '@chipcanvas/themes':
+        specifier: workspace:*
+        version: link:../themes
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.4
+      react:
+        specifier: ^19.2.0
+        version: 19.3.1
+
+  packages/document:
+    dependencies:
+      '@chipcanvas/core':
+        specifier: workspace:*
+        version: link:../core
+      '@chipcanvas/diagrams':
+        specifier: workspace:*
+        version: link:../diagrams
+      '@chipcanvas/exporters':
+        specifier: workspace:*
+        version: link:../exporters
+      fflate:
+        specifier: ^0.8.2
+        version: 0.8.4
+
+  packages/editor:
+    dependencies:
+      '@chipcanvas/core':
+        specifier: workspace:*
+        version: link:../core
+      '@chipcanvas/diagrams':
+        specifier: workspace:*
+        version: link:../diagrams
+      '@chipcanvas/layout':
+        specifier: workspace:*
+        version: link:../layout
+      zod:
+        specifier: ^4.1.12
+        version: 4.6.7
+
+  packages/exporters:
+    dependencies:
+      '@chipcanvas/primitives':
+        specifier: workspace:*
+        version: link:../primitives
 
   packages/icons:
     devDependencies:
@@ -109,6 +241,9 @@ importers:
       '@chipcanvas/core':
         specifier: workspace:*
         version: link:../core
+      '@chipcanvas/layout':
+        specifier: workspace:*
+        version: link:../layout
       csv-parse:
         specifier: ^6.2.1
         version: 6.2.1
@@ -116,14 +251,35 @@ importers:
         specifier: ^5.12.2
         version: 5.12.2
 
+  packages/layout:
+    dependencies:
+      '@chipcanvas/core':
+        specifier: workspace:*
+        version: link:../core
+      '@chipcanvas/symbols':
+        specifier: workspace:*
+        version: link:../symbols
+
   packages/mcp:
     dependencies:
       '@chipcanvas/core':
         specifier: workspace:*
         version: link:../core
+      '@chipcanvas/diagrams':
+        specifier: workspace:*
+        version: link:../diagrams
+      '@chipcanvas/document':
+        specifier: workspace:*
+        version: link:../document
+      '@chipcanvas/editor':
+        specifier: workspace:*
+        version: link:../editor
       '@chipcanvas/importers':
         specifier: workspace:*
         version: link:../importers
+      '@chipcanvas/layout':
+        specifier: workspace:*
+        version: link:../layout
       '@chipcanvas/ppa':
         specifier: workspace:*
         version: link:../ppa
@@ -168,14 +324,37 @@ importers:
         specifier: ^6.2.1
         version: 6.2.1
 
+  packages/primitives: {}
+
   packages/react:
     dependencies:
+      '@chipcanvas/canvas':
+        specifier: workspace:*
+        version: link:../canvas
       '@chipcanvas/core':
         specifier: workspace:*
         version: link:../core
+      '@chipcanvas/diagrams':
+        specifier: workspace:*
+        version: link:../diagrams
+      '@chipcanvas/document':
+        specifier: workspace:*
+        version: link:../document
+      '@chipcanvas/editor':
+        specifier: workspace:*
+        version: link:../editor
+      '@chipcanvas/exporters':
+        specifier: workspace:*
+        version: link:../exporters
       '@chipcanvas/icons':
         specifier: workspace:*
         version: link:../icons
+      '@chipcanvas/importers':
+        specifier: workspace:*
+        version: link:../importers
+      '@chipcanvas/layout':
+        specifier: workspace:*
+        version: link:../layout
       '@chipcanvas/ppa':
         specifier: workspace:*
         version: link:../ppa
@@ -778,6 +957,9 @@ packages:
     peerDependenciesMeta:
       picomatch:
         optional: true
+
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
 
   fsevents@2.3.2:
     resolution: {integrity: sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==}
@@ -1519,6 +1701,8 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
+
+  fflate@0.8.4: {}
 
   fsevents@2.3.2:
     optional: true

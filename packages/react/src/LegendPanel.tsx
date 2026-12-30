@@ -1,13 +1,6 @@
 import { useState } from "react";
-import {
-  layoutDiagram,
-  legendBindings,
-  legendItemsFromComponents,
-  type ChipLegend,
-  type ChipLegendItem,
-  type ChipDiagram,
-  type ChipView,
-} from "@chipcanvas/core";
+import { legendBindings, legendItemsFromComponents, type ChipLegend, type ChipLegendItem, type ChipDiagram, type ChipView } from "@chipcanvas/core";
+import { layoutDiagram } from "@chipcanvas/layout";
 
 const names = {
   categorical: "色块",

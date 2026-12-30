@@ -2,7 +2,7 @@
 
 An open-source visualization library for chip design.
 
-Draw an SoC in the [editor](https://fengchuimailang.github.io/ChipCanvas/#/editor), inspect 28 examples in the [gallery](https://fengchuimailang.github.io/ChipCanvas/#/gallery), or explore measured power, frequency and area in a Pareto plot. ChipCanvas combines framework-independent TypeScript packages with React components and an interactive SVG canvas.
+Draw an SoC in the [editor](https://fengchuimailang.github.io/ChipCanvas/#/editor), inspect 42 examples in the [gallery](https://fengchuimailang.github.io/ChipCanvas/#/gallery), or explore measured power, frequency and area in a Pareto plot. ChipCanvas combines framework-independent TypeScript packages with React components and an interactive SVG canvas.
 
 For this checkout, run `pnpm install --frozen-lockfile` and `pnpm dev:docs`. Open the printed URL and choose **编辑器** for local projects or **PPA 分析** for data exploration. The site uses local browser storage for editor drafts. Export a project file before clearing site data or moving to another device.
 
@@ -19,9 +19,10 @@ The tested development environment uses Node.js 22 and pnpm 10.28.2.
 ```sh
 pnpm install
 pnpm dev
+pnpm dev:studio # standalone editor
 ```
 
-The playground is available at `http://localhost:5173`. Both development servers load the workspace sources directly, so they work before the first build. If both servers run together, use the URL printed by Vite.
+The playground is available at `http://localhost:5173`. All three development servers load the workspace sources directly, so they work before the first build. If multiple servers run together, use the URL printed by Vite.
 
 ```sh
 pnpm dev:docs
@@ -43,7 +44,7 @@ pnpm test:compat
 
 `pnpm test` runs unit tests for Core, PPA, importers, icons, symbols and MCP. `pnpm typecheck` builds all packages and apps once before checking types, including the tests. Use `pnpm build` for a production build alone. Run `pnpm test:pack` after building to check all package tarballs in a temporary consumer project.
 
-The Playwright suite starts both dev servers on ports 4181 and 4182. It checks interaction, downloads and all 28 Gallery screenshots in Chromium. After an intentional rendering change, review the visual differences before updating the affected baseline with `pnpm exec playwright test gallery -g tps62840 --update-snapshots=all` (replace the sample ID as needed).
+The Playwright suite starts the dev servers on ports 4181, 4182 and 4183. It checks interaction, downloads and all 42 Gallery screenshots in Chromium. After an intentional rendering change, review the visual differences before updating the affected baseline with `pnpm exec playwright test gallery -g tps62840 --update-snapshots=all` (replace the sample ID as needed).
 
 ## Usage
 
@@ -73,16 +74,16 @@ For React 18 or 19, download the [v1.4.0 package bundle](https://github.com/feng
 npm install ./ChipCanvas-1.4.0/packages/*.tgz
 ```
 
-You can also build the v1.4.0 packages from this checkout. Build them with `pnpm build`. In a workspace app's package.json add `"@chipcanvas/react": "workspace:*"` to dependencies and run `pnpm install` at the repository root. Use React 18 or 19. The CSS import is required. For a standalone project, package all seven libraries and install the local tarballs together.
+The current checkout contains the 2.0 development packages. Build them with `pnpm build`. In a workspace app's package.json add `"@chipcanvas/react": "workspace:*"` to dependencies and run `pnpm install` at the repository root. Use React 18 or 19. The CSS import is required. For a standalone project, package the libraries and install the local tarballs together.
 
 ```sh
 # From the repository root, after building
 mkdir -p artifacts
-for name in core icons importers ppa react symbols themes; do
+for name in core primitives layout diagrams canvas editor exporters document icons importers ppa react symbols themes; do
   pnpm --dir "packages/$name" pack --pack-destination "$PWD/artifacts"
 done
 # In a separate React project, point to the directory above
-npm install /path/to/ChipCanvas/artifacts/chipcanvas-*-1.4.0.tgz
+npm install /path/to/ChipCanvas/artifacts/chipcanvas-*-2.0.0-alpha.0.tgz
 ```
 
 ## PPA dashboard
@@ -159,7 +160,15 @@ Use `onInspect` to open a selected run in `PpaDashboard` with its
 ## Workspace
 
 - `packages/ppa` validates PPA data, aggregates revisions and computes treemap geometry.
-- `packages/core` contains the design model and layout geometry without a UI framework dependency.
+- `apps/studio`, `apps/playground` and `apps/docs` host the standalone editor, demos and site.
+- `packages/core` owns design data, validation and project merging.
+- `packages/layout` computes placement, geometry and wire routing.
+- `packages/primitives` defines marks, selectable objects and bounds.
+- `packages/diagrams` registers view types and their renderers by family.
+- `packages/canvas` handles SVG interaction, selection and viewport transforms.
+- `packages/editor` shares editing commands and history between React and MCP.
+- `packages/exporters` writes SVG and browser raster output.
+- `packages/document` adds optional figure numbering and archive export.
 - `packages/icons` provides 100 chip icon paths and optional React components.
 - `packages/symbols` provides circuit glyphs and named pin geometry.
 - `packages/themes` exports the blueprint, jade and graphite palettes.
@@ -167,7 +176,7 @@ Use `onInspect` to open a selected run in `PpaDashboard` with its
 - `packages/react` provides an interactive SVG canvas for React applications.
 - `packages/mcp` provides a local stdio MCP server for importing and inspecting
   designs from AI clients without writing source files.
-- `examples/playground` is the executable architecture diagram example.
+- `apps/playground` is the executable architecture diagram example.
 - `docs` is the documentation site: quick start, API reference, and the live sample gallery.
 
 ### Icons, themes and symbols
@@ -211,7 +220,7 @@ The initial layout uses explicit semantic layers and ordering. Restoring layout 
 
 ### Optional legends
 
-Any view can carry multiple legends. In the editor, open **图例设置** to add one or choose **按组件颜色生成** to group unassigned components by explicit fill. Edit the labels, drag the title to reposition the legend, or select a component and use **关联图例** to change its category. Try the [TMS570 example](examples/playground/src/tms570.ts) in the Gallery or create a project from the TMS570 template.
+Any view can carry multiple legends. In the editor, open **图例设置** to add one or choose **按组件颜色生成** to group unassigned components by explicit fill. Edit the labels, drag the title to reposition the legend, or select a component and use **关联图例** to change its category. Try the [TMS570 example](packages/diagrams/src/templates/tms570.ts) in the Gallery or create a project from the TMS570 template.
 
 ```ts
 import type { ChipView } from "@chipcanvas/react";
@@ -306,7 +315,8 @@ Typical application circuits use the `application` view kind: `symbols` render r
 ### Validating and inspecting wires
 
 ```ts
-import { layoutDiagram, netGeometries, validateDiagram } from "@chipcanvas/core";
+import { validateDiagram } from "@chipcanvas/core";
+import { layoutDiagram, netGeometries } from "@chipcanvas/layout";
 
 const issues = validateDiagram(diagram);
 const { positions } = layoutDiagram(diagram, {}, view);
@@ -324,20 +334,41 @@ const wires = netGeometries(diagram, positions, view);
 
 ### Measuring performance
 
-Run `pnpm benchmark` for synthetic diagrams with 100, 1,000 and 10,000 blocks. It measures median Core geometry time over 11 samples after two warmups, moving one component per sample. It excludes React and browser painting. The Chromium tests separately exercise a 1,000-block, 3,000-wire SVG. The SVG renderer still mounts the full scene, so browser capacity depends on the drawing and device.
+Run `pnpm benchmark` for synthetic diagrams with 100, 1,000 and 10,000 blocks. It measures median layout geometry time over 11 samples after two warmups, moving one component per sample. It excludes React and browser painting. The Chromium tests separately exercise a 1,000-block, 3,000-wire SVG. The SVG renderer still mounts the full scene, so browser capacity depends on the drawing and device.
 
 For repeated updates, create a resolver with `createNetGeometryResolver(diagram, view)`, then call it with each new position table. Keep the diagram, view and point objects immutable. Replace only moved points. Create a new resolver when the diagram or view changes. The canvas coalesces drag previews to animation frames and records only edited coordinates in history.
 
+## SVD illustration projects (2.0 preview)
+
+Build the workspace and run `pnpm dev:docs`. In the editor, choose **SVD 示例** for a synthetic GPIO, UART and timer device. Use **打开 SVD / 插图项目** to open an SVD or exported project. The Playground also accepts an optional peripheral name.
+
+1. Browse the memory map, peripheral register tables and individual bit fields. Inferred address ranges cover only known registers. A compressed gap makes no claim about the hardware in that interval.
+2. Choose English or Chinese titles and captions, print width, color and access key. Update the register description or reorder figures. The browser keeps the latest edited illustration draft in IndexedDB.
+3. Reimport [atlas-b.svd](examples/svd/atlas-b.svd) over [atlas.svd](examples/svd/atlas.svd) to preview changes. Confirm the GPIO.DATA rename, choose how to handle UART.TX and apply the merge as one undoable edit.
+4. Export the ZIP for SVG sheets, optional PNGs, a Markdown index, a manifest, validation diagnostics and editable JSON. The JSON includes the original XML and the last import baseline. Review it before sharing.
+
+```tsx
+import { importSvd } from "@chipcanvas/importers";
+import { ProjectEditor } from "@chipcanvas/react";
+import { publication, exportDocument } from "@chipcanvas/document";
+
+const { project } = importSvd(xmlText);
+const book = publication(project);
+const { pages } = book.render(book.index[0].id);
+const zip = await exportDocument(project);
+const editor = <ProjectEditor project={project} draftKey="atlas" />;
+```
+
 ## Importing design data
 
-In the Playground, choose a local file. An optional module or peripheral name restricts a JSON or SVD import. Parsing stays in the browser. In application code, each importer returns `{ diagram, view, warnings }`. Pass both `diagram` and `view` to the canvas and display warnings to the user. Invalid files throw an error.
+In the Playground, choose a local file. An optional module or peripheral name restricts a JSON or SVD import. Parsing stays in the browser. CSV and Yosys importers return `{ diagram, view, warnings }`. Pass both `diagram` and `view` to the canvas and display warnings to the user. Invalid files throw an error.
 
 ```ts
 import { importPinCsv, importSvd, importYosys } from "@chipcanvas/importers";
 
 const pins = importPinCsv("pin,label,side,kind,direction,functions\n1,VIN,left,power,inout,VIN;ADC\n2,VOUT,right,signal,out,UART_TX");
 const bga = importPinCsv("row,col,label,kind\nA,1,GND,ground\nA,2,D0,signal");
-const timer = importSvd(xmlText, "TIM1");
+const { project, warnings } = importSvd(xmlText, { peripheralName: "TIM1" });
 const architecture = importYosys(jsonText, "top");
 ```
 
@@ -349,7 +380,7 @@ const architecture = importYosys(jsonText, "top");
 
 Run `pnpm test:mcp` to build and exercise the local MCP server. A client can
 start it with `node packages/mcp/dist/index.js`. See the [MCP setup guide](packages/mcp/README.md). The server keeps up to eight designs in
-memory per process. Use the 15 tools for creation, revisioned edits, undo/redo,
+memory per process. Use the 17 tools for creation, revisioned edits, undo/redo,
 browser sync, PPA exploration and comparison, import, inspection, search, structural trace,
 validation, layout preview, SVG rendering and JSON/SVG export tools. Supported
 inputs are ChipCanvas JSON, pin CSV, CMSIS-SVD, Yosys JSON, Verilog and SPICE.
@@ -370,29 +401,29 @@ The gallery in `docs` ships a live sample for every supported kind:
 | `package-2d` | Pin configuration / pinout diagrams | `ports` with `pin` numbers |
 | `ball-map` | BGA ball maps (bottom view) | `ballMaps` with `rows`/`columns`/`balls`, pin-1 marker |
 | `floorplan` | Nested die floorplans with area labels | `groups` with `parentId`, multi-line `label`, `labelSize` |
-| `memory-map` | Register bit-field rows | `registers` with `bits` (`from`/`to` MSB/LSB) |
+| `memory-map` | Address ranges | `regions` with inclusive start and end addresses |
+| `register-map` | Offset-sorted register table | `registers` selected by peripheral |
+| `register-fields` | Register bit-field rows | `registers` with `bits` (`from`/`to` MSB/LSB) |
 | `timing` | Waveform diagrams | `timing` with `signals`/`transitions`, `markers`, time axis |
 | `fsm` | State machines with labeled arcs | `components` (`shape: "state"`, `initial`), `nets` (`curve: true`, self-loops) |
 | `stack-3d` | 2.5D/3D stack side views | `stacks` with `layers` and `tsvs` |
 | `application` | Typical application circuits | `symbols`, component `pins`, pin-level net endpoints |
 | `rtl`, `gate-level` | Data paths and logic gates | `symbols` and named pin endpoints |
 | `pipeline` | Cycle-by-cycle CPU schedule | `pipeline.rows` with instruction and cycles, including null, STALL and FLUSH |
-| `noc` | Mesh, ring and crossbar | `createNoC` |
-| `axi` | AW, W, B, AR and R links, address ranges | `createAxiFabric` |
+| `interconnect` | Mesh, ring, crossbar and AXI channels | `createNoC`, `createAxiFabric` |
 | `ai-dataflow` | Systolic processing elements and wavefront | `createSystolicArray` |
 | `wafer` | Die bins, counts and tested yield | `wafer`, `waferDies`, `waferStats` |
 | `heatmap` | Temperature, power density or routing usage | `heatmap.values`, `range`, `palette`, `heatScale` |
 | `chiplet` | Die-to-die links on an interposer | `createChiplet` |
 | `package-section`, `bonding` | Package cross sections and wire bonds | `packageSection.rows`, `wires`, `sectionGeometry` |
 
-All diagram generators are available from `@chipcanvas/core`. The [gallery sources](docs/src/samples) contain complete examples. Use the arrow keys to inspect maps, or click a pipeline column to highlight it. Die positions use a centered coordinate system, with half-integer centers for even diameters. Yield excludes untested dies. Heat maps treat null as missing and preserve zero. Each section row describes the material above its joint. Row indices start at zero.
+All diagram generators are available from `@chipcanvas/core`. The [gallery sources](packages/diagrams/src/templates) contain complete examples. Use the arrow keys to inspect maps, or click a pipeline column to highlight it. Die positions use a centered coordinate system, with half-integer centers for even diameters. Yield excludes untested dies. Heat maps treat null as missing and preserve zero. Each section row describes the material above its joint. Row indices start at zero.
 
 The examples use synthetic data and schematic geometry. The library visualizes supplied designs and schedules. It does not simulate hardware or verify timing, protocol compliance, thermal behavior or manufacturing rules.
 
-## Upgrading from v0.x
+## Version 2 project files
 
-- The product page is now at `/#/`. Existing links to `/#/start`, `/#/editor` and `/#/ppa/explore` still work. Link to a specific gallery sample with `/#/gallery/wafer`.
-- Open a v0.12 project directly from the editor. The format is still `{diagram, view?}`. Applications can call `parseEditorProject(text)` from `@chipcanvas/react` before replacing a document. Catch parse errors and keep the existing project. Check invalid endpoints, duplicate IDs and malformed coordinates in rejected files.
-- For embedded editors, `autoSave` defaults to false. Enable it with a separate stable `storageKey` per document. Manual saves use that key. Drafts use the same key with a `:draft` suffix. The editor loads the draft first and falls back to a manual save if the draft is absent. Changing the key starts a new editing session. The docs editor keeps the original `chipcanvas:docs-editor` key for the default SoC.
+- Use `createProject(diagram, view)` and `parseProject(text)` from `@chipcanvas/core`. A project stores one design, a list of views, an ordered figure document and its sources. Version 1 files are rejected. Browser storage uses separate keys.
+- For embedded editors, `autoSave` defaults to false. Enable it with a separate stable `storageKey` per document. Manual saves use that key. Drafts use the same key with a `:draft` suffix. The editor loads the draft first and falls back to a manual save if the draft is absent. Changing the key starts a new editing session. Use a new key for version 2 documents.
 - Project names and active project selection are local to the browser. Avoid editing the same project in multiple tabs. A file import replaces the current drawing, so duplicate it first to retain both. Export a file if storage is unavailable.
 - Existing PPA data still works. Call `compareModuleCoverage(report.versions)` from `@chipcanvas/ppa` to find module names missing or added relative to the first design. Both analysis views flag differences and show the original totals. Confirm matching coverage before comparing scores. Renaming or splitting a module can also trigger this warning.

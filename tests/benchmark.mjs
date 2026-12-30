@@ -4,7 +4,7 @@ import {
   layoutDiagram,
   netGeometries,
   createNetGeometryResolver,
-} from "../packages/core/dist/index.js";
+} from "../packages/layout/dist/index.js";
 
 function median(run) {
   const times = [];

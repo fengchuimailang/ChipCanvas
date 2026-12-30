@@ -33,7 +33,7 @@ jobs:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs/dist
+          path: apps/docs/dist
 
   deploy:
     needs: build

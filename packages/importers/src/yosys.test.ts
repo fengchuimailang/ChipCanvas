@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { validateDiagram, netGeometries } from "@chipcanvas/core";
+import { validateDiagram } from "@chipcanvas/core";
+import { netGeometries } from "@chipcanvas/layout";
 import { importYosys } from "./index";
 const data = {
   modules: {

@@ -1,399 +1,5 @@
 @import "./ppa.css";
-.chipcanvas {
-  container-type: inline-size;
-  display: flex;
-  min-height: 440px;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid #dbe3ed;
-  border-radius: 16px;
-  background: #f8fafc;
-  color: #172033;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-}
-
-.chipcanvas__toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
-  grid-template-areas:
-    "title hint search"
-    "actions actions actions";
-  min-height: 86px;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 8px 14px;
-  border-bottom: 1px solid #e2e8f0;
-  background: #fff;
-}
-
-.chipcanvas__title {
-  grid-area: title;
-  font-size: 14px;
-  font-weight: 650;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.chipcanvas__hint {
-  grid-area: hint;
-  min-width: 0;
-  color: #64748b;
-  font-size: 12px;
-}
-.chipcanvas__actions {
-  grid-area: actions;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 4px;
-}
-.chipcanvas__toolbar button {
-  border: 1px solid #dbe3ed;
-  border-radius: 5px;
-  background: #fff;
-  color: #3157a4;
-  cursor: pointer;
-  font: inherit;
-  font-size: 11px;
-  padding: 4px 7px;
-}
-.chipcanvas__toolbar button:disabled {
-  cursor: default;
-  color: #94a3b8;
-  background: #f8fafc;
-}
-.chipcanvas__svg {
-  width: 100%;
-  min-height: 390px;
-  flex: 1;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.chipcanvas__svg text {
-  pointer-events: none;
-}
-.chipcanvas__component {
-  cursor: grab;
-}
-.chipcanvas__component:active {
-  cursor: grabbing;
-}
-.chipcanvas__component rect,
-.chipcanvas__component ellipse {
-  stroke: #111827;
-  stroke-width: 2;
-}
-.chipcanvas__component:hover rect,
-.chipcanvas__component:hover ellipse {
-  stroke: #4f6fc1;
-}
-.chipcanvas__component--selected rect,
-.chipcanvas__component--selected ellipse {
-  stroke: #2563eb;
-  stroke-width: 4;
-}
-.chipcanvas__interactive {
-  cursor: pointer;
-}
-.chipcanvas__group {
-  fill: #718096;
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.chipcanvas__group-title {
-  fill: #111827;
-  font-size: 25px;
-  font-weight: 750;
-}
-.chipcanvas__component-label {
-  fill: #111827;
-  font-size: 15px;
-  font-weight: 750;
-}
-.chipcanvas__description {
-  fill: #64748b;
-  font-size: 11px;
-}
-.chipcanvas__edge-label {
-  fill: #334155;
-  font-size: 13px;
-}
-.chipcanvas__edge-label {
-  text-anchor: middle;
-}
-.chipcanvas__port-label {
-  fill: #111827;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-  font-weight: 700;
-  paint-order: stroke;
-  stroke: #f8fafc;
-  stroke-width: 4px;
-}
-.chipcanvas__symbol path {
-  fill: none;
-  stroke: #111827;
-  stroke-width: 2;
-}
-.chipcanvas__symbol circle {
-  fill: #fff;
-  stroke: #111827;
-  stroke-width: 2;
-}
-.chipcanvas__symbol .chipcanvas__junction {
-  fill: #111827;
-  stroke: none;
-}
-.chipcanvas__symbol-label {
-  fill: #111827;
-  font-size: 13px;
-  font-weight: 650;
-}
-.chipcanvas__component-pin {
-  fill: #111827;
-  font-size: 12px;
-  font-weight: 650;
-}
-.chipcanvas__pin-number {
-  fill: #111827;
-  font-size: 11px;
-  font-weight: 700;
-}
-.chipcanvas__port--active text {
-  fill: #2563eb;
-}
-.chipcanvas__symbol-value {
-  fill: #111827;
-  font-size: 13px;
-  font-weight: 700;
-}
-.chipcanvas__register rect {
-  stroke: #263247;
-  stroke-width: 1.5;
-}
-.chipcanvas__register-label {
-  fill: #111827;
-  font-size: 14px;
-  font-weight: 700;
-}
-.chipcanvas__register-field {
-  fill: #111827;
-  font-size: 12px;
-  font-weight: 650;
-}
-.chipcanvas__register-bit {
-  fill: #64748b;
-  font-size: 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-.chipcanvas__ballmap-title {
-  fill: #111827;
-  font-size: 15px;
-  font-weight: 700;
-}
-.chipcanvas__ballmap-axis {
-  fill: #475569;
-  font-size: 12px;
-  font-weight: 650;
-}
-.chipcanvas__ball-label {
-  fill: #111827;
-  font-size: 8px;
-  font-weight: 650;
-}
-.chipcanvas__timing-label {
-  fill: #111827;
-  font-size: 13px;
-  font-weight: 700;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-.chipcanvas__timing-wave {
-  fill: none;
-  stroke: #111827;
-  stroke-width: 2;
-}
-.chipcanvas__timing-value {
-  fill: #334155;
-  font-size: 11px;
-  font-weight: 650;
-}
-.chipcanvas__timing-marker {
-  fill: none;
-  stroke: #b91c1c;
-  stroke-width: 1.5;
-  stroke-dasharray: 5 4;
-}
-.chipcanvas__timing-axis {
-  fill: none;
-  stroke: #64748b;
-  stroke-width: 1.5;
-}
-.chipcanvas__timing-tick {
-  fill: #64748b;
-  font-size: 11px;
-}
-.chipcanvas__stack-title {
-  fill: #111827;
-  font-size: 15px;
-  font-weight: 700;
-}
-.chipcanvas__stack-label {
-  fill: #111827;
-  font-size: 12px;
-  font-weight: 700;
-}
-.chipcanvas__stack-description {
-  fill: #64748b;
-  font-size: 11px;
-}
-.chipcanvas__stack-tsv {
-  fill: none;
-  stroke: #b87333;
-  stroke-width: 3;
-  stroke-dasharray: 6 3;
-}
-
-.chipcanvas__component[data-locked] {
-  cursor: pointer;
-}
-.chipcanvas__svg:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: -2px;
-}
-.chipcanvas {
-  position: relative;
-}
-.chipcanvas__toolbar button[aria-pressed="true"] {
-  background: #e0ebff;
-  border-color: #6b91d9;
-}
-.chipcanvas__minimap {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  width: min(24%, 200px);
-  height: 120px;
-  border-radius: 8px;
-  background: #ffffffed;
-  box-shadow: 0 1px 8px #1e293b26;
-  border: 1px solid #cad7e6;
-  cursor: crosshair;
-  touch-action: none;
-}
-.chipcanvas__window {
-  fill: #2563eb22;
-  stroke: #2563eb;
-  stroke-width: 1.5;
-}
-
-.chipcanvas__hierarchy {
-  position: relative;
-  font-size: 12px;
-  color: #3157a4;
-}
-.chipcanvas__hierarchy summary {
-  cursor: pointer;
-  padding: 5px 10px;
-}
-.chipcanvas__hierarchy > div {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 2;
-  display: grid;
-  gap: 4px;
-  width: min(246px, 65vw);
-  max-height: 280px;
-  overflow: auto;
-  background: #fff;
-  border: 1px solid #dbe3ed;
-  padding: 8px;
-  border-radius: 8px;
-  box-shadow: 0 5px 12px #25334d21;
-}
-.chipcanvas__hierarchy button {
-  text-align: left;
-}
-.chipcanvas__trace-count {
-  font-size: 12px;
-  align-self: center;
-  color: #075985;
-  padding: 0 6px;
-}
-.chipcanvas__component[data-traced]:not([aria-pressed="true"])
-  :is(rect, ellipse),
-[data-traced] .chipcanvas__symbol :is(path, circle) {
-  stroke: #0284c7;
-  stroke-width: 3;
-}
-
-.chipcanvas__search {
-  grid-area: search;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: #475569;
-}
-.chipcanvas__search input {
-  min-width: 0;
-  width: 150px;
-  color: #172033;
-  border: 1px solid #dbe3ed;
-  border-radius: 5px;
-  padding: 5px 7px;
-  font: inherit;
-}
-@container (max-width: 800px) {
-  .chipcanvas__toolbar {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "title" "hint" "search" "actions";
-    gap: 5px;
-  }
-  .chipcanvas__actions {
-    position: relative;
-    justify-content: flex-start;
-  }
-  .chipcanvas__hierarchy {
-    position: static;
-  }
-  .chipcanvas__hierarchy > div {
-    max-width: 95%;
-  }
-}
-
-.chipcanvas__svg[data-themed]
-  .chipcanvas__component:not([data-legend-color])
-  > :is(rect, ellipse:first-child) {
-  fill: var(--cc-node) !important;
-  stroke: var(--cc-line);
-}
-.chipcanvas__svg[data-themed]
-  .chipcanvas__component:is(:hover, .chipcanvas__component--selected)
-  > :is(rect, ellipse) {
-  stroke: var(--cc-accent);
-}
-.chipcanvas__svg[data-themed]
-  :is(
-    .chipcanvas__component-label,
-    .chipcanvas__edge-label,
-    .chipcanvas__symbol-label,
-    .chipcanvas__component-pin
-  ) {
-  fill: var(--cc-ink);
-}
-.chipcanvas__svg[data-themed]
-  :is(.chipcanvas__description, .chipcanvas__group) {
-  fill: var(--cc-muted);
-}
-.chipcanvas__svg[data-themed] .chipcanvas__symbol path {
-  stroke: var(--cc-line);
-}
-
+@import "@chipcanvas/canvas/style.css";
 details.cc-picker {
   margin: 12px 0;
   padding: 12px 16px;
@@ -639,7 +245,6 @@ details.cc-picker {
   align-items: start;
 }
 .chipcanvas-editor__canvas { min-width: 0; }
-.chipcanvas__interactive:focus-visible { outline: 2px solid #2f67bb; outline-offset: 4px; }
 .chipcanvas-editor__panel {
   display: grid;
   gap: 10px;
@@ -685,4 +290,79 @@ details.cc-picker {
 .cc-legend-entry select { grid-column: 2 / -1; }
 .chipcanvas-editor__panel label { min-width: 0; }
 .chipcanvas-editor__panel select { min-width: 0; }
-.chipcanvas__svg [data-legend-id] [role="button"]:hover > rect:first-child { fill: #e5efff; }
+
+.cc-document {
+  container-type: inline-size;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+  color: #243449;
+  background: white;
+  font: 13px/1.45 system-ui,sans-serif;
+}
+.cc-document *, .cc-document *::before { box-sizing: border-box }
+.cc-document :is(button,select,input:not([type=checkbox]),textarea) {
+  color: inherit;
+  font: inherit;
+  background: white;
+  border: 1px solid #cbd5e1;
+  padding: 6px 9px;
+  border-radius: 5px;
+}
+.cc-document button:not(:disabled),.cc-document summary { cursor:pointer }
+.cc-document button:disabled {opacity:.45}
+.cc-document button:not(:disabled):hover { border-color:#3266ba; color:#224f98; background:#eef5ff }
+.cc-document button.cc-document__primary { color:white;background:#2259b8;border-color:#2259b8 }
+.cc-document__bar,.cc-document__tools,.cc-document footer,.cc-document__pair {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+}
+.cc-document__bar { padding:12px 14px; border-bottom:1px solid #d7dfe9 }
+.cc-document__bar strong { font-size:15px; overflow-wrap:anywhere }
+.cc-document__bar span { margin-right:auto;color:#536781 }
+.cc-document__grid { display:grid;grid-template-columns:210px minmax(0,1fr) 218px; min-height:540px }
+.cc-document aside { min-width:0;padding:14px }
+.cc-document h3 { font: 650 13px/1.5 system-ui; margin:0 0 12px }
+.cc-document aside h3:not(:first-child) { margin-top:18px;border-top:1px solid #dbe2ec;padding-top:14px }
+.cc-document aside :is(input:not([type=checkbox]),select,textarea) {width:100%;min-width:0;margin-top:4px}
+.cc-document textarea {resize:vertical;min-height:64px}
+.cc-document aside label {display:block;margin:9px 0;color:#405575;font-size:12px}
+.cc-document__pair {flex-wrap:nowrap;align-items:end}
+.cc-document__pair label {flex:1;min-width:0;margin:0!important}
+.cc-document nav {display:flex; flex-direction:column;overflow:auto;max-height:530px;gap:3px;margin-top:10px}
+.cc-document nav button {text-align:left;overflow-wrap:anywhere;border-color:transparent}
+.cc-document nav button[aria-current=true] { background:#ecf3ff;color:#174f9a;border-color:#c1d6f8 }
+.cc-document small {display:block;color:#536781;font-size:11px}
+.cc-document__canvas {min-width:0;background:#edf1f6; padding:14px 18px 28px;max-height:780px;overflow:auto}
+.cc-document__tools {font-size:12px;color:#405575;margin-bottom:18px}
+.cc-document__tools span {margin-right:auto}
+.cc-document__paper {margin:auto; box-shadow:0 2px 6px #23385221}
+.cc-document__hint {text-align:center;color:#52647a;font-size:12px}
+.cc-document footer {border-top:1px solid #d7dfe9; padding:8px 14px;justify-content:space-between;font-size:11px;color:#506481;overflow-wrap:anywhere}
+.cc-document__diff,.cc-document > details,.cc-document > p {padding:12px 18px;max-height:320px;overflow:auto;background:#fff9ea;overflow-wrap:anywhere}
+.cc-document__diff button {margin:6px}
+.cc-document__diff pre {white-space:pre-wrap}
+@container (max-width: 880px) {
+  .cc-document__grid {grid-template-columns:minmax(0,1fr) 208px}
+  .cc-document aside:first-child {grid-column:1/-1}
+  .cc-document nav {flex-direction:row;max-height:120px}
+  .cc-document nav button {min-width:145px}
+}
+@container (max-width: 565px) {
+  .cc-document__grid {display:block}
+  .cc-document__canvas {padding:10px}
+}
+.cc-mcu,.cc-mcu form {display:grid;gap:9px;min-width:0}
+.cc-mcu summary {cursor:pointer;color:#2259b8;font-weight:600;line-height:2}
+.cc-mcu button,.cc-add-shape {background:#f5f8ff;border:1px solid #c7d5ed;border-radius:6px;color:#1b4f9e;padding:8px;cursor:pointer;font:inherit}
+.cc-mcu button:hover {background:#e6efff}
+.cc-mcu button:disabled {opacity:.55;cursor:default}
+.cc-pair,.cc-pin {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:end}
+.cc-pin {grid-template-columns:minmax(0,1fr) 52px 58px}
+.chipcanvas-editor__panel :is(input,select,textarea) {min-width:0;box-sizing:border-box}
+.chipcanvas-editor__toolbar-left {flex-wrap:wrap}
+.cc-add-shape {font-size:12px;min-height:34px}
+.cc-mcu hr {border:none;border-top:1px solid #dce3ed;width:100%;margin:3px 0}
+.chipcanvas-editor__panel .cc-mcu button {font-weight:600}

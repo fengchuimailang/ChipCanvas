@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { EditorProject } from "./project.js";
+import { serializeScene, type Scene } from "./project.js";
 
 // Keep a session copy when browser storage is full or unavailable.
 const pending = new Map<string, string>();
@@ -12,7 +12,7 @@ export function ProjectDraft({
   draftKey,
   saved,
 }: {
-  project: EditorProject;
+  project: Scene;
   draftKey?: string;
   saved: boolean;
 }) {
@@ -28,7 +28,7 @@ export function ProjectDraft({
     }
     // Undo can return to the initial snapshot. Write that transition as well.
     previous.current = project;
-    const value = JSON.stringify(project);
+    const value = serializeScene(project);
     try {
       localStorage.setItem(draftKey, value);
       pending.delete(draftKey);

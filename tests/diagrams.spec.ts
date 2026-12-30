@@ -21,9 +21,13 @@ test("inspect simulated wafer bins and missing heat samples", async ({
   const probe = page.locator("[data-probe]");
   await page.locator('[data-die="254"]').hover();
   await expect(probe).toContainText("X 0 Y 0");
-  await page.locator('[data-sample-id="congestion"]').click();
+  await page.getByRole("link", { name: "返回 Gallery" }).click();
+  await page.locator('[data-diagram-kind="heatmap"]').click();
+  await page.getByLabel("变体", { exact: true }).selectOption("congestion");
   await page.locator('[data-cell="288"]').hover();
   await expect(probe).toContainText("No data");
+  // Focusing a large map can scroll another cell under the pointer.
+  await page.mouse.move(0, 0);
   await page.locator('[aria-label="Routing usage"]').press("ArrowUp");
   await expect(probe).toContainText("X 0 Y 11");
   await expect(probe).not.toContainText("No data");

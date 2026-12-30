@@ -1,11 +1,11 @@
 import { Component, type ReactNode } from "react";
-import type { EditorProject } from "./project.js";
+import type { Scene } from "./project.js";
 
 // Keep the last committed document. A failed render never replaces the recovery point.
 export class ProjectBoundary extends Component<{
-  project: EditorProject;
+  project: Scene;
   children: ReactNode;
-  onRecover: (project: EditorProject) => void;
+  onRecover: (project: Scene) => void;
 }> {
   state = { failed: false };
   private lastGood = this.props.project;

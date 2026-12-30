@@ -25,14 +25,22 @@ For offline use, download the standalone archive and verify it against SHA256SUM
 
 Reconnect the client and ask your Agent to list the 15 ChipCanvas tools. Try “用 ChipCanvas MCP 画一个包含 CPU、SRAM 和 UART 的 SoC，自动布局并给我可编辑的链接。”
 
+## SVD projects in the 2.0 checkout
+
+Build with `pnpm build` and run `node packages/mcp/dist/index.js`. Use `chipcanvas_templates` to discover diagram types, templates and variants before calling `chipcanvas_create`. Import an SVD, inspect `figures` or `regions`, then pass a `figureId` and one-based `page` to render or export. The edit operations `update_document`, `update_figure`, `update_register`, `update_field`, `add_region`, `update_region` and `remove_region` share the existing revision guard. Figure indices are zero-based.
+
+Preview `chipcanvas_reimport` with a single updated SVD `source` and the current revision. Confirm matches in `renames` (old ID to new ID) and set each unresolved conflict key in `choices` to `local` or `incoming`. Repeat with `apply: true`. Undo restores the previous baseline and the document.
+
 ## Design tools
 
 Use the returned `designId` for subsequent requests in the same process.
 
 | Tool | Purpose |
 | --- | --- |
-| `chipcanvas_create` | Create a design with a title and optional operations. |
+| `chipcanvas_templates` | Filter types, templates, variants and node presets by `kind`, `engine` or scenario `tag`. |
+| `chipcanvas_create` | Supply a title and optional `template`, `variant`, SPI settings and edit operations. |
 | `chipcanvas_import` | Load ChipCanvas JSON, pin CSV, CMSIS-SVD, Yosys JSON, Verilog or structural SPICE from sources. |
+| `chipcanvas_reimport` | Preview or merge an SVD update. |
 | `chipcanvas_inspect` | Read the summary or a page of objects. |
 | `chipcanvas_find` | Search the design by text and object type. |
 | `chipcanvas_trace` | Trace structural connectivity upstream or downstream. |
@@ -42,7 +50,7 @@ Use the returned `designId` for subsequent requests in the same process.
 | `chipcanvas_history` | Preview or apply an undo or redo step. |
 | `chipcanvas_open_editor` | Return a private loopback editor link for the current design. |
 | `chipcanvas_render` | Render SVG for inspection. |
-| `chipcanvas_export` | Return ChipCanvas JSON or SVG for the client to save. |
+| `chipcanvas_export` | Return version 2 project JSON, SVG or an SVD publication ZIP. |
 
 Example arguments for `chipcanvas_create`
 
